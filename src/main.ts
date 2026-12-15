@@ -1,14 +1,16 @@
 import * as run from './core/game'
-import { living, reserve, start, tick, waitMs, type Battle } from './core/battle'
-import { names, title } from './core/content'
-import { arena, briefing, button, fighterInfo, header, inventory, odds, prep, result, route } from './views'
+import { reserve, start, tick, waitMs, type Battle } from './core/battle'
+import { names } from './core/content'
+import { ego, identity } from './core/data'
+import { canPay } from './core/ego'
+import { preview, egoMenu, stockInfo, arena, briefing, button, fighterInfo, header, inventory, odds, prep, result, route } from './views'
 import { icon } from './icons'
 import { paint } from './scene'
 
 const app=document.querySelector<HTMLElement>('#game')!
 const dialog=document.querySelector('dialog')!
 const notice=document.querySelector<HTMLElement>('#notice')!
-const key='ue.run.1'
+const key='ue.run.2'
 let noticeTimer=0
 function toast(message:string){
   notice.textContent=message
@@ -19,7 +21,7 @@ function fresh(){return run.newGame(crypto.getRandomValues(new Uint32Array(1))[0
 function load():run.Game{
   try{
     const v=JSON.parse(localStorage.getItem(key)??'null')
-    if(v?.version===1&&Array.isArray(v.team)&&v.team.length===12&&v.stages?.length)return v
+    if(v?.version===2&&Array.isArray(v.team)&&v.team.length===12&&v.stages?.length)return v
   }catch{toast('저장 기록을 열지 못했어. 새 탐사를 시작해.')}
   return fresh()
 }
@@ -29,7 +31,7 @@ function save(){
 
 let tab=0
 let g=load(),selected=g.next,owner=0,painted=-1
-let battle:Battle|undefined,paused=false,speed=1,targeting=-1,remaining=0
+let battle:Battle|undefined,paused=false,speed=1,targeting=-1,over=false,remaining=0
 function resume(){
   battle=start(g);remaining=waitMs(battle);paused=false;targeting=-1
 }
@@ -58,7 +60,7 @@ function interact(action:string){
     case 'help':
       show(`<h2>탐사 안내</h2><p>전방 4칸 중 한 곳을 골라 전투 준비를 누르면 경로가 확정돼. 지나간 구역은 돌아갈 수 없고 각 층 끝의 보스를 처치해야 해.</p>
         <p>같은 인격을 사면 자동 동기화돼. 신규 인격은 수감자를 눌러 장착해 줘. 레벨은 전원 공통이야.</p>
-        <p>전투는 자동으로 진행돼. 공격에 성공하면 자원을 얻고, 3개로 잔광을 예약할 수 있어. 유닛을 누르면 정보가 열리고 전투가 멈춰.</p>
+        <p>전투는 자동으로 진행돼. 아군이 스킬을 사용하면 해당 죄악 자원을 얻어. E.G.O에서 자원과 정신력 소모를 확인하고 적을 지정해. 유닛을 누르면 정보가 열리고 전투가 멈춰.</p>
         <p>사망한 인격은 전투가 끝나면 파손돼. 전멸해도 남은 인격으로 재도전할 수 있어. 철수는 코인을 내고 이번 전투를 되돌려.</p>
         <p>현재 브라우저에 자동 저장돼. 전투 중 새로고침하면 이번 전투 시작 시점부터 다시 진행해.</p>`)
       return
@@ -70,14 +72,17 @@ function interact(action:string){
     case 'pick':selected=i;draw();return
     case 'tab':tab=i;draw();return
     case 'enter':tab=0;run.enter(g,selected);break
+    case 'stock':show(stockInfo(g,b));return
+    case 'setEgo':run.setEgo(g,i);save();show(inventory(g,owner));return
     case 'odds':show(odds(g));return
     case 'lock':g.locked=!g.locked;break
     case 'roll':run.reroll(g);break
     case 'train':run.train(g);break
+    case 'preview':show(preview(g,i));return
     case 'buy':{
-      const o=g.offers[i]!, m=g.team[o.owner]!,id=m.bag.find(x=>x.cost===o.cost)
+      const o=g.offers[i]!, m=g.team[o.owner]!,id=m.bag.find(x=>x.id===o.id)
       run.buy(g,i)
-      if(o.sold)toast(names[o.owner]+' · '+title(o.owner,o.cost)+(id?' 동기화 '+id.sync:m.active===o.cost?' 장착':' 예비 인격에 추가'))
+      if(o.sold)toast(names[o.owner]+' · '+(o.kind==='ego'?ego(o.id).name+' 장착':identity(o.id).name+(id?' 동기화 '+id.sync:m.active===o.id?' 장착':' 예비 인격에 추가')))
       break
     }
     case 'member':owner=i;show(inventory(g,i));return
@@ -108,14 +113,25 @@ function interact(action:string){
     case 'ego':
       if(targeting>=0){targeting=-1;break}
       if(!b)return
-      show(`<h2>잔광 · E.G.O</h2><p>수감자를 고른 후 적을 지정해. 자원 3개를 소모하고 4코인 공격을 예약해.</p><div class="casters">${living(b.allies).map(u=>button('cast:'+u.owner,u.name,'',u.stagger===b.turn||b.used.includes(u.owner))).join('')}</div>`)
-      return
-    case 'cast':targeting=i;break
+      show(egoMenu(b));return
+    case 'cast':case 'over':{
+      if(!b)return
+      over=cmd==='over'
+      const e=ego(i)
+      if((over&&!canPay(b,e.overCost))||(!over&&e.awake.target.includes('피아식별불가  ·'))){
+        show('<h2>자동 대상 지정</h2><p>피아식별이 불가능하면 아군이 공격받을 수 있어. 예약 순간에 대상이 정해져.</p>'+button('auto:'+i,'예약 확정','primary'))
+        return
+      }
+      targeting=i;break
+    }
+    case 'auto':
+      if(b)reserve(b,ego(i).owner,i,b.foes.findIndex(u=>u.hp>0),over)
+      break
     case 'unit':{
       if(!b)return
       const u=[...b.allies,...b.foes].find(x=>x.key===arg)!
       if(targeting>=0&&u.enemy){
-        if(reserve(b,targeting,u.owner)){targeting=-1;toast('잔광 예약 완료')}
+        if(reserve(b,ego(targeting).owner,targeting,u.owner,over)){targeting=-1;toast(b.logs[0]!)}
         else toast('대상을 다시 선택해 줘.')
       }else{show(fighterInfo(u));return}
       break
@@ -135,11 +151,16 @@ function frame(now:number){
   const elapsed=Math.max(0,Math.min(100,now-last))
   last=now
   if(g.phase==='battle'&&battle&&!paused&&!dialog.open&&!document.hidden){
+    // 종료 유예 중 추가 예약은 잔여 시간을 유지한 채 처리한다.
+    if(battle.step==='end'&&battle.queue.length){
+      tick(g,battle);battle.step='end';draw();return
+    }
     remaining-=elapsed*speed*(targeting>=0?0.25:1)
     if(remaining<=0){
       tick(g,battle)
       remaining=waitMs(battle)
       if(g.phase!=='battle'){save();targeting=-1}
+      else if(targeting>=0&&!battle.allies.some(u=>u.hp&&u.egos.includes(targeting)))targeting=-1
       draw()
     }
   }

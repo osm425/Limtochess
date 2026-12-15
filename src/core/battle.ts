@@ -1,128 +1,144 @@
-import { attacks, idType, maxHp, names, resistance, title } from './content'
-import { current, equipped, level, settle, type Game } from './game'
+import { pick } from './content'
+import { ego, sins } from './data'
+import { current, equipped, settle, type Game } from './game'
 import { createRandom } from './random'
+import { blocked, chance, living, morale, opposition, party, type Action, type Battle, type Fighter, type Move } from './fighter'
+import { panicCast, refund, validTargets } from './ego'
 
-export interface Fighter {
-  key:string; owner:number; name:string; enemy:boolean; type:number; max:number; hp:number; sp:number
-  power:number; level:number; sync:number; speed:number; slots:number; stagger:number; shaken:boolean
-}
-interface Move { unit:Fighter; skill:number; speed:number }
-interface Action { ally?:Move; foe?:Move; target:Fighter; guard:boolean; ego?:boolean }
-export interface Battle {
-  allies:Fighter[]; foes:Fighter[]; turn:number; step:'start'|'action'|'end'; queue:Action[]
-  logs:string[]; energy:number; used:number[]; rng:()=>number; last?:{from:string; to:string; amount:number; clash:boolean}
-}
-export const living=(group:Fighter[])=>group.filter(u=>u.hp>0)
-export const skillNames=['탐색','쇄도','돌파','잔광']
+export { living, type Battle, type Fighter } from './fighter'
+export { reserve } from './ego'
+
 export function start(g:Game):Battle {
-  const allies=g.team.flatMap((m,owner)=>{
-    const id=equipped(m)
-    if(!id)return []
-    const max=maxHp(level(g),id.cost,id.sync)
-    return [{key:'a'+owner,owner,name:names[owner]!,enemy:false,type:idType(owner,id.cost),hp:max,max,sp:id.sp,
-      power:(id.cost-1)*0.65+(id.sync-1)*0.9,level:level(g),sync:id.sync,speed:0,slots:1,stagger:0,shaken:false}]
-  })
-  const stage=current(g)
-  const foes=stage.foes.map((x,owner)=>({...x,key:'e'+owner,owner,name:x.name+' '+(owner+1),enemy:true,
-    power:x.rank*1.4+g.floor*0.38,level:stage.level,sync:x.rank?3:1,speed:0,stagger:0,shaken:x.hp<=x.max*0.35}))
-  const b:Battle={allies,foes,turn:stage.turns,step:'start',queue:[],logs:[],energy:g.energy,used:[],rng:createRandom(g.seed)}
+  const b:Battle={allies:party(g),foes:opposition(g),turn:current(g).turns,
+    step:'start',queue:[],logs:[],energy:g.energy.slice(),used:[],rng:createRandom(g.seed)}
   plan(b)
   return b
 }
 export function distribute(units:Fighter[],target:number,turn:number,rng:()=>number){
   units.forEach(u=>u.slots=1)
-  const ready=units.filter(u=>u.stagger!==turn)
+  const ready=units.filter(u=>!blocked(u,turn))
   const order=(ready.length?ready:units).map(u=>({u,tie:rng()})).sort((a,b)=>b.u.speed-a.u.speed||a.tie-b.tie)
   for(let i=0;i<Math.min(order.length*5,target-units.length);i++)order[i%order.length]!.u.slots++
 }
 export function draw(sync:number,r:number){
   return sync<3?(r<0.6?0:1):r<4/9?0:r<7/9?1:2
 }
-const chance=(u:Fighter)=>0.5+u.sp/100
-const bonus=(m:Move,other:Fighter)=>Math.floor(Math.max(0,m.unit.level-other.level)/3)
-const base=(m:Move)=>4+m.skill+Math.floor(m.unit.power)
-const count=(m:Move)=>m.skill+1
-const expected=(m:Move,other:Fighter)=>base(m)+3*count(m)*chance(m.unit)+bonus(m,other)
-function roll(m:Move,target:Fighter,b:Battle){
-  let sum=base(m)+bonus(m,target)
-  for(let i=0;i<count(m);i++)if(b.rng()<chance(m.unit))sum+=3
-  return sum
+
+const bonus=(m:Move,other:Fighter)=>Math.floor(Math.max(0,m.unit.level+m.skill.mod-other.level)/3)
+const expected=(m:Move,other:Fighter)=>m.skill.base+m.skill.coins.reduce((sum,v)=>sum+v*chance(m.unit),0)+bonus(m,other)
+function roll(m:Move,n:number,b:Battle){
+  return m.skill.base+m.skill.coins.slice(0,n).reduce((v,c)=>v+(b.rng()<chance(m.unit)?c:0),0)
 }
 function moves(units:Fighter[],b:Battle){
-  return units.flatMap(unit=>unit.stagger===b.turn?[]:Array.from({length:unit.slots},()=>({
-    unit,skill:draw(unit.sync,b.rng()),speed:unit.speed
-  }))).sort((a,z)=>z.speed-a.speed||z.skill-a.skill)
+  return units.flatMap(unit=>blocked(unit,b.turn)?[]:Array.from({length:unit.slots},()=>({
+    unit,skill:unit.enemy?pick(unit.skills,b.rng):unit.skills[draw(unit.sync,b.rng())]!
+  }))).sort((a,z)=>z.unit.speed-a.unit.speed||z.skill.base-a.skill.base)
 }
 function plan(b:Battle){
   b.turn++;b.step='start';b.used=[];b.last=undefined
   const a=living(b.allies),e=living(b.foes)
-  for(const u of [...a,...e])u.speed=2+Math.floor(b.rng()*6)
+  const panic:Fighter[]=[]
+  for(const u of [...a,...e]){
+    if(u.panicTurn===b.turn-1&&u.panicTurn!==0)u.sp=0
+    if(u.sp<=-45){
+      u.panicTurn=b.turn
+      panic.push(u)
+      b.logs.unshift(u.name+' · '+u.panic)
+    }
+    const [lo,hi]=u.speedRange
+    u.speed=lo!+Math.floor(b.rng()*(hi!-lo!+1))
+    if(u.enemy)u.slots=Math.max(1,u.pattern[Math.min(u.pattern.length,b.turn)-1]!)
+  }
   distribute(a,e.reduce((n,u)=>n+u.slots,0),b.turn,b.rng)
   const friends=moves(a,b),enemies=moves(e,b)
-  // 빠른 적부터 대응할 슬롯을 배정하고 남은 공격은 취약한 적을 우선한다.
   b.queue=enemies.map(foe=>{
-    const score=(m:Move)=>expected(m,foe.unit)+Math.min(m.speed,foe.speed)*0.4+resistance(foe.unit.type,m.unit.type)
-    const best=friends.sort((x,y)=>score(y)-score(x))[0]
-    const ally=best?friends.shift():undefined
-    const target=ally?.unit??a[Math.floor(b.rng()*a.length)]!
-    const guard=!!ally && expected(ally,foe.unit)+3<expected(foe,target) && target.hp<target.max*0.55
+    const score=(m:Move)=>expected(m,foe.unit)+Math.min(m.unit.speed,foe.unit.speed)*0.4+foe.unit.resist[m.skill.type]!
+    const ally=foe.skill.free?undefined:friends.sort((x,y)=>score(y)-score(x)).shift()
+    const target=ally?.unit??pick(a,b.rng)
+    const guard=!!(ally&&target.guard&&expected(ally,foe.unit)+3<expected(foe,target)&&target.hp<target.max*.55)
     return {ally,foe,target,guard}
   })
   for(const ally of friends){
-    const target=e.slice().sort((x,y)=>x.hp/resistance(x.type,ally.unit.type)-y.hp/resistance(y.type,ally.unit.type))[0]!
+    const score=(u:Fighter)=>u.hp/u.resist[ally.skill.type]!
+    const target=e.slice().sort((x,y)=>score(x)-score(y))[0]!
     b.queue.push({ally,target,guard:false})
   }
-  b.queue.sort((x,y)=>Math.max(y.ally?.speed??0,y.foe?.speed??0)-Math.max(x.ally?.speed??0,x.foe?.speed??0))
+  const speed=(q:Action)=>Math.max(q.ally?.unit.speed??0,q.foe?.unit.speed??0)
+  b.queue.sort((x,y)=>speed(y)-speed(x))
+  for(const u of panic){
+    const options=u.egos.map(ego).filter(x=>x.corrode)
+    if(options.length)panicCast(b,u,pick(options,b.rng))
+  }
   b.logs.unshift(`제${b.turn}턴 · 행동 ${b.queue.length}개 준비`)
 }
 export const waitMs=(b:Battle)=>b.step==='start'?2000:b.step==='end'?1500:410
-export function reserve(b:Battle,owner:number,target:number){
-  const unit=b.allies.find(u=>u.owner===owner),enemy=b.foes[target]
-  if(!unit?.hp||!enemy?.hp||b.used.includes(owner)||unit.stagger===b.turn||b.energy<3)return false
-  const at=b.queue.findIndex(q=>q.ally?.unit===unit)
-  const action:Action={ally:{unit,skill:3,speed:unit.speed},target:enemy,guard:false,ego:true}
-  // 대체한 슬롯의 적 행동은 남겨 둔다. 더 빠르면 지정 대상의 행동에 합을 건다.
-  if(at>=0){
-    const prev=b.queue[at]!
-    if(prev.foe){prev.ally=undefined;prev.guard=false}
-    else b.queue.splice(at,1)
+
+// 서로 코인이 남아 있는 동안 합을 반복한다. 동률이 계속되는 데이터에도 상한을 둔다.
+function duel(a:Move,e:Move,b:Battle){
+  let left=a.skill.coins.length,right=e.skill.coins.length,rounds=0,av=0,ev=0
+  while(left&&right&&rounds<50){
+    av=roll(a,left,b)+bonus(a,e.unit)
+    ev=roll(e,right,b)+bonus(e,a.unit)
+    rounds++
+    if(av>ev)right--
+    else if(av<ev)left--
   }
-  const opponent=b.queue.find(q=>q.foe?.unit===enemy)
-  if(opponent&&unit.speed>enemy.speed){
-    action.foe=opponent.foe;action.target=unit
-    if(opponent.ally){opponent.foe=undefined;opponent.target=enemy;opponent.guard=false}
-    else b.queue.splice(b.queue.indexOf(opponent),1)
-  }
-  b.queue.unshift(action);b.energy-=3;b.used.push(owner)
-  b.logs.unshift(`${unit.name} · 잔광 예약 → ${enemy.name}`)
-  return true
+  const win=!!left&&(!right||av>ev||(av===ev&&b.rng()<.5))
+  const winner=win?a:e,loser=win?e:a
+  morale(winner.unit,'합 승리',loser.unit,rounds)
+  morale(loser.unit,'합 패배',winner.unit,rounds)
+  return {winner,count:win?left:right,label:`합 ${rounds}회 · ${av} ↔ ${ev}`}
 }
-function morale(u:Fighter,n:number){u.sp=Math.max(-45,Math.min(45,u.sp+n))}
-function act(b:Battle,action:Action){
-  const usable=(m?:Move)=>m?.unit.hp&&m.unit.stagger!==b.turn?m:undefined
-  const ally=usable(action.ally),foe=usable(action.foe)
-  if(action.ego&&!ally)b.energy+=3
-  if(!ally&&!foe)return
-  const left=ally?.unit??(action.target.enemy?undefined:action.target)
-  const right=foe?.unit??(action.target.enemy?action.target:action.foe?.unit)
-  const a=left?.hp?left:living(b.allies)[0]!
-  const e=right?.hp?right:living(b.foes)[0]!
-  const av=ally?roll(ally,e,b):0,ev=foe?roll(foe,a,b):0
-  const guard=action.guard&&ally&&foe
-  const win=!!ally&&(!foe||(!guard&&(av>ev||(av===ev&&b.rng()<0.5))))
-  const hit=win?ally!:foe!,u=hit.unit,v=win?e:a
-  const clash=!!(ally&&foe&&!guard)
-  if(clash){morale(u,5);morale(v,-4)}
-  if(win&&!action.ego)b.energy++
-  const force=(win?av:ev)+u.level*(u.enemy?0.55:0.38)
-  const raw=force*resistance(v.type,u.type)*(guard?0.35:1)*(hit.skill===3?2.1:1)*
-    (v.stagger===b.turn?1.4:1)*(1+Math.max(0,b.turn-8)*0.15)
+function damage(b:Battle,m:Move,v:Fighter,force:number,guard:boolean){
+  const u=m.unit,s=m.skill
+  const diff=u.level+s.mod-v.level-v.defense
+  const scalar=Math.max(.22,(v.resist[s.type]??1)+(v.sins[s.sin]??1)-1)
+  const raw=force*scalar*(1+diff/(Math.abs(diff)+25))*(guard?.35:1)*
+    (v.stagger===b.turn?1.4:1)*(1+Math.max(0,b.turn-8)*.15)
   const amount=Math.min(v.hp,Math.max(1,Math.round(raw)))
+  const before=v.hp
   v.hp-=amount
-  if(!v.shaken&&v.hp<=v.max*0.35){v.shaken=true;v.stagger=b.turn+1}
-  b.last={from:u.key,to:v.key,amount,clash}
-  const kind=clash?`합 ${av} ↔ ${ev}`:guard?'방어':'일방'
-  b.logs.unshift(`${kind}  ·  ${u.name} ${skillNames[hit.skill]} ( ${attacks[u.type]} ) → ${v.name} −${amount}${!v.hp?' 전투 불능':v.stagger===b.turn+1?' 흐트러짐':''}`)
+  if(v.hp&&v.breaks.some(p=>before>v.max*p/100&&v.hp<=v.max*p/100))v.stagger=b.turn+1
+  if(!v.hp){
+    if(u.enemy!==v.enemy){
+      morale(u,'처치',v)
+      for(const mate of living(u.enemy?b.foes:b.allies))if(mate!==u)morale(mate,'아군 처치',v)
+    }
+    for(const mate of living(v.enemy?b.foes:b.allies))morale(mate,'사망',v)
+  }
+  return amount
+}
+function act(b:Battle,action:Action){
+  const {cast}=action
+  const targets=cast?validTargets(b,cast):[]
+  if(cast&&!targets.length)refund(b,cast)
+  const ally=cast?targets.length?action.ally:undefined:
+    action.ally&&!blocked(action.ally.unit,b.turn)?action.ally:undefined
+  const foe=action.foe&&!blocked(action.foe.unit,b.turn)?action.foe:undefined
+  if(!ally&&!foe)return
+  const guard=!!(action.guard&&ally&&foe)
+  const clash=!!(ally&&foe&&!guard)
+  const gain=ally&&!cast?(guard?ally.unit.guard:ally.skill)?.sin:undefined
+  if(gain!==undefined&&gain>=0)b.energy[gain]!++
+  if(cast&&ally)ally.unit.sins=ego(cast.id).resist
+  const single=foe??ally!
+  const {winner,count,label}=ally&&foe&&clash?duel(ally,foe,b):
+    {winner:single,count:single.skill.coins.length,label:guard?'수비':'일방'}
+  const u=winner.unit,s=winner.skill
+  let victims:Fighter[]
+  if(cast&&winner===ally)victims=targets
+  else{
+    const pool=living(u.enemy?b.allies:b.foes)
+    const first=u.enemy?(action.ally?.unit??action.target):(action.foe?.unit??action.target)
+    victims=[...new Set([...(pool.includes(first)?[first]:[]),...pool])].slice(0,Math.max(1,s.weight))
+  }
+  const force=roll(winner,count,b)+u.level*.38
+  const effects=victims.map(v=>{
+    const amount=damage(b,winner,v,force,guard)
+    if(v===victims[0])b.last={from:u.key,to:v.key,amount,clash}
+    return `${v.name} −${amount}${!v.hp?' 전투 불능':v.stagger===b.turn+1?' 흐트러짐':''}`
+  })
+  b.logs.unshift(`${label} · ${u.name} ${s.name} → ${effects.join(', ')}${gain!==undefined&&gain>=0?' · '+sins[gain]+' +1':''}`)
   b.logs.length=Math.min(100,b.logs.length)
 }
 function finish(g:Game,b:Battle){
@@ -130,12 +146,12 @@ function finish(g:Game,b:Battle){
   for(const u of b.allies){
     const member=g.team[u.owner]!,id=equipped(member)!
     if(!u.hp){
-      broken.push(u.name+' · '+title(u.owner,id.cost))
+      broken.push(u.name+' · '+u.label)
       member.bag=member.bag.filter(x=>x!==id)
-      member.active=member.bag[0]?.cost??0
+      member.active=member.bag[0]?.id??0
     }else id.sp=Math.max(0,u.sp)
   }
-  if(win)g.energy=b.energy
+  if(win)g.energy=b.energy.slice()
   else{
     current(g).turns=b.turn
     b.foes.forEach((u,i)=>Object.assign(current(g).foes[i]!,{hp:u.hp,sp:u.sp}))
@@ -154,6 +170,9 @@ export function tick(g:Game,b:Battle){
     const q=b.queue.shift()
     if(q)act(b,q)
   }
-  if(!living(b.foes).length||!living(b.allies).length)b.queue=[]
+  if(!living(b.foes).length||!living(b.allies).length){
+    for(const q of b.queue)if(q.cast)refund(b,q.cast)
+    b.queue=[]
+  }
   if(!b.queue.length)b.step='end'
 }
