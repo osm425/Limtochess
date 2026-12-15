@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Limtochess · 개발 환경</title>
+    <link rel="stylesheet" href="/src/style.css">
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <header><strong>LIMTOCHESS</strong><span>DEV / 00</span></header>
+      <h1>난수 재현 테스트</h1>
+      <p>같은 시드로 다시 실행하면 같은 순서로 숫자가 나와요.</p>
+      <form id="sample">
+        <label>시드 <input name="seed" type="number" min="0" max="4294967295" step="1" value="42" required></label>
+        <button type="submit">실행</button>
+      </form>
+      <output id="result" aria-label="난수 결과"></output>
+    </main>
+  </body>
+</html>
