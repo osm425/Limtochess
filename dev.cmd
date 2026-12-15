@@ -9,7 +9,12 @@ if not "%~1"=="" (
   echo Usage: dev.cmd [check]
   exit /b 1
 )
-call npm.cmd run dev -- --open
+node -e "fetch('http://127.0.0.1:5187/',{signal:AbortSignal.timeout(1200)}).then(r=>r.text()).then(t=>process.exit(t.includes('Unveiled Essence')?0:1)).catch(()=>process.exit(1))"
+if not errorlevel 1 (
+  start "" "http://127.0.0.1:5187/"
+  exit /b 0
+)
+call npm.cmd run dev -- --port 5187 --strictPort --open
 exit /b %errorlevel%
 :check
 call npm.cmd run check

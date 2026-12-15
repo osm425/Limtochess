@@ -1,21 +1,149 @@
-import { createRandom } from './core/random'
+import * as run from './core/game'
+import { living, reserve, start, tick, waitMs, type Battle } from './core/battle'
+import { names, title } from './core/content'
+import { arena, briefing, button, fighterInfo, header, inventory, odds, prep, result, route } from './views'
+import { icon } from './icons'
+import { paint } from './scene'
 
-const form = document.querySelector<HTMLFormElement>('#sample')!
-const input = form.querySelector<HTMLInputElement>('input')!
-const result = document.querySelector<HTMLOutputElement>('#result')!
-
-function showSample(): void {
-  const random = createRandom(input.valueAsNumber)
-  const samples = Array.from({ length: 6 }, () => {
-    const cell = document.createElement('span')
-    cell.textContent = String(Math.floor(random() * 100)).padStart(2, '0')
-    return cell
-  })
-  result.replaceChildren(...samples)
+const app=document.querySelector<HTMLElement>('#game')!
+const dialog=document.querySelector('dialog')!
+const notice=document.querySelector<HTMLElement>('#notice')!
+const key='ue.run.1'
+let noticeTimer=0
+function toast(message:string){
+  notice.textContent=message
+  clearTimeout(noticeTimer)
+  noticeTimer=window.setTimeout(()=>{notice.textContent=''},2400)
+}
+function fresh(){return run.newGame(crypto.getRandomValues(new Uint32Array(1))[0]!)}
+function load():run.Game{
+  try{
+    const v=JSON.parse(localStorage.getItem(key)??'null')
+    if(v?.version===1&&Array.isArray(v.team)&&v.team.length===12&&v.stages?.length)return v
+  }catch{toast('저장 기록을 열지 못했어. 새 탐사를 시작해.')}
+  return fresh()
+}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(g))}catch{toast('자동 저장을 사용할 수 없어. 이 탭을 유지해 줘.')}
 }
 
-form.addEventListener('submit', (event) => {
-  event.preventDefault()
-  showSample()
+let tab=0
+let g=load(),selected=g.next,owner=0,painted=-1
+let battle:Battle|undefined,paused=false,speed=1,targeting=-1,remaining=0
+function resume(){
+  battle=start(g);remaining=waitMs(battle);paused=false;targeting=-1
+}
+function show(body:string){
+  dialog.innerHTML=`<div class="modalTop"><div class="kicker" id="modalTitle">UNVEILED ESSENCE</div>${button('close',icon('close')+'<span class="sr">닫기</span>','plain')}</div>${body}`
+  if(!dialog.open)dialog.showModal()
+}
+function draw(){
+  if(painted!==g.floor){paint(g.floor);painted=g.floor}
+  app.dataset.tab=String(tab)
+  app.className=g.phase
+  const content=g.phase==='route'?route(g,selected):g.phase==='prep'?prep(g):
+    g.phase==='battle'?arena(g,battle!,paused,speed,targeting):result(g,battle)
+  app.innerHTML=header(g,g.phase==='battle'?battle:undefined)+content
+  const track=app.querySelector<HTMLElement>('.trackWrap')
+  const node=track?.querySelector<HTMLElement>('.selected')
+  if(track&&node)track.scrollLeft=Math.max(0,node.offsetLeft-track.clientWidth*0.3)
+}
+function reset(){
+  g=fresh();battle=undefined;selected=0;speed=1;targeting=-1;paused=false
+}
+function interact(action:string){
+  const [cmd,arg]=action.split(':'),i=Number(arg)
+  const before=g.phase, b=battle
+  switch(cmd){
+    case 'help':
+      show(`<h2>탐사 안내</h2><p>전방 4칸 중 한 곳을 골라 전투 준비를 누르면 경로가 확정돼. 지나간 구역은 돌아갈 수 없고 각 층 끝의 보스를 처치해야 해.</p>
+        <p>같은 인격을 사면 자동 동기화돼. 신규 인격은 수감자를 눌러 장착해 줘. 레벨은 전원 공통이야.</p>
+        <p>전투는 자동으로 진행돼. 공격에 성공하면 자원을 얻고, 3개로 잔광을 예약할 수 있어. 유닛을 누르면 정보가 열리고 전투가 멈춰.</p>
+        <p>사망한 인격은 전투가 끝나면 파손돼. 전멸해도 남은 인격으로 재도전할 수 있어. 철수는 코인을 내고 이번 전투를 되돌려.</p>
+        <p>현재 브라우저에 자동 저장돼. 전투 중 새로고침하면 이번 전투 시작 시점부터 다시 진행해.</p>`)
+      return
+    case 'menu':show(`<h2>탐사 메뉴</h2><p>${g.floor+1}층　·　공통 레벨 ${run.level(g)}　·　${g.streak}연승</p>${button('restart','새 탐사 시작')}`);return
+    case 'restart':show('<h2>탐사를 다시 시작할까?</h2><p>기존 탐사 기록이 사라져.</p>'+button('new','새 탐사 시작','primary'));return
+    case 'new':reset();break
+    case 'close':dialog.close();return
+    case 'detail':show(briefing(g.stages[g.phase==='route'?selected:g.index]!));return
+    case 'pick':selected=i;draw();return
+    case 'tab':tab=i;draw();return
+    case 'enter':tab=0;run.enter(g,selected);break
+    case 'odds':show(odds(g));return
+    case 'lock':g.locked=!g.locked;break
+    case 'roll':run.reroll(g);break
+    case 'train':run.train(g);break
+    case 'buy':{
+      const o=g.offers[i]!, m=g.team[o.owner]!,id=m.bag.find(x=>x.cost===o.cost)
+      run.buy(g,i)
+      if(o.sold)toast(names[o.owner]+' · '+title(o.owner,o.cost)+(id?' 동기화 '+id.sync:m.active===o.cost?' 장착':' 예비 인격에 추가'))
+      break
+    }
+    case 'member':owner=i;show(inventory(g,i));return
+    case 'equip':run.equip(g,owner,i);break
+    case 'sell':
+      if(g.team[owner]!.bag.length===1){
+        show(`<h2>마지막 인격 판매</h2><p>${names[owner]}의 마지막 인격이야. 다시 구입하기 전까지 출전할 수 없어.</p>${button('confirm:'+i,'판매 확정','primary')}`)
+        return
+      }
+      run.sell(g,owner,i);break
+    case 'confirm':run.sell(g,owner,i);break
+    case 'launch':case 'alt':
+      if(run.current(g).foes.length){
+        run.launch(g)
+        if(g.phase==='battle')resume()
+      }else run.resolveVisit(g,cmd==='alt')
+      break
+    case 'advance':
+      tab=0;
+      run.advance(g);selected=g.next
+      if(g.phase==='route'||g.phase==='prep')battle=undefined
+      break
+    case 'pause':paused=!paused;break
+    case 'speed':speed=speed===4?1:speed*2;break
+    case 'retreat':show(`<h2>전투에서 철수할까?</h2><p>${run.fee(g)}코인을 내고 전투 직전으로 되돌아가. 적과 아군의 상태가 모두 복구돼.</p>${button('withdraw','철수 확정','primary')}`);return
+    case 'withdraw':run.retreat(g);battle=undefined;targeting=-1;break
+    case 'log':if(b)show('<h2>전투 기록</h2>'+b.logs.map(t=>'<p>'+t+'</p>').join(''));return
+    case 'ego':
+      if(targeting>=0){targeting=-1;break}
+      if(!b)return
+      show(`<h2>잔광 · E.G.O</h2><p>수감자를 고른 후 적을 지정해. 자원 3개를 소모하고 4코인 공격을 예약해.</p><div class="casters">${living(b.allies).map(u=>button('cast:'+u.owner,u.name,'',u.stagger===b.turn||b.used.includes(u.owner))).join('')}</div>`)
+      return
+    case 'cast':targeting=i;break
+    case 'unit':{
+      if(!b)return
+      const u=[...b.allies,...b.foes].find(x=>x.key===arg)!
+      if(targeting>=0&&u.enemy){
+        if(reserve(b,targeting,u.owner)){targeting=-1;toast('잔광 예약 완료')}
+        else toast('대상을 다시 선택해 줘.')
+      }else{show(fighterInfo(u));return}
+      break
+    }
+    default:return
+  }
+  dialog.close()
+  if(g.phase!==before)window.scrollTo(0,0)
+  save();draw()
+}
+document.addEventListener('click',e=>{
+  const el=(e.target as Element).closest<HTMLButtonElement>('button[data-do]')
+  if(el&&!el.disabled)interact(el.dataset.do!)
 })
-showSample()
+let last=performance.now()
+function frame(now:number){
+  const elapsed=Math.max(0,Math.min(100,now-last))
+  last=now
+  if(g.phase==='battle'&&battle&&!paused&&!dialog.open&&!document.hidden){
+    remaining-=elapsed*speed*(targeting>=0?0.25:1)
+    if(remaining<=0){
+      tick(g,battle)
+      remaining=waitMs(battle)
+      if(g.phase!=='battle'){save();targeting=-1}
+      draw()
+    }
+  }
+  requestAnimationFrame(frame)
+}
+if(g.phase==='battle')resume()
+save();draw();requestAnimationFrame(frame)
