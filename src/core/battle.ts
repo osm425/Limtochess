@@ -79,7 +79,7 @@ export type Exchange={
 export type Beat=Exchange & (
   {phase:'rush'} |
   {phase:'clash'; round:number; av:number; ev:number; leftCoins:number; rightCoins:number} |
-  {phase:'strike'; winner:Move}
+  {phase:'windup'|'strike'; winner:Move}
 )
 
 // 서로 코인이 남아 있는 동안 합을 반복한다. 동률이 계속되는 데이터에도 상한을 둔다.
@@ -151,6 +151,8 @@ function* act(b:Battle,action:Action):Generator<Beat>{
     const first=u.enemy?pair.left:pair.right
     victims=[...new Set([...(pool.includes(first)?[first]:[]),...pool])].slice(0,Math.max(1,s.weight))
   }
+  // 일반 공격의 준비 자세가 끝나기 전에는 피해와 사망 효과를 적용하지 않는다.
+  if(!cast&&winner===ally)yield {...pair,phase:'windup',winner}
   const force=roll(winner,count,b)+u.level*.38
   const damageByTarget:Record<string,number>={}
   const effects=victims.map(v=>{

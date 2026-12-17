@@ -1,3 +1,4 @@
+import {activeMotion,paintMotion} from './art/attacks'
 import {artwork} from './illustrations'
 import {hostile} from './art/hostile'
 import {icon} from './icons'
@@ -46,7 +47,7 @@ function coins(skill:Skill,remaining:number){
 function skillBanner(p:Exchange,m?:Beat){
   const clash=m?.phase==='clash'?m:undefined
   const strike=m?.phase==='strike'?m:undefined
-  const title=clash?'합 '+clash.round:strike?p.guard?'수비':p.ally&&p.foe?'합 승리':'적중':p.guard?'수비':p.ally&&p.foe?'합':'일방'
+  const title=m?.phase==='windup'?'공격':clash?'합 '+clash.round:strike?p.guard?'수비':p.ally&&p.foe?'합 승리':'적중':p.guard?'수비':p.ally&&p.foe?'합':'일방'
   function skill(u:Fighter,s:Skill|undefined,right:boolean){
     const power=!s?'':clash?right?clash.ev:clash.av:strike?'':range(s).join('–')
     const remaining=clash?(right?clash.rightCoins:clash.leftCoins):s?.coins.length??0
@@ -81,6 +82,8 @@ function actor(s:Spot,b:Battle,stage:Stage,aim:boolean,p?:Exchange,m?:Beat){
     damage!==undefined||direct&&failed?'hit':direct&&(left?m.ally:m.foe)?'move':'idle'
   const state=!u.hp?'전투 불능':u.panicTurn===b.turn?'패닉':
     u.stagger===b.turn||u.stagger===b.turn+1?'흐트러짐':''
+  const motion=m&&left?activeMotion(m):undefined
+  const clip=motion?`<canvas class="attackFrames" data-motion="${motion}" aria-hidden="true"></canvas>`:''
   const look=u.profile?artwork(u.profile,u.sync,'sprite',pose):hostile(u.label,rank,pose)
   const focus=p&&(left||u===p.right)
   const cls=['actor',u.enemy?'opponent':'friend',focus?'marked':'',direct?'engaged':'',direct&&!left?'reverse':'',
@@ -91,13 +94,13 @@ function actor(s:Spot,b:Battle,stage:Stage,aim:boolean,p?:Exchange,m?:Beat){
   const gauges=`<span class="gauges"><i style="width:${100*u.hp/u.max}%"></i>${u.breaks.map(t=>`<b style="left:${t}%"></b>`).join('')}
     ${u.mind==='있음'?`<em style="--mind:${(u.sp+45)*100/90}%"></em>`:''}</span>`
   return `<button class="${cls}" style="${style}" data-do="unit:${u.key}" aria-label="${u.name} ${state}" ${!u.hp&&!direct&&damage===undefined?'disabled':''}>
-    <span class="figure">${look}</span>${gauges}
+    <span class="figure">${clip}${look}</span>${gauges}
     <span class="callout">${state||u.name}</span>
     ${damage!==undefined?`<strong class="loss">${damage}<small>${state}</small></strong>`:''}</button>`
 }
 
 function impact(m:Beat){
-  if(m.phase==='rush')return ''
+  if(m.phase==='rush'||m.phase==='windup')return ''
   const attack=m.phase==='strike'?m.winner.skill:undefined
   const slash='<path d="M-97 30Q44 15 69-67Q58 10-97 30" fill="currentColor"/><path d="M-91 41Q31 13 56-28Q31 17-91 41" fill="#fffacd"/>'
   const thrust='<path fill="currentColor" d="M-96 19 68-13 96-9 70-6Z M-67 23 48 1 63 2Z"/>'
@@ -131,16 +134,19 @@ export function animateField(el:HTMLElement,progress:number,m?:Beat){
   const set=(k:string,x:number)=>el.style.setProperty('--'+k,String(x))
   set('remaining',1-progress)
   if(!m)return
+  const windup=m.phase==='windup'
+  const animated=activeMotion(m)
+  paintMotion(el,m,progress)
   const t=progress, rush=m.phase==='rush',hit=m.phase==='strike'
-  const returnTime=hit?ease(clamp((t-.45)/.55)):0
+  const returnTime=hit?ease(clamp(animated?(t-.74)/.26:(t-.45)/.55)):0
   const meet=rush?ease(clamp(t*1.12)):1-returnTime
-  const pulse=rush?0:Math.sin(Math.PI*clamp(t*(hit?1.45:1)))
+  const pulse=rush||windup?0:Math.sin(Math.PI*clamp(t*(hit?1.45:1)))
   set('meet',meet)
   set('cut',hit?Math.sin(Math.PI*clamp(t*2)):0)
   set('arc',rush?Math.sin(Math.PI*meet):hit?Math.sin(Math.PI*returnTime):0)
   set('kick',pulse)
-  set('flash',rush?0:1-ease(clamp((t-.06)*1.65)))
+  set('flash',rush||windup?0:1-ease(clamp((t-.06)*1.65)))
   set('burstSize',.55+1.1*Math.sqrt(t))
   set('drift',t)
-  set('shake',rush?0:Math.sin(t*38)*Math.max(0,1-t*4)*(hit?5:3))
+  set('shake',rush||windup?0:Math.sin(t*38)*Math.max(0,1-t*4)*(hit?5:3))
 }

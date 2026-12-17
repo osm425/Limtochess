@@ -7,7 +7,8 @@ export class BattleClock {
   private duration:number
   private remaining:number
   private grace?:number
-  constructor(private game:Game,private battle:Battle){
+  constructor(private game:Game,private battle:Battle,
+    private motionDuration?:(beat:Beat)=>number|undefined){
     this.duration=this.remaining=waitMs(battle)
   }
   get progress(){return this.duration?1-this.remaining/this.duration:0}
@@ -37,8 +38,8 @@ export class BattleClock {
         }
       }else{
         const m=next.value
-        this.duration=m.phase==='rush'?(m.ego?590:380):
-          m.phase==='clash'?Math.max(170,410-m.round*22):m.ego?820:610
+        this.duration=this.motionDuration?.(m)??(m.phase==='rush'?(m.ego?590:380):
+          m.phase==='clash'?Math.max(170,410-m.round*22):m.phase==='windup'?0:m.ego?820:610)
       }
       this.remaining+=this.duration
     }while(this.remaining<=0)

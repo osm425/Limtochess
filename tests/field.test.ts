@@ -2,6 +2,7 @@ import {expect,test} from 'vitest'
 import {newGame,enter,launch} from '../src/core/game'
 import {start,tick,reserve,playAction} from '../src/core/battle'
 import {BattleClock} from '../src/core/clock'
+import {motionDuration} from '../src/art/attacks'
 import {starter} from '../src/core/data'
 import {arena} from '../src/views'
 
@@ -10,7 +11,7 @@ function setup(seed=47){
   enter(g,g.stages.findIndex(s=>s.kind==='normal'))
   launch(g)
   const b=start(g)
-  return {g,b,clock:new BattleClock(g,b)}
+  return {g,b,clock:new BattleClock(g,b,motionDuration)}
 }
 
 test('합을 한 번씩 판정하고 마지막 타격 시점까지 대상 체력을 보존한다',()=>{
@@ -22,6 +23,7 @@ test('합을 한 번씩 판정하고 마지막 타격 시점까지 대상 체력
   expect(action.next().value).toMatchObject({phase:'rush',left:l,right:r})
   expect(action.next().value).toMatchObject({phase:'clash',round:1,leftCoins:2,rightCoins:1})
   expect(action.next().value).toMatchObject({phase:'clash',round:2,leftCoins:2,rightCoins:0})
+  expect(action.next().value).toMatchObject({phase:'windup'})
   expect(r.hp).toBe(hp)
   expect(action.next().value).toMatchObject({phase:'strike'})
   expect(r.hp).toBe(hp-b.last!.damage[r.key]!)
@@ -66,7 +68,7 @@ test('행동 직전 사라진 대상을 다른 생존자로 바꾸면 접근과 
   const unit=b.allies[0]!,target=b.foes[0]!
   target.hp=0
   b.queue=[{ally:{unit,skill:unit.skills[0]!},target,guard:false}]
-  const [rush,strike]=[...playAction(g,b)]
+  const [rush,,strike]=[...playAction(g,b)]
   expect(rush?.right).toBe(b.foes[1])
   expect(strike?.right.key).toBe(b.last?.to)
 })

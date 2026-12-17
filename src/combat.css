@@ -141,3 +141,11 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
   .field:not(.choosing) .actor.engaged{--advance:1;--shift:0;--lift:0;--zoom:1.5}
   .burst{display:none}
 }
+
+
+.attackFrames{display:none;position:absolute;width:auto;left:50%;pointer-events:none}
+.field:not(.choosing) .attackFrames.playing{display:block}
+.field:not(.choosing) .attackFrames.playing+.sprite{visibility:hidden}
+.actor:has(.attackFrames.playing) .figure{transform:none}
+.actor.striker:has(.attackFrames.playing){--shift:calc(1.2*var(--kick))}
+.strike:has(.attackFrames.playing) .burst{opacity:calc(.58*var(--flash))}

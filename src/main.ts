@@ -8,6 +8,7 @@ import { ego, identity } from './core/data'
 import { canPay } from './core/ego'
 import { preview, egoMenu, stockInfo, arena, briefing, button, fighterInfo, header, inventory, odds, prep, result, route } from './views'
 import { icon } from './icons'
+import {motionDuration,prepareMotions} from './art/attacks'
 import {BattleClock} from './core/clock'
 import {animateField} from './field'
 import './combat.css'
@@ -41,7 +42,7 @@ let battle:Battle|undefined,paused=false,speed=1,targeting=-1,over=false
 let timeline:BattleClock|undefined
 let stageView:HTMLElement|null=null
 function resume(){
-  battle=start(g);timeline=new BattleClock(g,battle);paused=false;targeting=-1
+  battle=start(g);timeline=new BattleClock(g,battle,motionDuration);paused=false;targeting=-1
 }
 function show(body:string){
   dialog.classList.toggle('artDialog',body.includes('class="gallery"'))
@@ -92,8 +93,13 @@ function draw(){
     g.phase==='battle'?arena(g,battle!,paused,speed,targeting,timeline?.beat):result(g,battle)
   app.innerHTML=header(g,g.phase==='battle'?battle:undefined)+content
   stageView=app.querySelector('.combat')
-  if(stageView&&timeline)animateField(stageView,timeline.progress,timeline.beat)
-  else timeline=undefined
+  if(stageView&&timeline){
+    prepareMotions(battle,timeline.beat)
+    animateField(stageView,timeline.progress,timeline.beat)
+  }else{
+    if(timeline)prepareMotions()
+    timeline=undefined
+  }
   const track=app.querySelector<HTMLElement>('.trackWrap')
   const node=track?.querySelector<HTMLElement>('.selected')
   if(track&&node)track.scrollLeft=Math.max(0,node.offsetLeft-track.clientWidth*0.3)
