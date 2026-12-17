@@ -133,11 +133,14 @@ function act(b:Battle,action:Action){
     victims=[...new Set([...(pool.includes(first)?[first]:[]),...pool])].slice(0,Math.max(1,s.weight))
   }
   const force=roll(winner,count,b)+u.level*.38
+  const damageByTarget:Record<string,number>={}
   const effects=victims.map(v=>{
     const amount=damage(b,winner,v,force,guard)
-    if(v===victims[0])b.last={from:u.key,to:v.key,amount,clash}
+    damageByTarget[v.key]=amount
     return `${v.name} −${amount}${!v.hp?' 전투 불능':v.stagger===b.turn+1?' 흐트러짐':''}`
   })
+  if(victims[0])b.last={from:u.key,to:victims[0].key,damage:damageByTarget,clash,
+    defending:guard?ally?.unit.key:undefined}
   b.logs.unshift(`${label} · ${u.name} ${s.name} → ${effects.join(', ')}${gain!==undefined&&gain>=0?' · '+sins[gain]+' +1':''}`)
   b.logs.length=Math.min(100,b.logs.length)
 }
@@ -166,6 +169,7 @@ export function tick(g:Game,b:Battle){
     return
   }
   b.step='action'
+  b.last=undefined
   if(living(b.foes).length&&living(b.allies).length){
     const q=b.queue.shift()
     if(q)act(b,q)

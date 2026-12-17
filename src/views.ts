@@ -1,3 +1,4 @@
+import { artwork } from './illustrations'
 import { ego, enemy, identity, maxHp, range, sins, type Skill, type Ego } from './core/data'
 import { available, canPay, risk } from './core/ego'
 import { chance } from './core/fighter'
@@ -72,7 +73,7 @@ export function inventory(g:Game,owner:number){
   return `<h2>${names[owner]} · 인격 관리</h2><p>장착  ${m.active?1:0} / 1　 예비  ${m.bag.length-(m.active?1:0)} / 4</p>
   ${m.bag.map(id=>{
     const on=m.active===id.id,p=identity(id.id)
-    return `<div class="item"><div><b>${p.name} ${sync(id.sync)}</b><p>HP ${maxHp(level(g),id.id)} · 정신력 ${id.sp} · 속도 ${p.speed[id.sync-1]!.join('~')}</p>
+    return `<div class="item identityItem">${button('gallery:'+id.id,artwork(id.id,id.sync,'card'),'artInspect')}<div><b>${p.name} ${sync(id.sync)}</b><p>HP ${maxHp(level(g),id.id)} · 정신력 ${id.sp} · 속도 ${p.speed[id.sync-1]!.join('~')}</p>
     <details><summary>스킬과 내성</summary>${p.steps[id.sync-1]!.map(s=>s?skillLine(s):'').join('')}<p>${attacks.map((a,i)=>a+' ×'+p.resist[i]).join('　')}</p></details></div>
     ${button('equip:'+(on?0:id.id),on?'해제':'장착',on?'':'accent',on&&m.bag.length===5)}
     ${button('sell:'+id.id,'판매 '+gold(p.cost*id.sync),'',total===1)}</div>`
@@ -91,7 +92,7 @@ export function prep(g:Game){
     <div class="panel crewPanel"><div class="row"><h3>출전 편성　${count} / 12</h3><small>수감자를 선택해 장착 · 해제 · 판매</small></div>
     <div class="grid team">${g.team.map((m,i)=>{
       const id=equipped(m)
-      return button('member:'+i,`${portrait(i)}<span><b>${names[i]}${m.bag.length>Number(!!id)?' +'+(m.bag.length-Number(!!id)):''}</b><small>${id?identity(id.id).name:'미출전'}</small>${id?sync(id.sync)+' SP '+id.sp:'—'}</span>`,'member '+(id?'':'inactive'))
+      return button('member:'+i,`${id?artwork(id.id,id.sync):portrait(i)}<span><b>${names[i]}${m.bag.length>Number(!!id)?' +'+(m.bag.length-Number(!!id)):''}</b><small>${id?identity(id.id).name:'미출전'}</small>${id?sync(id.sync)+' SP '+id.sp:'—'}</span>`,'member '+(id?'':'inactive'))
     }).join('')}</div></div>
     <div class="panel shopPanel"><div class="row shopbar"><h3>보급 상점　Lv. ${shopTier(g)+1}</h3>
       ${button('odds','확률','text')}<div class="grow"></div>
@@ -103,8 +104,9 @@ export function prep(g:Game){
       const isEgo=o.kind==='ego'
       const item=isEgo?ego(o.id):identity(o.id)
       const state=isEgo?'E.G.O · '+ego(o.id).tier:id?'동기화 '+id.sync+' → '+(id.sync+1):'신규 인격'
-      return button('preview:'+i,`<span class="row"><b>${names[o.owner]}</b>${gold(o.cost)}</span><small>${item.name}</small>
-      <span class="buy">${reason||state}</span>`,'offer cost'+o.cost+(isEgo?' egoOffer':''),o.sold)
+      const image=isEgo?'':artwork(o.id,Math.min(4,(id?.sync??0)+1),'profile')
+      return button('preview:'+i,`${image}<span class="row"><b>${names[o.owner]}</b>${gold(o.cost)}</span><small>${item.name}</small>
+      <span class="buy">${reason||state}</span>`,'offer cost'+o.cost+(isEgo?' egoOffer':' identityOffer'),o.sold)
     }).join('')||'현재 등급의 모든 인격을 동기화했어.'}</div></div>
     <div class="row foot">${button('train','레벨 +1 '+gold(4),'',g.coins<4||level(g)===65)}
       <small>Lv. ${level(g)}　${level(g)===65?'MAX':g.xp%4+' / 4 EXP'}</small><div class="grow"></div>
@@ -124,7 +126,7 @@ export function preview(g:Game,i:number){
   }else{
     const p=identity(o.id),before=m.bag.find(x=>x.id===o.id)?.sync??0
     const sync=Math.min(4,before+1)
-    body=`<h2>${p.name}</h2><p>${p.tags}　·　${sync}동기화 기준</p>
+    body=`${artwork(p.id,sync,'full')}<h2>${p.name}</h2><p>${p.tags}　·　${sync}동기화 기준</p>
     <p>HP ${maxHp(level(g),p.id)}　속도 ${p.speed[sync-1]!.join('~')}　방어 Lv. ${level(g)+p.defense}</p>
     ${p.steps[sync-1]!.map(x=>x?skillLine(x):'').join('')}
     <p>${attacks.map((a,j)=>a+' ×'+p.resist[j]).join('　')}</p>`
@@ -135,7 +137,7 @@ export function preview(g:Game,i:number){
 export function odds(g:Game){
   return '<h2>인격 등장 확률</h2><p>칸마다 E.G.O를 15%로 먼저 추첨하고, 인격이 나오면 아래 코스트 확률을 적용해. 구매한 E.G.O는 같은 등급의 기존 장비를 교체해.</p>'+rates[shopTier(g)]!.map((n,i)=>`<p>${i+1}코스트　 ${n}%</p>`).join('')+'<p>상점은 10레벨마다 성장해. 4동기화된 인격은 추첨에서 제외돼. 잠그면 다음 구역에서도 판매 목록이 유지돼.</p>'
 }
-export const fighterInfo=(u:Fighter)=>`<h2>${u.name}</h2><b>${u.label}</b>
+export const fighterInfo=(u:Fighter)=>`${u.profile?artwork(u.profile,u.sync,'full'):''}<h2>${u.name}</h2><b>${u.label}</b>
   <p>Lv. ${u.level} · HP ${u.hp} / ${u.max} · 속도 ${u.speed} · 슬롯 ${u.slots} · 방어 Lv. ${u.level+u.defense}</p>
   <p>정신력 ${u.mind==='있음'?u.sp:u.mind}　앞면 ${Math.round(chance(u)*100)}%　패닉 ${u.panic}</p>
   <p>${attacks.map((a,i)=>a+' ×'+u.resist[i]).join('　')}</p>
@@ -165,11 +167,14 @@ export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:numb
   const cue=duel&&b.step==='start'?duel.ally!.unit.name+'　→←　'+duel.foe!.unit.name+'　·　':'' 
   const side=(units:Fighter[],enemy:boolean)=>`<div class="panel squad ${enemy?'red':''}"><h3>${enemy?'적군':'수감자'}　${living(units).length} / ${units.length}</h3>
     <div class="grid fighters">${units.map(u=>{
-      const state=!u.hp?'전투 불능':u.panicTurn===b.turn?'패닉':u.stagger===b.turn?'흐트러짐':'HP '+u.hp+'/'+u.max
-      const focus=b.last?.to===u.key?'hit':b.last?.from===u.key?'acting':b.step==='start'&&duel&&(duel.ally?.unit===u||duel.foe?.unit===u)?'paired':''
-      return button('unit:'+u.key,`<span class="row"><b>${u.name}</b>${focus==='hit'?'<em>−'+b.last!.amount+'</em>':'<small>속도 '+u.speed+'</small>'}</span>
-        <span class="bar"><i style="width:${100*u.hp/u.max}%"></i></span><small>${state}　SP ${u.mind==='있음'?u.sp:u.mind==='0 고정'?'0 고정':'?'}</small>`,
-        'fighter '+focus+(!u.hp?' fallen':'')+(targeting>=0&&enemy&&u.hp?' aim':''))
+      const state=!u.hp?'전투 불능':u.panicTurn===b.turn?'패닉':u.stagger===b.turn?'흐트러짐':'<span class="hpLabel">HP </span>'+u.hp+'/'+u.max
+      const amount=b.last?.damage[u.key]
+      const focus=amount!==undefined?'hit':b.last?.from===u.key?'acting':b.step==='start'&&duel&&(duel.ally?.unit===u||duel.foe?.unit===u)?'paired':''
+      const pose=!u.hp?'down':b.last?.defending===u.key?(u.guard?.kind==='회피'?'evade':'guard'):
+        focus==='hit'?'hit':focus==='acting'?'move':'idle'
+      return button('unit:'+u.key,`${u.profile?artwork(u.profile,u.sync,'sprite',pose):''}<span class="row"><b>${u.name}</b>${focus==='hit'?'<em>−'+amount+'</em>':'<small>속도 '+u.speed+'</small>'}</span>
+        <span class="bar"><i style="width:${100*u.hp/u.max}%"></i></span><small class="vitals"><span>${state}</span><span>SP ${u.mind==='있음'?u.sp:u.mind==='0 고정'?'0 고정':'?'}</span></small>`,
+        'fighter '+(u.profile?'withArt ':'')+focus+(!u.hp?' fallen':'')+(targeting>=0&&enemy&&u.hp?' aim':''))
     }).join('')}</div></div>`
   return `<section class="page battle"><div class="row head"><div><div class="kicker">${g.floor+1}층　/　${types[current(g).kind]}　Lv. ${current(g).level}</div>
     <h2>제${b.turn}턴 <small>${paused?'일시정지':b.step==='start'?'합 배정':b.step==='end'?'턴 정산':'행동 중'}</small></h2></div>

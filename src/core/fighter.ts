@@ -2,7 +2,7 @@ import { ego, enemy, identity, maxHp, names, starter, type SanityRule, type Skil
 import { current, equipped, level, type Game } from './game'
 
 export type Fighter={
-  key:string; owner:number; name:string; enemy:boolean; hp:number; max:number; sp:number
+  key:string; profile?:number; owner:number; name:string; enemy:boolean; hp:number; max:number; sp:number
   level:number; sync:number; speed:number; slots:number; stagger:number
   speedRange:number[]; defense:number; resist:number[]; sins:number[]; breaks:number[]
   skills:Skill[]; guard?:Skill; pattern:number[]; rules:SanityRule[]
@@ -16,7 +16,7 @@ export interface Cast {
 export interface Action { ally?:Move; foe?:Move; target:Fighter; guard:boolean; cast?:Cast }
 export interface Battle {
   allies:Fighter[]; foes:Fighter[]; turn:number; step:'start'|'action'|'end'; queue:Action[]
-  logs:string[]; energy:number[]; used:number[]; rng:()=>number; last?:{from:string; to:string; amount:number; clash:boolean}
+  logs:string[]; energy:number[]; used:number[]; rng:()=>number; last?:{from:string; to:string; damage:Record<string,number>; clash:boolean; defending?:string}
 }
 export const living=(group:Fighter[])=>group.filter(u=>u.hp>0)
 export const chance=(u:Fighter)=>0.5+u.sp/100
@@ -61,7 +61,7 @@ export function party(g:Game):Fighter[]{
     const p=identity(id.id),skills=p.steps[id.sync-1]!
     const max=maxHp(level(g),p.id)
     const initial=m.selected.map(ego).find(e=>e.tier==='ZAYIN')??starter(owner)
-    allies.push({key:'a'+owner,owner,name:names[owner]!,label:p.name,enemy:false,hp:max,max,sp:id.sp,
+    allies.push({key:'a'+owner,profile:p.id,owner,name:names[owner]!,label:p.name,enemy:false,hp:max,max,sp:id.sp,
       level:level(g),sync:id.sync,speed:0,slots:1,stagger:0,panicTurn:0,pattern:[1],
       defense:p.defense,speedRange:p.speed[id.sync-1]!,resist:p.resist,sins:initial.resist,
       breaks:p.breaks,skills:skills.slice(0,3).filter((s):s is Skill=>!!s),guard:skills[3]??undefined,

@@ -1,3 +1,6 @@
+import { gallery } from './gallery'
+import { clearLocal, importArt, recoverImage, restoreArt } from './illustrations'
+import { profiles } from './core/data'
 import * as run from './core/game'
 import { reserve, start, tick, waitMs, type Battle } from './core/battle'
 import { names } from './core/content'
@@ -36,9 +39,45 @@ function resume(){
   battle=start(g);remaining=waitMs(battle);paused=false;targeting=-1
 }
 function show(body:string){
+  dialog.classList.toggle('artDialog',body.includes('class="gallery"'))
+  dialog.scrollTop=0
   dialog.innerHTML=`<div class="modalTop"><div class="kicker" id="modalTitle">UNVEILED ESSENCE</div>${button('close',icon('close')+'<span class="sr">닫기</span>','plain')}</div>${body}`
   if(!dialog.open)dialog.showModal()
 }
+let galleryId=profiles[0]!.id
+function openGallery(id:number,message=''){
+  galleryId=id
+  show(gallery(id,message))
+}
+function artStatus(message:string){
+  if(dialog.open&&dialog.querySelector('.gallery'))openGallery(galleryId,message)
+  else toast(message)
+}
+dialog.addEventListener('change',async event=>{
+  const el=event.target
+  if(el instanceof HTMLSelectElement&&el.id.startsWith('art')){
+    openGallery(Number(el.value))
+    return
+  }
+  if(!(el instanceof HTMLInputElement)||!el.dataset.art||!el.files?.length)return
+  const files=Array.from(el.files)
+  const target=el.dataset.art
+  artStatus('이미지 확인 중…')
+  try{
+    const {saved,skipped}=await importArt(files,target==='batch'?undefined:target)
+    artStatus(`${saved}장 등록 · ${skipped}장 건너뜀${skipped?'　파일 이름과 형식, 중복을 확인해 줘.':''}`)
+    draw()
+  }catch{artStatus('저장하지 못했어. 브라우저 저장 공간과 설정을 확인해 줘.')}
+})
+dialog.addEventListener('click',async event=>{
+  const key=(event.target as Element).closest<HTMLElement>('[data-clear]')?.dataset.clear
+  if(!key||!confirm('이 브라우저에 등록한 이미지 한 장을 삭제할까?'))return
+  try{await clearLocal(key);draw();artStatus('브라우저에서 등록을 해제했어.')}
+  catch{artStatus('등록 해제에 실패했어.')}
+})
+document.addEventListener('error',e=>{
+  if(e.target instanceof HTMLImageElement)recoverImage(e.target)
+},true)
 function draw(){
   if(painted!==g.floor){paint(g.floor);painted=g.floor}
   app.dataset.tab=String(tab)
@@ -64,7 +103,8 @@ function interact(action:string){
         <p>사망한 인격은 전투가 끝나면 파손돼. 전멸해도 남은 인격으로 재도전할 수 있어. 철수는 코인을 내고 이번 전투를 되돌려.</p>
         <p>현재 브라우저에 자동 저장돼. 전투 중 새로고침하면 이번 전투 시작 시점부터 다시 진행해.</p>`)
       return
-    case 'menu':show(`<h2>탐사 메뉴</h2><p>${g.floor+1}층　·　공통 레벨 ${run.level(g)}　·　${g.streak}연승</p>${button('restart','새 탐사 시작')}`);return
+    case 'gallery':openGallery(i);return
+    case 'menu':show(`<h2>탐사 메뉴</h2><p>${g.floor+1}층　·　공통 레벨 ${run.level(g)}　·　${g.streak}연승</p>${button('gallery:'+galleryId,'인격 일러스트','accent')} ${button('restart','새 탐사 시작')}`);return
     case 'restart':show('<h2>탐사를 다시 시작할까?</h2><p>기존 탐사 기록이 사라져.</p>'+button('new','새 탐사 시작','primary'));return
     case 'new':reset();break
     case 'close':dialog.close();return
@@ -168,3 +208,5 @@ function frame(now:number){
 }
 if(g.phase==='battle')resume()
 save();draw();requestAnimationFrame(frame)
+restoreArt().then(()=>{draw();if(dialog.open&&dialog.querySelector('.gallery'))openGallery(galleryId)})
+  .catch(()=>toast('브라우저에 등록한 일러스트를 불러올 수 없어.'))
