@@ -28,14 +28,14 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
 .actor,.actor:hover:not(:disabled),.actor:disabled{
   --advance:0;--shift:0;--lift:0;--zoom:1;
   position:absolute;display:block;left:calc(var(--x) + (var(--home) - var(--x))*var(--advance));
-  top:calc(var(--y) + (76% - var(--y))*var(--advance));
+  top:calc(var(--y) + (var(--dest,76%) - var(--y))*var(--advance));
   width:min(10.5cqw,calc(var(--size)*1.12cqh));height:min(12.4cqw,calc(var(--size)*1cqh));
   z-index:var(--depth);padding:0;min-height:0;overflow:visible;background:none;border:none;
   transform-origin:50% 100%;transform:translate(-50%,-100%) translate(calc(var(--shift)*1cqw),calc(var(--lift)*1cqh)) scale(var(--zoom));
   color:#fff;--tint:#80eee6;filter:none
 }
 .actor.opponent{--tint:#ff795b}
-.actor.engaged{--advance:var(--meet);--zoom:calc(1 + var(--meet)*(39/var(--size) - 1));--lift:calc(-6*var(--arc));--shift:calc(-1.65*var(--side)*var(--kick))}
+.actor.engaged{--advance:var(--meet);--zoom:calc(1 + var(--meet)*(var(--focus-size,39)/var(--size) - 1));--lift:calc(-6*var(--arc));--shift:calc(-1.65*var(--side)*var(--kick))}
 .actor.recoil,.actor.engaged.wounded{--shift:calc(-6*var(--side)*var(--kick));--lift:calc(-3*var(--kick) - 4*var(--arc))}
 .actor.striker{--shift:calc(3.4*var(--side)*var(--kick))}
 .actor:before{position:absolute;content:"";bottom:-4%;left:13%;width:75%;height:13%;background:radial-gradient(ellipse,#05050aeb,transparent 70%);transform:skewX(-38deg);pointer-events:none}
@@ -136,6 +136,44 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
   .skillWing{padding:2px 4px}
   .burst{top:68%}
 }
+/* 여러 합이 한 전장을 공유한다. 각 쌍의 표지와 충돌점은 같은 중심축을 쓴다. */
+.multi .players:before{background:linear-gradient(#090d14ad,#0b0c13b3 55%,#110f13aa)}
+.multi :is(.engaged,.burst,.crossing){
+  --center:var(--wide-center);--row:var(--wide-row);--rows:var(--wide-rows);--cols:var(--wide-cols);
+  --lane:calc(78% / var(--rows));--start:calc(13% + var(--lane)*var(--row));
+  --dest:calc(var(--start) + var(--lane)*.87);
+  --focus-size:calc(34 / var(--rows));
+  --gap:min(calc(12% / var(--cols)),calc(7.5cqh / var(--rows)));
+}
+.multi .engaged{--home:calc(var(--center) - var(--side)*var(--gap))}
+.multi:not(.choosing) .engaged{--shift:calc(-.65*var(--side)*var(--kick))}
+.multi:not(.choosing) :is(.recoil,.wounded){--shift:calc(-1.8*var(--side)*var(--kick))}
+.multi:not(.choosing) .striker{--shift:calc(1.4*var(--side)*var(--kick))}
+.multi:not(.choosing) .engaged.waiting{--shift:0}
+.multi .burst{left:var(--center);top:calc(var(--dest) - var(--lane)*.19);width:min(calc(72cqw / var(--cols)),calc(48cqh / var(--rows)))}
+.multi .crossing{left:var(--center);top:calc(var(--start) + var(--lane)*.09);width:calc(95cqw / var(--cols))}
+.multi .skillWing{padding:.65cqh .55cqw;gap:.55cqw}
+.multi .skillWing small{font-size:clamp(10px,calc(1.85cqh / var(--rows)),15px)}
+.multi .skillWing b{font-size:clamp(11px,calc(2.45cqh / var(--rows)),21px)}
+.multi .skillWing strong{font-size:clamp(15px,calc(4.2cqh / var(--rows)),33px)}
+.multi .crossMark{width:clamp(36px,calc(10cqh / var(--rows)),76px);gap:1px;font-size:clamp(10px,calc(2cqh / var(--rows)),16px)}
+.multi .crossMark .icon{font-size:1.2em}
+.multi .loss{font-size:clamp(20px,4.8cqh,42px);transform:translate(-50%,calc(-5cqh*var(--drift)))}
+@container (aspect-ratio < 1/1){
+  .multi :is(.engaged,.burst,.crossing){
+    --center:var(--tall-center);--row:var(--tall-row);--rows:var(--tall-rows);--cols:var(--tall-cols);
+    --gap:min(calc(10% / var(--cols)),calc(10cqh / var(--rows)));
+    --focus-size:calc(92 / var(--rows));
+  }
+}
+@container (height < 400px){
+  .multi .crossMark .icon{display:none}
+  .multi .crossing{top:calc(var(--start) + 2%)}
+  .multi .skillWing{padding:1px 4px}
+  .multi .skillWing small{font-size:9px}
+  .multi .skillWing b{font-size:10px}
+}
+
 @media(prefers-reduced-motion:reduce){
   .players{transform:none}
   .actor .figure,.actor.striker .figure,.actor.engaged.recoil .figure{transform:none}

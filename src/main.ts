@@ -96,12 +96,12 @@ function draw(){
   app.dataset.tab=String(tab)
   app.className=g.phase
   const content=g.phase==='route'?route(g,selected):g.phase==='prep'?prep(g):
-    g.phase==='battle'?arena(g,battle!,paused,speed,targeting,timeline?.beat):result(g,battle)
+    g.phase==='battle'?arena(g,battle!,paused,speed,targeting,timeline?.beats):result(g,battle)
   app.innerHTML=header(g,g.phase==='battle'?battle:undefined)+content
   stageView=app.querySelector('.combat')
   if(stageView&&timeline){
-    prepareMotions(battle,timeline.beat)
-    animateField(stageView,timeline.progress,timeline.beat)
+    prepareMotions(battle,timeline.beats)
+    animateField(stageView,timeline.progress,timeline.beats)
   }else{
     if(timeline)prepareMotions()
     timeline=undefined
@@ -224,7 +224,7 @@ function frame(now:number){
       if((g as run.Game).phase!=='battle'){save();targeting=-1}
       else if(targeting>=0&&!battle.allies.some(u=>u.hp&&u.egos.includes(targeting)))targeting=-1
       draw()
-    }else if(stageView)animateField(stageView,timeline.progress,timeline.beat)
+    }else if(stageView)animateField(stageView,timeline.progress,timeline.beats)
   }
   requestAnimationFrame(frame)
 }

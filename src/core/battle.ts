@@ -74,11 +74,11 @@ function plan(b:Battle){
 export const waitMs=(b:Battle)=>b.step==='start'?2000:b.step==='end'?1500:0
 
 export type Exchange={
-  left:Fighter; right:Fighter; ally?:Move; foe?:Move; guard:boolean; ego?:string
+  left:Fighter; right:Fighter; ally?:Move; foe?:Move; guard:boolean; ego?:string; preload?:Move
 }
 export type Beat=Exchange & (
   {phase:'rush'} |
-  {phase:'clash'; round:number; av:number; ev:number; leftCoins:number; rightCoins:number} |
+  {phase:'clash'; round:number; av:number; ev:number; leftCoins:number; rightCoins:number; waiting?:boolean} |
   {phase:'windup'|'strike'; winner:Move}
 )
 
@@ -95,9 +95,12 @@ function* duel(a:Move,e:Move,b:Battle,pair:Exchange){
   }
   const win=!!left&&(!right||av>ev||(av===ev&&b.rng()<.5))
   const winner=win?a:e,loser=win?e:a
+  resolveMorale(winner,loser,rounds)
+  return {winner,count:win?left:right,label:`합 ${rounds}회 · ${av} ↔ ${ev}`}
+}
+function resolveMorale(winner:Move,loser:Move,rounds:number){
   morale(winner.unit,'합 승리',loser.unit,rounds)
   morale(loser.unit,'합 패배',winner.unit,rounds)
-  return {winner,count:win?left:right,label:`합 ${rounds}회 · ${av} ↔ ${ev}`}
 }
 function damage(b:Battle,m:Move,v:Fighter,force:number,guard:boolean){
   const u=m.unit,s=m.skill
@@ -204,6 +207,81 @@ export function* playAction(g:Game,b:Battle):Generator<Beat>{
   if(!b.queue.length)b.step='end'
 }
 
+// 단일 대상끼리의 합을 기존 행동 순으로 판정한다. 실제 체력과 자원은 연출에 맞춰 반영한다.
+function predictClash(b:Battle,ally:Move,foe:Move,rng:Battle['rng']){
+  const left={...ally.unit},right={...foe.unit}
+  const trial:Battle={...b,allies:[left],foes:[right],rng,energy:b.energy.slice(),logs:[],last:undefined}
+  const action={ally:{...ally,unit:left},foe:{...foe,unit:right},guard:false,target:left}
+  const pair={ally,foe,left:ally.unit,right:foe.unit,guard:false}
+  const rounds:Extract<Beat,{phase:'clash'}>[]=[]
+  let winner:Move|undefined
+  for(const beat of act(trial,action)){
+    if(beat.phase==='clash')rounds.push({...beat,...pair})
+    if(beat.phase==='strike')winner=beat.winner===action.ally?ally:foe
+  }
+  // 처치와 사망은 다른 전투원의 정신력에도 영향을 줄 수 있다.
+  if(!left.hp||!right.hp||!winner||!trial.last||!rounds.length)return
+  return {pair,rounds,winner,rng,last:trial.last,log:trial.logs[0]!,left,right}
+}
+
+function independentClashes(b:Battle){
+  const group:NonNullable<ReturnType<typeof predictClash>>[]=[]
+  const busy=new Set<Fighter>()
+  let rng=b.rng
+  for(const {ally,foe,cast,guard} of b.queue){
+    if(!ally||!foe||cast||guard)break
+    if([ally,foe].some(({unit,skill})=>busy.has(unit)||blocked(unit,b.turn)||skill.weight>1||skill.free))break
+    const plan=predictClash(b,ally,foe,rng.clone())
+    if(!plan)break
+    group.push(plan)
+    rng=plan.rng
+    busy.add(ally.unit)
+    busy.add(foe.unit)
+  }
+  return group
+}
+
+export function* playGroup(g:Game,b:Battle):Generator<Beat[]>{
+  const group=g.phase==='battle'&&b.queue.length>1?independentClashes(b):[]
+  if(group.length<2){
+    for(const beat of playAction(g,b))yield [beat]
+    return
+  }
+  b.step='action'
+  b.last=undefined
+  b.queue.splice(0,group.length)
+  b.rng=group[group.length-1]!.rng
+  for(const {pair} of group){
+    const sin=pair.ally.skill.sin
+    if(sin>=0)b.energy[sin]!++
+  }
+  yield group.map(({pair,winner})=>({...pair,phase:'rush',preload:winner}))
+  const longest=Math.max(...group.map(p=>p.rounds.length))
+  for(let i=0;i<longest;i++){
+    yield group.map(({rounds,winner})=>({
+      ...rounds[Math.min(i,rounds.length-1)]!,waiting:i>=rounds.length,preload:winner
+    }))
+  }
+  for(const {pair,winner,rounds} of group){
+    const loser=winner===pair.ally?pair.foe:pair.ally
+    // 합 도중 예약한 E.G.O의 정신력 지출은 그대로 유지한다.
+    resolveMorale(winner,loser,rounds.length)
+  }
+  yield group.map(({pair,winner})=>({...pair,phase:'windup',winner}))
+  const damage:Record<string,number>={}
+  for(const {pair,left,right,last,log} of group){
+    pair.left.hp=left.hp
+    pair.right.hp=right.hp
+    pair.left.stagger=left.stagger
+    pair.right.stagger=right.stagger
+    Object.assign(damage,last.damage)
+    b.last={...last,damage}
+    b.logs.unshift(log)
+  }
+  b.logs.length=Math.min(100,b.logs.length)
+  yield group.map(({pair,winner})=>({...pair,phase:'strike',winner}))
+  if(!b.queue.length)b.step='end'
+}
 
 export function tick(g:Game,b:Battle){
   const action=playAction(g,b)

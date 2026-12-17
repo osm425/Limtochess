@@ -1,9 +1,10 @@
-import {playAction, waitMs, type Beat, type Battle} from './battle'
+import {playGroup, waitMs, type Beat, type Battle} from './battle'
 import type {Game} from './game'
 
 export class BattleClock {
-  beat?:Beat
-  private action?:Generator<Beat>
+  beats:Beat[]=[]
+  get beat(){return this.beats[0]}
+  private action?:Generator<Beat[]>
   private duration:number
   private remaining:number
   private grace?:number
@@ -12,6 +13,18 @@ export class BattleClock {
     this.duration=this.remaining=waitMs(battle)
   }
   get progress(){return this.duration?1-this.remaining/this.duration:0}
+
+  private beatDuration(m:Beat){
+    if(m.phase==='clash'&&m.waiting)return 0
+    const motion=this.motionDuration?.(m)
+    if(motion!==undefined)return motion
+    switch(m.phase){
+      case 'rush':return m.ego?590:380
+      case 'clash':return Math.max(170,410-m.round*22)
+      case 'windup':return 0
+      case 'strike':return m.ego?820:610
+    }
+  }
 
   // 일시정지, 배속, 대상 선택의 시간 배율을 적용한 뒤 호출한다.
   advance(delta:number){
@@ -24,9 +37,9 @@ export class BattleClock {
     if(this.remaining>0)return false
     // 취소되거나 행동 불능인 슬롯은 빈 화면을 만들지 않고 건너뛴다.
     do{
-      this.action??=playAction(this.game,b)
+      this.action??=playGroup(this.game,b)
       const next=this.action.next()
-      this.beat=next.value
+      this.beats=next.done?[]:next.value
       if(next.done){
         this.action=undefined
         b.last=undefined
@@ -37,9 +50,7 @@ export class BattleClock {
           this.grace=undefined
         }
       }else{
-        const m=next.value
-        this.duration=this.motionDuration?.(m)??(m.phase==='rush'?(m.ego?590:380):
-          m.phase==='clash'?Math.max(170,410-m.round*22):m.phase==='windup'?0:m.ego?820:610)
+        this.duration=Math.max(...this.beats.map(m=>this.beatDuration(m)))
       }
       this.remaining+=this.duration
     }while(this.remaining<=0)

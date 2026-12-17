@@ -42,20 +42,22 @@ export function motionDuration(beat:Beat){
 type Pending={controller:AbortController;clip?:Clip|Awaited<ReturnType<typeof decodeEnemyTrack>>;ready:Promise<void>}
 const clips=new Map<string,Pending>()
 
-async function loadMotion(key:string,signal:AbortSignal){
+async function loadMotion(key:string,signal:AbortSignal,pixelBudget:number){
   const parts=enemies.attacks[key]
-  if(parts)return decodeEnemyTrack(parts,signal)
+  if(parts)return decodeEnemyTrack(parts,signal,pixelBudget)
   const response=await fetch(pack[key]!,{signal})
   if(!response.ok)throw Error(String(response.status))
-  return decodeClip(new Uint8Array(await response.arrayBuffer()),signal)
+  return decodeClip(new Uint8Array(await response.arrayBuffer()),signal,pixelBudget)
 }
 
-// 현재 맞붙는 양측의 동작을 우선하고 이후 동작까지 최대 네 종류만 준비한다.
-export function prepareMotions(b?:Battle,m?:Beat){
+// 진행 중인 모든 합을 우선하고 남는 자리에 다음 행동을 준비한다.
+export function prepareMotions(b?:Battle,beats:Beat[]=[]){
   const needed=new Set<string>()
-  const add=(key?:string)=>{if(key&&needed.size<4)needed.add(key)}
-  if(m){
-    if(m.phase==='rush'||m.phase==='clash'){
+  const limit=Math.max(4,beats.length)
+  const add=(key?:string)=>{if(key&&needed.size<limit)needed.add(key)}
+  for(const m of beats){
+    if(m.preload)add(motionKey(m.preload))
+    else if(m.phase==='rush'||m.phase==='clash'){
       if(!m.ego)add(motionKey(m.ally,m.guard))
       add(motionKey(m.foe))
     }else{
@@ -64,7 +66,7 @@ export function prepareMotions(b?:Battle,m?:Beat){
     }
   }
   if(b)for(const q of b.queue){
-    if(needed.size===4)break
+    if(needed.size===limit)break
     if(!q.cast&&q.ally?.unit.hp)add(motionKey(q.ally,q.guard))
     if(q.foe?.unit.hp)add(motionKey(q.foe))
   }
@@ -77,7 +79,7 @@ export function prepareMotions(b?:Battle,m?:Beat){
   for(const key of needed){
     if(clips.has(key))continue
     const controller=new AbortController(),{signal}=controller
-    const ready=loadMotion(key,signal).then(clip=>{
+    const ready=loadMotion(key,signal,12000000/limit).then(clip=>{
       if(!signal.aborted)clips.get(key)!.clip=clip
     }).catch(err=>{
       if(!signal.aborted)console.warn('공격 동작 대신 기본 자세 사용',key,err)
@@ -94,7 +96,8 @@ export function paintMotion(el:HTMLElement,beat:Beat,t:number){
 }
 
 function paint(el:HTMLElement,key:string,beat:Beat,t:number,counter:boolean){
-  const canvas=el.querySelector<HTMLCanvasElement>(`canvas[data-motion="${key}"]`)
+  const unit=counter?beat.left:'winner' in beat?beat.winner.unit:undefined
+  const canvas=el.querySelector<HTMLCanvasElement>(`[data-do="unit:${unit?.key}"] canvas[data-motion="${key}"]`)
   const entry=clips.get(key)
   if(!canvas||!entry)return
   if(!entry.clip){

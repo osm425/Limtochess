@@ -14,13 +14,13 @@ async function still(blob:Blob){
 }
 
 // 구간마다 잘린 여백과 해상도가 달라도 자료의 원점(x,y)이 발밑에 오도록 맞춘다.
-export async function decodeEnemyTrack(parts:EnemyPart[],signal:AbortSignal){
+export async function decodeEnemyTrack(parts:EnemyPart[],signal:AbortSignal,pixelBudget=3000000){
   const frames:Frame[]=[]
   let time=0
   for(const {url,x,y,w,h,ms} of parts){
     const response=await fetch(url,{signal})
     if(!response.ok)throw Error('적 공격 모션 '+response.status)
-    const strip=ms?await decodeClip(new Uint8Array(await response.arrayBuffer()),signal,3000000/parts.length)
+    const strip=ms?await decodeClip(new Uint8Array(await response.arrayBuffer()),signal,pixelBudget/parts.length)
       :await still(await response.blob())
     const duration=ms||strip.time
     const size=Math.min(1.45,.94*h/y,2.8*h/w)

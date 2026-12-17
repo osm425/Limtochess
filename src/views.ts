@@ -163,11 +163,25 @@ export function egoMenu(b:Battle){
   list.sort((a,z)=>Number(available(b,z.u,z.e))-Number(available(b,a.u,a.e)))
   return `<h2>E.G.O 선택</h2><p>보유 / 필요 자원　·　각 E.G.O는 한 턴에 한 번만 예약할 수 있어.</p>${list.map(({u,e})=>row(u,e)).join('')}`
 }
-export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:number,m?:Beat){
+function clashSummary(beats:Beat[]){
+  const count=beats.length
+  const title='동시 합 '+count+'개　·　'
+  const first=beats[0]!
+  if(first.phase==='rush')return title+'접근 중'
+  if(first.phase==='clash'){
+    const done=beats.filter(m=>m.phase==='clash'&&(m.waiting||!m.leftCoins||!m.rightCoins)).length
+    return title+'승패 결정 '+done+' / '+count
+  }
+  const wins=beats.filter(m=>'winner' in m&&!m.winner.unit.enemy).length
+  return title+'수감자 '+wins+'승　/　적 '+(count-wins)+'승'
+}
+export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:number,active:Beat|Beat[]=[]){
+  const beats=Array.isArray(active)?active:[active],m=beats[0]
   const ready=living(b.allies).flatMap(u=>u.egos.map(ego).filter(e=>available(b,u,e))).length
   const stage=current(g)
   const status=paused?'일시정지':b.step==='start'?'합 배정':b.step==='end'?'턴 종료':m?.phase==='clash'?'합 진행':'행동 중'
-  const log=m&&m.phase!=='strike'?m.left.name+'　'+(m.guard?'수비':m.ally&&m.foe?'→←':m.ally?'→':'←')+'　'+m.right.name:b.logs[0]
+  const log=beats.length>1?clashSummary(beats):m&&m.phase!=='strike'?
+    m.left.name+'　'+(m.guard?'수비':m.ally&&m.foe?'→←':m.ally?'→':'←')+'　'+m.right.name:b.logs[0]
   return `<section class="combat">
     <div class="combatBar">
       <div class="roundNo"><small>TURN</small> ${pad(b.turn)}</div>
@@ -175,11 +189,11 @@ export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:numb
       <div class="grow"></div>
       ${button('pause',paused?ic('play')+' 재개':ic('pause')+' 정지')}${button('speed',speed+'×')}${button('log',ic('log')+' 기록')}
     </div>
-    ${field(b,stage,targeting,m)}
+    ${field(b,stage,targeting,beats)}
     <div class="actionLog">${targeting>=0?ego(targeting).name+' · 대상을 선택하세요':log}</div>
     <div class="consoleRail">
       ${button('retreat','철수 '+gold(fee(g)),'',g.coins<fee(g))}
-      ${lineUp(b,m)}
+      ${lineUp(b,beats)}
       ${button('ego',targeting>=0?'선택 취소':ic('spark')+' E.G.O　'+ready,'primary',!living(b.foes).length)}
     </div>
   </section>`

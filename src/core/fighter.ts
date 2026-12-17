@@ -1,3 +1,4 @@
+import type { Random } from './random'
 import { ego, enemy, identity, maxHp, names, starter, type SanityRule, type Skill } from './data'
 import { current, equipped, level, type Game } from './game'
 
@@ -16,7 +17,7 @@ export interface Cast {
 export interface Action { ally?:Move; foe?:Move; target:Fighter; guard:boolean; cast?:Cast }
 export interface Battle {
   allies:Fighter[]; foes:Fighter[]; turn:number; step:'start'|'action'|'end'; queue:Action[]
-  logs:string[]; energy:number[]; used:number[]; rng:()=>number; last?:{from:string; to:string; damage:Record<string,number>; clash:boolean; defending?:string}
+  logs:string[]; energy:number[]; used:number[]; rng:Random; last?:{from:string; to:string; damage:Record<string,number>; clash:boolean; defending?:string}
 }
 export const living=(group:Fighter[])=>group.filter(u=>u.hp>0)
 export const chance=(u:Fighter)=>0.5+u.sp/100
