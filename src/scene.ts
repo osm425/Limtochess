@@ -1,7 +1,8 @@
+import { deck } from './deck'
 import { createRandom } from './core/random'
 
 // 정적 배경. 층마다 같은 도시가 재현되도록 화면 난수와 게임 난수를 분리한다.
-export function paint(floor:number){
+export function paint(floor:number,battle=false){
   const root=document.querySelector<HTMLElement>('#landscape')!
   const canvas=document.createElement('canvas')
   const w=canvas.width=2100,h=canvas.height=1050
@@ -93,6 +94,7 @@ export function paint(floor:number){
     line([[u-r,v-5],[u,v],[u+r,v-8]],'#26333a',2)
   }
   for(let i=0;i<80000;i++)box(span(w),span(h),1.6,1.6,random()<.5?'#fff7dd13':'#07152215')
+  if(battle)deck(c,random)
   canvas.style.filter=`hue-rotate(${[0,24,-16,145,200,-35][floor]}deg)`
   root.replaceChildren(canvas)
 }

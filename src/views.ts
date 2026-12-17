@@ -1,3 +1,5 @@
+import {field,lineUp} from './field'
+import type {Beat} from './core/battle'
 import { artwork } from './illustrations'
 import { ego, enemy, identity, maxHp, range, sins, type Skill, type Ego } from './core/data'
 import { available, canPay, risk } from './core/ego'
@@ -161,28 +163,26 @@ export function egoMenu(b:Battle){
   list.sort((a,z)=>Number(available(b,z.u,z.e))-Number(available(b,a.u,a.e)))
   return `<h2>E.G.O 선택</h2><p>보유 / 필요 자원　·　각 E.G.O는 한 턴에 한 번만 예약할 수 있어.</p>${list.map(({u,e})=>row(u,e)).join('')}`
 }
-export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:number){
+export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:number,m?:Beat){
   const ready=living(b.allies).flatMap(u=>u.egos.map(ego).filter(e=>available(b,u,e))).length
-  const duel=b.queue.find(q=>q.ally&&q.foe&&!q.guard)
-  const cue=duel&&b.step==='start'?duel.ally!.unit.name+'　→←　'+duel.foe!.unit.name+'　·　':'' 
-  const side=(units:Fighter[],enemy:boolean)=>`<div class="panel squad ${enemy?'red':''}"><h3>${enemy?'적군':'수감자'}　${living(units).length} / ${units.length}</h3>
-    <div class="grid fighters">${units.map(u=>{
-      const state=!u.hp?'전투 불능':u.panicTurn===b.turn?'패닉':u.stagger===b.turn?'흐트러짐':'<span class="hpLabel">HP </span>'+u.hp+'/'+u.max
-      const amount=b.last?.damage[u.key]
-      const focus=amount!==undefined?'hit':b.last?.from===u.key?'acting':b.step==='start'&&duel&&(duel.ally?.unit===u||duel.foe?.unit===u)?'paired':''
-      const pose=!u.hp?'down':b.last?.defending===u.key?(u.guard?.kind==='회피'?'evade':'guard'):
-        focus==='hit'?'hit':focus==='acting'?'move':'idle'
-      return button('unit:'+u.key,`${u.profile?artwork(u.profile,u.sync,'sprite',pose):''}<span class="row"><b>${u.name}</b>${focus==='hit'?'<em>−'+amount+'</em>':'<small>속도 '+u.speed+'</small>'}</span>
-        <span class="bar"><i style="width:${100*u.hp/u.max}%"></i></span><small class="vitals"><span>${state}</span><span>SP ${u.mind==='있음'?u.sp:u.mind==='0 고정'?'0 고정':'?'}</span></small>`,
-        'fighter '+(u.profile?'withArt ':'')+focus+(!u.hp?' fallen':'')+(targeting>=0&&enemy&&u.hp?' aim':''))
-    }).join('')}</div></div>`
-  return `<section class="page battle"><div class="row head"><div><div class="kicker">${g.floor+1}층　/　${types[current(g).kind]}　Lv. ${current(g).level}</div>
-    <h2>제${b.turn}턴 <small>${paused?'일시정지':b.step==='start'?'합 배정':b.step==='end'?'턴 정산':'행동 중'}</small></h2></div>
-    <div class="row">${button('pause',paused?ic('play')+' 재개':ic('pause')+' 정지')}${button('speed',speed+'×')}${button('log',ic('log')+' 기록')}</div></div>
-    <div class="teams">${side(b.allies,false)}${side(b.foes,true)}</div>
-    <div class="report" aria-live="off">${targeting>=0?ego(targeting).name+' · 대상을 선택하세요.':cue+b.logs[0]}</div>
-    <div class="row foot">${button('retreat','철수 '+gold(fee(g)),'',g.coins<fee(g))}<div class="grow"></div>
-    ${button('ego',targeting>=0?'선택 취소':ic('spark')+' E.G.O　'+ready,'primary',!living(b.foes).length)}</div></section>`
+  const stage=current(g)
+  const status=paused?'일시정지':b.step==='start'?'합 배정':b.step==='end'?'턴 종료':m?.phase==='clash'?'합 진행':'행동 중'
+  const log=m&&m.phase!=='strike'?m.left.name+'　'+(m.guard?'수비':m.ally&&m.foe?'→←':m.ally?'→':'←')+'　'+m.right.name:b.logs[0]
+  return `<section class="combat">
+    <div class="combatBar">
+      <div class="roundNo"><small>TURN</small> ${pad(b.turn)}</div>
+      <div class="battleTitle"><b>${floors[g.floor]!.name}　·　${types[stage.kind]}</b><small>${status}　|　수감자 ${living(b.allies).length}　적 ${living(b.foes).length}</small></div>
+      <div class="grow"></div>
+      ${button('pause',paused?ic('play')+' 재개':ic('pause')+' 정지')}${button('speed',speed+'×')}${button('log',ic('log')+' 기록')}
+    </div>
+    ${field(b,stage,targeting,m)}
+    <div class="actionLog">${targeting>=0?ego(targeting).name+' · 대상을 선택하세요':log}</div>
+    <div class="consoleRail">
+      ${button('retreat','철수 '+gold(fee(g)),'',g.coins<fee(g))}
+      ${lineUp(b,m)}
+      ${button('ego',targeting>=0?'선택 취소':ic('spark')+' E.G.O　'+ready,'primary',!living(b.foes).length)}
+    </div>
+  </section>`
 }
 export function result(g:Game,b?:Battle){
   const r=g.summary!,s=current(g),end=g.phase!=='result'

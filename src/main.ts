@@ -2,12 +2,15 @@ import { gallery } from './gallery'
 import { clearLocal, importArt, recoverImage, restoreArt } from './illustrations'
 import { profiles } from './core/data'
 import * as run from './core/game'
-import { reserve, start, tick, waitMs, type Battle } from './core/battle'
+import { reserve, start, type Battle } from './core/battle'
 import { names } from './core/content'
 import { ego, identity } from './core/data'
 import { canPay } from './core/ego'
 import { preview, egoMenu, stockInfo, arena, briefing, button, fighterInfo, header, inventory, odds, prep, result, route } from './views'
 import { icon } from './icons'
+import {BattleClock} from './core/clock'
+import {animateField} from './field'
+import './combat.css'
 import { paint } from './scene'
 
 const app=document.querySelector<HTMLElement>('#game')!
@@ -34,9 +37,11 @@ function save(){
 
 let tab=0
 let g=load(),selected=g.next,owner=0,painted=-1
-let battle:Battle|undefined,paused=false,speed=1,targeting=-1,over=false,remaining=0
+let battle:Battle|undefined,paused=false,speed=1,targeting=-1,over=false
+let timeline:BattleClock|undefined
+let stageView:HTMLElement|null=null
 function resume(){
-  battle=start(g);remaining=waitMs(battle);paused=false;targeting=-1
+  battle=start(g);timeline=new BattleClock(g,battle);paused=false;targeting=-1
 }
 function show(body:string){
   dialog.classList.toggle('artDialog',body.includes('class="gallery"'))
@@ -79,12 +84,16 @@ document.addEventListener('error',e=>{
   if(e.target instanceof HTMLImageElement)recoverImage(e.target)
 },true)
 function draw(){
-  if(painted!==g.floor){paint(g.floor);painted=g.floor}
+  const scene=g.floor+(g.phase==='battle'?10:0)
+  if(painted!==scene){paint(g.floor,g.phase==='battle');painted=scene}
   app.dataset.tab=String(tab)
   app.className=g.phase
   const content=g.phase==='route'?route(g,selected):g.phase==='prep'?prep(g):
-    g.phase==='battle'?arena(g,battle!,paused,speed,targeting):result(g,battle)
+    g.phase==='battle'?arena(g,battle!,paused,speed,targeting,timeline?.beat):result(g,battle)
   app.innerHTML=header(g,g.phase==='battle'?battle:undefined)+content
+  stageView=app.querySelector('.combat')
+  if(stageView&&timeline)animateField(stageView,timeline.progress,timeline.beat)
+  else timeline=undefined
   const track=app.querySelector<HTMLElement>('.trackWrap')
   const node=track?.querySelector<HTMLElement>('.selected')
   if(track&&node)track.scrollLeft=Math.max(0,node.offsetLeft-track.clientWidth*0.3)
@@ -99,6 +108,7 @@ function interact(action:string){
     case 'help':
       show(`<h2>탐사 안내</h2><p>전방 4칸 중 한 곳을 골라 전투 준비를 누르면 경로가 확정돼. 지나간 구역은 돌아갈 수 없고 각 층 끝의 보스를 처치해야 해.</p>
         <p>같은 인격을 사면 자동 동기화돼. 신규 인격은 수감자를 눌러 장착해 줘. 레벨은 전원 공통이야.</p>
+        <p>금색 화살표가 마주치는 곳에서 합이 진행돼. 점선은 일방 공격이야. 발밑 막대는 체력, 노란 눈금은 흐트러짐 구간, 파란 선은 정신력이야. 하단 초상화를 눌러도 상세 정보를 볼 수 있어.</p>
         <p>전투는 자동으로 진행돼. 아군이 스킬을 사용하면 해당 죄악 자원을 얻어. E.G.O에서 자원과 정신력 소모를 확인하고 적을 지정해. 유닛을 누르면 정보가 열리고 전투가 멈춰.</p>
         <p>사망한 인격은 전투가 끝나면 파손돼. 전멸해도 남은 인격으로 재도전할 수 있어. 철수는 코인을 내고 이번 전투를 되돌려.</p>
         <p>현재 브라우저에 자동 저장돼. 전투 중 새로고침하면 이번 전투 시작 시점부터 다시 진행해.</p>`)
@@ -186,23 +196,23 @@ document.addEventListener('click',e=>{
   const el=(e.target as Element).closest<HTMLButtonElement>('button[data-do]')
   if(el&&!el.disabled)interact(el.dataset.do!)
 })
+// 버튼을 누르는 동안 판정이 바뀌어서 클릭 대상이 사라지는 것을 방지한다.
+let pressing=false
+app.addEventListener('pointerdown',event=>{
+  pressing=!!(event.target as Element).closest('button')
+})
+for(const name of ['pointerup','pointercancel','blur'])window.addEventListener(name,()=>{pressing=false})
 let last=performance.now()
 function frame(now:number){
   const elapsed=Math.max(0,Math.min(100,now-last))
   last=now
-  if(g.phase==='battle'&&battle&&!paused&&!dialog.open&&!document.hidden){
-    // 종료 유예 중 추가 예약은 잔여 시간을 유지한 채 처리한다.
-    if(battle.step==='end'&&battle.queue.length){
-      tick(g,battle);battle.step='end';draw();return
-    }
-    remaining-=elapsed*speed*(targeting>=0?0.25:1)
-    if(remaining<=0){
-      tick(g,battle)
-      remaining=waitMs(battle)
-      if(g.phase!=='battle'){save();targeting=-1}
+  if(g.phase==='battle'&&battle&&timeline&&!pressing&&!paused&&!dialog.open&&!document.hidden){
+    const changed=timeline.advance(elapsed*speed*(targeting>=0?0.25:1))
+    if(changed){
+      if((g as run.Game).phase!=='battle'){save();targeting=-1}
       else if(targeting>=0&&!battle.allies.some(u=>u.hp&&u.egos.includes(targeting)))targeting=-1
       draw()
-    }
+    }else if(stageView)animateField(stageView,timeline.progress,timeline.beat)
   }
   requestAnimationFrame(frame)
 }

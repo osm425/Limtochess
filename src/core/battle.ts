@@ -71,10 +71,19 @@ function plan(b:Battle){
   }
   b.logs.unshift(`제${b.turn}턴 · 행동 ${b.queue.length}개 준비`)
 }
-export const waitMs=(b:Battle)=>b.step==='start'?2000:b.step==='end'?1500:410
+export const waitMs=(b:Battle)=>b.step==='start'?2000:b.step==='end'?1500:0
+
+export type Exchange={
+  left:Fighter; right:Fighter; ally?:Move; foe?:Move; guard:boolean; ego?:string
+}
+export type Beat=Exchange & (
+  {phase:'rush'} |
+  {phase:'clash'; round:number; av:number; ev:number; leftCoins:number; rightCoins:number} |
+  {phase:'strike'; winner:Move}
+)
 
 // 서로 코인이 남아 있는 동안 합을 반복한다. 동률이 계속되는 데이터에도 상한을 둔다.
-function duel(a:Move,e:Move,b:Battle){
+function* duel(a:Move,e:Move,b:Battle,pair:Exchange){
   let left=a.skill.coins.length,right=e.skill.coins.length,rounds=0,av=0,ev=0
   while(left&&right&&rounds<50){
     av=roll(a,left,b)+bonus(a,e.unit)
@@ -82,6 +91,7 @@ function duel(a:Move,e:Move,b:Battle){
     rounds++
     if(av>ev)right--
     else if(av<ev)left--
+    yield {...pair,phase:'clash' as const,round:rounds,av,ev,leftCoins:left,rightCoins:right}
   }
   const win=!!left&&(!right||av>ev||(av===ev&&b.rng()<.5))
   const winner=win?a:e,loser=win?e:a
@@ -108,7 +118,7 @@ function damage(b:Battle,m:Move,v:Fighter,force:number,guard:boolean){
   }
   return amount
 }
-function act(b:Battle,action:Action){
+function* act(b:Battle,action:Action):Generator<Beat>{
   const {cast}=action
   const targets=cast?validTargets(b,cast):[]
   if(cast&&!targets.length)refund(b,cast)
@@ -122,14 +132,23 @@ function act(b:Battle,action:Action){
   if(gain!==undefined&&gain>=0)b.energy[gain]!++
   if(cast&&ally)ally.unit.sins=ego(cast.id).resist
   const single=foe??ally!
-  const {winner,count,label}=ally&&foe&&clash?duel(ally,foe,b):
+  // 미리 결정한 실제 공격 대상과 화면에서 접근하는 인물이 같아야 한다.
+  const pool=living(single.unit.enemy?b.allies:b.foes)
+  const intended=single.unit.enemy?action.ally?.unit:action.foe?.unit
+  const firstTarget=intended??action.target
+  const defender=targets[0]??(pool.includes(firstTarget)?firstTarget:pool[0])
+  if(!defender)return
+  const pair:Exchange={left:ally?.unit??defender,right:foe?.unit??defender,ally,foe,guard,
+    ego:cast&&ally?ego(cast.id).name:undefined}
+  yield {...pair,phase:'rush'}
+  const {winner,count,label}=ally&&foe&&clash?yield* duel(ally,foe,b,pair):
     {winner:single,count:single.skill.coins.length,label:guard?'수비':'일방'}
   const u=winner.unit,s=winner.skill
   let victims:Fighter[]
   if(cast&&winner===ally)victims=targets
   else{
     const pool=living(u.enemy?b.allies:b.foes)
-    const first=u.enemy?(action.ally?.unit??action.target):(action.foe?.unit??action.target)
+    const first=u.enemy?pair.left:pair.right
     victims=[...new Set([...(pool.includes(first)?[first]:[]),...pool])].slice(0,Math.max(1,s.weight))
   }
   const force=roll(winner,count,b)+u.level*.38
@@ -143,6 +162,7 @@ function act(b:Battle,action:Action){
     defending:guard?ally?.unit.key:undefined}
   b.logs.unshift(`${label} · ${u.name} ${s.name} → ${effects.join(', ')}${gain!==undefined&&gain>=0?' · '+sins[gain]+' +1':''}`)
   b.logs.length=Math.min(100,b.logs.length)
+  yield {...pair,phase:'strike',winner}
 }
 function finish(g:Game,b:Battle){
   const win=!living(b.foes).length, broken:string[]=[]
@@ -161,7 +181,8 @@ function finish(g:Game,b:Battle){
   }
   settle(g,win,broken)
 }
-export function tick(g:Game,b:Battle){
+// 게임 화면은 다음 판정 시점에만 재개하고 시뮬레이션은 같은 절차를 한 번에 소진한다.
+export function* playAction(g:Game,b:Battle):Generator<Beat>{
   if(g.phase!=='battle')return
   if(b.step==='end'&&!b.queue.length){
     if(!living(b.foes).length||!living(b.allies).length)finish(g,b)
@@ -172,11 +193,17 @@ export function tick(g:Game,b:Battle){
   b.last=undefined
   if(living(b.foes).length&&living(b.allies).length){
     const q=b.queue.shift()
-    if(q)act(b,q)
+    if(q)yield* act(b,q)
   }
   if(!living(b.foes).length||!living(b.allies).length){
     for(const q of b.queue)if(q.cast)refund(b,q.cast)
     b.queue=[]
   }
   if(!b.queue.length)b.step='end'
+}
+
+
+export function tick(g:Game,b:Battle){
+  const action=playAction(g,b)
+  while(!action.next().done){ /* 다음 판정까지 진행 */ }
 }
