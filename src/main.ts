@@ -82,7 +82,13 @@ dialog.addEventListener('click',async event=>{
   catch{artStatus('등록 해제에 실패했어.')}
 })
 document.addEventListener('error',e=>{
-  if(e.target instanceof HTMLImageElement)recoverImage(e.target)
+  if(!(e.target instanceof HTMLImageElement))return
+  const img=e.target
+  if(img.dataset.idle){
+    const fallback=img.dataset.idle
+    delete img.dataset.idle
+    if(img.getAttribute('src')!==fallback)img.src=fallback
+  }else recoverImage(img)
 },true)
 function draw(){
   const scene=g.floor+(g.phase==='battle'?10:0)

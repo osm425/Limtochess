@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest'
 import pack from 'virtual:identity-art'
-import {motionKey,activeMotion,motionDuration} from '../src/art/attacks'
+import {motionKey,activeMotion,counterMotion,motionDuration} from '../src/art/attacks'
 import {gifParts} from '../src/art/gif'
 import {enter,launch,newGame} from '../src/core/game'
 import {start,playAction} from '../src/core/battle'
@@ -55,7 +55,8 @@ withPack('반격 자세는 반격 판정에만 사용하고 추가 피해를 만
   b.queue=[{ally,foe:{unit:target,skill:target.skills[0]!},target:unit,guard:true}]
   const hp=target.hp
   const beats=[...playAction(g,b)]
-  expect(beats.map(activeMotion)).toEqual([undefined,'11216_counter'])
+  expect(beats.map(counterMotion)).toEqual([undefined,undefined,'11216_counter'])
+  expect(activeMotion(beats[2]!)).toBe(motionKey(beats[2]!.foe))
   expect(target.hp).toBe(hp)
 })
 test('GIF 프레임 영역과 시간을 읽고 잘린 데이터는 거부한다',()=>{

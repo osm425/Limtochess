@@ -40,11 +40,12 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
 .actor.striker{--shift:calc(3.4*var(--side)*var(--kick))}
 .actor:before{position:absolute;content:"";bottom:-4%;left:13%;width:75%;height:13%;background:radial-gradient(ellipse,#05050aeb,transparent 70%);transform:skewX(-38deg);pointer-events:none}
 .figure{display:block;position:absolute;inset:0;pointer-events:none;transform-origin:50% 95%;filter:drop-shadow(0 1px 1px #070911) drop-shadow(1px -1px 0 #ffe5a956)}
-.actor .sprite,.hostile{position:absolute;inset:0;height:100%;width:100%;background:none;border:0;overflow:visible}
+.actor .sprite{position:absolute;inset:0;height:100%;width:100%;background:none;border:0;overflow:visible}
 .actor .sprite img{object-fit:contain}
 .actor.engaged.friend.reverse .figure .sprite{transform:scaleX(-1)}
-.actor .hostile{width:88%;left:6%;transform-origin:50% 100%;transform:scale(.9)}
-.actor.striker .weapon{transform-origin:32px 102px;transform:rotate(calc(74deg + 45deg*var(--cut)))}
+.actor .enemySprite img{display:block;width:100%;height:100%;object-position:50% 100%}
+.actor.opponent.down .figure{transform:none}
+.actor.opponent.down .collapsed{transform-origin:50% 90%;transform:rotate(70deg) scale(.72)}
 .actor.striker .figure{transform:rotate(calc(8deg*var(--side)*var(--cut)))}
 .actor.engaged.recoil .figure{transform:rotate(calc(-12deg*var(--side)*var(--kick)))}
 .actor.marked .figure,.actor:hover .figure,.actor.selectable .figure,.actor:focus-visible .figure{filter:drop-shadow(0 0 1px #fff8ca) drop-shadow(0 0 5px #ffae32a8)}
@@ -147,5 +148,5 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
 .field:not(.choosing) .attackFrames.playing{display:block}
 .field:not(.choosing) .attackFrames.playing+.sprite{visibility:hidden}
 .actor:has(.attackFrames.playing) .figure{transform:none}
-.actor.striker:has(.attackFrames.playing){--shift:calc(1.2*var(--kick))}
+.actor.striker:has(.attackFrames.playing){--shift:calc(1.2*var(--kick)*var(--side))}
 .strike:has(.attackFrames.playing) .burst{opacity:calc(.58*var(--flash))}

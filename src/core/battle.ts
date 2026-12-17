@@ -152,7 +152,7 @@ function* act(b:Battle,action:Action):Generator<Beat>{
     victims=[...new Set([...(pool.includes(first)?[first]:[]),...pool])].slice(0,Math.max(1,s.weight))
   }
   // 일반 공격의 준비 자세가 끝나기 전에는 피해와 사망 효과를 적용하지 않는다.
-  if(!cast&&winner===ally)yield {...pair,phase:'windup',winner}
+  if(winner===foe||!cast)yield {...pair,phase:'windup',winner}
   const force=roll(winner,count,b)+u.level*.38
   const damageByTarget:Record<string,number>={}
   const effects=victims.map(v=>{

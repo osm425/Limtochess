@@ -71,10 +71,10 @@ function bounds(ctx:CanvasRenderingContext2D,frame:HTMLCanvasElement){
 }
 
 export type Clip=Awaited<ReturnType<typeof decodeClip>>
-export async function decodeClip(bytes:Uint8Array,signal:AbortSignal){
+export async function decodeClip(bytes:Uint8Array,signal:AbortSignal,pixelBudget=3000000){
   const gif=gifParts(bytes)
   // 긴 스킬도 보관 중인 픽셀을 클립당 약 12 MiB 이내로 제한한다.
-  const scale=Math.min(1,960/gif.width,460/gif.height,Math.sqrt(3000000/(gif.width*gif.height*gif.frames.length)))
+  const scale=Math.min(1,960/gif.width,460/gif.height,Math.sqrt(pixelBudget/(gif.width*gif.height*gif.frames.length)))
   const w=Math.max(1,Math.round(gif.width*scale)),h=Math.max(1,Math.round(gif.height*scale))
   const probe=layer(64,64),base=layer(w,h)
   const frames:{canvas:HTMLCanvasElement;area:ReturnType<typeof bounds>;start:number}[]=[]

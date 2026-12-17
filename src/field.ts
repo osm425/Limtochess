@@ -1,6 +1,6 @@
-import {activeMotion,paintMotion} from './art/attacks'
+import {activeMotion,counterMotion,paintMotion} from './art/attacks'
 import {artwork} from './illustrations'
-import {hostile} from './art/hostile'
+import {enemySprite} from './art/enemies'
 import {icon} from './icons'
 import {range, type Skill} from './core/data'
 import type {Battle, Beat, Fighter, Exchange} from './core/battle'
@@ -78,13 +78,14 @@ function actor(s:Spot,b:Battle,stage:Stage,aim:boolean,p?:Exchange,m?:Beat){
   const damage=b.last?.damage[u.key]
   const defending=b.last?.defending===u.key||direct&&m.guard&&left
   const failed=m?.phase==='clash'&&(left?m.av<m.ev:m.av>m.ev)
-  const pose=!u.hp?'down':defending?(u.guard?.kind==='회피'?'evade':'guard'):
+  const pose=!u.hp?'down':u.enemy&&(u.stagger===b.turn||u.panicTurn===b.turn)&&!direct?'hit':defending?(u.guard?.kind==='회피'?'evade':'guard'):
     damage!==undefined||direct&&failed?'hit':direct&&(left?m.ally:m.foe)?'move':'idle'
   const state=!u.hp?'전투 불능':u.panicTurn===b.turn?'패닉':
     u.stagger===b.turn||u.stagger===b.turn+1?'흐트러짐':''
-  const motion=m&&left?activeMotion(m):undefined
+  const motion=m&&'winner' in m&&m.winner.unit===u?activeMotion(m):
+    m&&left?counterMotion(m):undefined
   const clip=motion?`<canvas class="attackFrames" data-motion="${motion}" aria-hidden="true"></canvas>`:''
-  const look=u.profile?artwork(u.profile,u.sync,'sprite',pose):hostile(u.label,rank,pose)
+  const look=u.profile?artwork(u.profile,u.sync,'sprite',pose):enemySprite(u.label,pose)
   const focus=p&&(left||u===p.right)
   const cls=['actor',u.enemy?'opponent':'friend',focus?'marked':'',direct?'engaged':'',direct&&!left?'reverse':'',
     damage!==undefined?'wounded':'',direct&&failed?'recoil':'',!u.hp?'down':'',

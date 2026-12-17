@@ -1,3 +1,4 @@
+import { enemyArt } from './scripts/enemy-art.mjs'
 import { identityArt } from './scripts/identity-art.mjs'
 import { spawnSync } from 'node:child_process'
 import { basename, resolve, sep } from 'node:path'
@@ -16,7 +17,7 @@ function refresh(){
 
 // 원본 통합문서는 빌드에 포함하지 않는다. 개발 서버의 JSON 모듈만 갱신한다.
 export default {
-  plugins:[identityArt(),process.env.VITEST ? false : {
+  plugins:[identityArt(),enemyArt(),process.env.VITEST ? false : {
     name:'local-game-catalog',
     configResolved(){refresh()},
     configureServer(server){
