@@ -6,12 +6,12 @@ export const attacks = ['참격','관통','타격']
 export const types = { normal:'일반 전투', elite:'정예 전투', event:'이벤트', cache:'보물', boss:'보스 전투' }
 export type Kind = keyof typeof types
 export const floors = [
-  { name:'잿빛 정거장', size:8, min:1, max:6, elite:0, events:1 },
-  { name:'유리 수로', size:9, min:7, max:14, elite:2, events:1 },
-  { name:'소각 지대', size:10, min:15, max:30, elite:2, events:2 },
-  { name:'녹슨 성채', size:11, min:31, max:37, elite:3, events:2 },
-  { name:'무명의 첨탑', size:12, min:38, max:49, elite:4, events:2 },
-  { name:'해가 지지 않는 밤', size:12, min:50, max:65, elite:5, events:2 },
+  { size:8, min:1, max:6, elite:0, events:1 },
+  { size:9, min:7, max:14, elite:2, events:1 },
+  { size:10, min:15, max:30, elite:2, events:2 },
+  { size:11, min:31, max:37, elite:3, events:2 },
+  { size:12, min:38, max:49, elite:4, events:2 },
+  { size:12, min:50, max:65, elite:5, events:2 },
 ]
 // 층별 적 후보와 사전 구성된 조합. 각 숫자는 해당 층의 적 목록 인덱스.
 const rosters=[

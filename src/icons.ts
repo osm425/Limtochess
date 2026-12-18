@@ -22,7 +22,3 @@ const icons:Record<string,string>={
 export function icon(name:string){
   return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`
 }
-export function portrait(i:number){
-  const hair=['M6 30 10 11 25 4 40 12 43 36 35 26 32 16 9 28Z','M4 34 8 15 5 10 21 12 27 4 40 10 45 5 40 27 33 19 12 22Z','M5 44 7 18Q23 -6 40 17L45 44 36 39 33 21 24 14 14 23 11 41Z'][i%3]
-  return `<svg class="bust tone${i%4}" viewBox="0 0 48 54" aria-hidden="true"><path fill="currentColor" opacity=".15" d="M0 0h48v54H0z"/><path d="M1 48 15 40 17 32 11 21 18 11 35 13 38 24 32 34 33 40 47 47 48 54H0Z" fill="#0c131a"/><path d="${hair}" fill="currentColor" opacity=".8"/><path fill="currentColor" d="M13 25 22 27 19 29ZM36 25 26 27 29 29ZM9 37 23 46 36 37 30 51 15 52Z"/><path d="m18 39 6 10 6-10" stroke="#0c131a" fill="none"/></svg>`
-}

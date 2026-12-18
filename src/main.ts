@@ -11,6 +11,7 @@ import { icon } from './icons'
 import {motionDuration,prepareMotions} from './art/attacks'
 import {BattleClock} from './core/clock'
 import {animateField} from './field'
+import {fitSprite} from './art/spriteSize'
 import './combat.css'
 import { paint } from './scene'
 
@@ -81,6 +82,9 @@ dialog.addEventListener('click',async event=>{
   try{await clearLocal(key);draw();artStatus('브라우저에서 등록을 해제했어.')}
   catch{artStatus('등록 해제에 실패했어.')}
 })
+app.addEventListener('load',e=>{
+  if(e.target instanceof HTMLImageElement&&e.target.matches('.sprite img'))fitSprite(e.target)
+},true)
 document.addEventListener('error',e=>{
   if(!(e.target instanceof HTMLImageElement))return
   const img=e.target

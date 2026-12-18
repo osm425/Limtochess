@@ -29,6 +29,20 @@ test('등록 시 파일 이름, 확장자와 인격 존재 여부를 확인한�
   }
 })
 
+test('미출전 수감자는 사진을 비워 두고 인격을 장착하면 다시 표시한다',()=>{
+  const g=newGame(72)
+  enter(g,g.stages.findIndex(s=>s.kind==='normal'))
+  const m=g.team[0]!
+  m.bag=[{id:10101,sp:0,sync:1}]
+  const slot=()=>prep(g).split('data-do="member:0"')[1]!.split('</button>')[0]!
+  m.active=0
+  const empty=slot()
+  expect(empty).toContain('미출전')
+  expect(empty).not.toMatch(/<img|<svg|disabled/)
+  m.active=10101
+  expect(slot()).toContain('10101_before')
+})
+
 test('구매 미리보기는 다음 단계, 전투 및 장착 화면은 실제 단계로 표시한다',()=>{
   const g=newGame(72)
   enter(g,g.stages.findIndex(s=>s.kind==='normal'))

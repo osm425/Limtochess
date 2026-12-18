@@ -21,29 +21,32 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
 .field{position:absolute;inset:0 0 var(--rail);container-type:size;overflow:hidden;isolation:isolate}
 .field:after{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--gold);transform-origin:left;transform:scaleX(var(--remaining));box-shadow:0 0 10px #f4a734;pointer-events:none}
 .field.inMotion:after{display:none}
-.players{position:absolute;inset:0;transform:translateX(calc(var(--shake)*1px));isolation:isolate}
+.players{--unit-height:min(10.5cqw,calc(var(--size)*1cqh));position:absolute;inset:0;transform:translateX(calc(var(--shake)*1px));isolation:isolate}
 .players:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 30% 46% at 50% 60%,#fecc7e28,#080a12a8 95%);opacity:var(--meet);z-index:55}
 .invocation .players:before{background:radial-gradient(ellipse at 50% 55%,#ecbb4c60,#411927da 53%,#07030bf2)}
-.paths{position:absolute;inset:0;width:100%;height:100%;z-index:49;pointer-events:none;filter:drop-shadow(0 1px 1px #14100f)}
-.actor,.actor:hover:not(:disabled),.actor:disabled{
+.paths{transform:translateY(calc(-.66*var(--unit-height)));position:absolute;inset:0;width:100%;height:100%;z-index:49;pointer-events:none;filter:drop-shadow(0 1px 1px #14100f)}
+.actor{
   --advance:0;--shift:0;--lift:0;--zoom:1;
-  position:absolute;display:block;left:calc(var(--x) + (var(--home) - var(--x))*var(--advance));
+  --sprite-width:calc(var(--unit-height)*var(--span,1));
+  --origin:clamp(var(--sprite-width)*var(--anchor,.5),var(--x),100% - var(--sprite-width)*(1 - var(--anchor,.5)));
+}
+.actor,.actor:hover:not(:disabled),.actor:disabled{
+  position:absolute;display:block;left:calc(var(--origin) + (var(--home) - var(--origin))*var(--advance));
   top:calc(var(--y) + (var(--dest,76%) - var(--y))*var(--advance));
-  width:min(10.5cqw,calc(var(--size)*1.12cqh));height:min(12.4cqw,calc(var(--size)*1cqh));
+  width:min(10.5cqw,calc(var(--size)*1.12cqh));height:var(--unit-height);
   z-index:var(--depth);padding:0;min-height:0;overflow:visible;background:none;border:none;
   transform-origin:50% 100%;transform:translate(-50%,-100%) translate(calc(var(--shift)*1cqw),calc(var(--lift)*1cqh)) scale(var(--zoom));
   color:#fff;--tint:#80eee6;filter:none
 }
 .actor.opponent{--tint:#ff795b}
-.actor.engaged{--advance:var(--meet);--zoom:calc(1 + var(--meet)*(var(--focus-size,39)/var(--size) - 1));--lift:calc(-6*var(--arc));--shift:calc(-1.65*var(--side)*var(--kick))}
-.actor.recoil,.actor.engaged.wounded{--shift:calc(-6*var(--side)*var(--kick));--lift:calc(-3*var(--kick) - 4*var(--arc))}
+.actor.engaged{--advance:var(--meet);--zoom:calc(1 + var(--meet)*(var(--focus-size,39)/var(--size) - 1));--lift:calc(-6*var(--arc)/var(--rows,1));--shift:calc(-1.65*var(--side)*var(--kick))}
+.actor.recoil,.actor.engaged.wounded{--shift:calc(-6*var(--side)*var(--kick));--lift:calc((-3*var(--kick) - 4*var(--arc))/var(--rows,1))}
 .actor.striker{--shift:calc(3.4*var(--side)*var(--kick))}
 .actor:before{position:absolute;content:"";bottom:-4%;left:13%;width:75%;height:13%;background:radial-gradient(ellipse,#05050aeb,transparent 70%);transform:skewX(-38deg);pointer-events:none}
 .figure{display:block;position:absolute;inset:0;pointer-events:none;transform-origin:50% 95%;filter:drop-shadow(0 1px 1px #070911) drop-shadow(1px -1px 0 #ffe5a956)}
 .actor .sprite{position:absolute;inset:0;height:100%;width:100%;background:none;border:0;overflow:visible}
-.actor .sprite img{object-fit:contain}
+.actor .sprite img{position:absolute;left:50%;bottom:0;transform:translateX(calc(-100% * var(--anchor,.5)));display:block;height:100%;width:auto;max-width:none}
 .actor.engaged.friend.reverse .figure .sprite{transform:scaleX(-1)}
-.actor .enemySprite img{display:block;width:100%;height:100%;object-position:50% 100%}
 .actor.opponent.down .figure{transform:none}
 .actor.opponent.down .collapsed{transform-origin:50% 90%;transform:rotate(70deg) scale(.72)}
 .actor.striker .figure{transform:rotate(calc(8deg*var(--side)*var(--cut)))}
@@ -158,7 +161,7 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
 .multi .skillWing strong{font-size:clamp(15px,calc(4.2cqh / var(--rows)),33px)}
 .multi .crossMark{width:clamp(36px,calc(10cqh / var(--rows)),76px);gap:1px;font-size:clamp(10px,calc(2cqh / var(--rows)),16px)}
 .multi .crossMark .icon{font-size:1.2em}
-.multi .loss{font-size:clamp(20px,4.8cqh,42px);transform:translate(-50%,calc(-5cqh*var(--drift)))}
+.multi .loss{font-size:clamp(20px,4.8cqh,42px);transform:translate(-50%,calc(-5cqh*var(--drift)/var(--rows)))}
 @container (aspect-ratio < 1/1){
   .multi :is(.engaged,.burst,.crossing){
     --center:var(--tall-center);--row:var(--tall-row);--rows:var(--tall-rows);--cols:var(--tall-cols);

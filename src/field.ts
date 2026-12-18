@@ -4,7 +4,8 @@ import {enemySprite} from './art/enemies'
 import {icon} from './icons'
 import {range, type Skill} from './core/data'
 import type {Battle, Beat, Fighter, Exchange} from './core/battle'
-import type {Stage} from './core/content'
+
+const unitHeight=18
 
 function formation(group:Fighter[]){
   const n=group.length
@@ -15,7 +16,7 @@ function formation(group:Fighter[]){
     const col=i%cols, inRow=Math.min(n-row*cols,cols)
     const x=6.3+(col+(cols-inRow)/2)*10.2+(row%2)*3.7+(4-cols)*4.2
     const y=(rows===3?42+row*23:rows===2?51+row*31:70)+((col+row)%2)*3
-    return {u,x:u.enemy?100-x:x,y,size:(rows===3?18:23)+row*2}
+    return {u,x:u.enemy?100-x:x,y}
   })
 }
 type Spot=ReturnType<typeof formation>[number]
@@ -28,7 +29,7 @@ function intentions(b:Battle,spots:Spot[]){
     const a=find(from),z=find(to)
     const clash=!!q.ally&&!!q.foe&&!q.guard
     const color=clash?'#ffcf58':from.enemy||q.guard?'#ff6750':'#99e2ee'
-    const x=a.x*10,y=(a.y-a.size*.66)*5,X=z.x*10,Y=(z.y-z.size*.66)*5
+    const x=a.x*10,y=a.y*5,X=z.x*10,Y=z.y*5
     const d=Math.min(92,Math.abs(X-x)*.17)
     const mid=(x+X)/2,cy=Math.min(y,Y)-d
     const mx=(x+2*mid+X)/4,my=(y+2*cy+Y)/4
@@ -47,7 +48,13 @@ function coins(skill:Skill,remaining:number){
 function skillBanner(p:Exchange,m?:Beat,place=''){
   const clash=m?.phase==='clash'?m:undefined
   const strike=m?.phase==='strike'?m:undefined
-  const title=m?.phase==='windup'?'공격':clash?.waiting?'결정':clash?'합 '+clash.round:strike?p.guard?'수비':p.ally&&p.foe?'합 승리':'적중':p.guard?'수비':p.ally&&p.foe?'합':'일방'
+  let title:string
+  if(m?.phase==='windup')title='공격'
+  else if(clash)title=clash.waiting?'결정':'합 '+clash.round
+  else if(p.guard)title='수비'
+  else if(!p.ally||!p.foe)title=strike?'적중':'일방'
+  else if(strike)title=strike.winner.unit.enemy?'합 패배':'합 승리'
+  else title='합'
   function skill(u:Fighter,s:Skill|undefined,right:boolean){
     const power=!s?'':clash?right?clash.ev:clash.av:strike?'':range(s).join('–')
     const remaining=clash?(right?clash.rightCoins:clash.leftCoins):s?.coins.length??0
@@ -69,11 +76,9 @@ function forecast(b:Battle):Exchange|undefined{
   return {left,right,ally:q.ally,foe:q.foe,guard:q.guard}
 }
 
-function actor(s:Spot,b:Battle,stage:Stage,aim:boolean,p?:Exchange,m?:Beat,place=''){
+function actor(s:Spot,b:Battle,aim:boolean,p?:Exchange,m?:Beat,place=''){
   const {u,x,y}=s
   const direct=m&&(u===m.left||u===m.right)
-  const rank=u.enemy?stage.foes[u.owner]!.rank:0
-  const size=s.size*(rank===2?1.32:rank===1?1.12:1)
   const left=u===p?.left
   const damage=b.last?.damage[u.key]
   const defending=b.last?.defending===u.key||direct&&m.guard&&left
@@ -91,7 +96,7 @@ function actor(s:Spot,b:Battle,stage:Stage,aim:boolean,p?:Exchange,m?:Beat,place
     damage!==undefined?'wounded':'',direct&&failed?'recoil':'',!u.hp?'down':'',
     aim&&u.enemy&&u.hp?'selectable':'',m?.phase==='strike'&&m.winner.unit===u?'striker':''].join(' ')
   const depth=direct?(damage!==undefined?65:60):damage!==undefined?56:Math.floor(y/2)
-  const style=`--x:${x}%;--y:${y}%;--size:${size};--side:${left?1:-1};--depth:${depth};${place||`--home:${left?45:55}%`}`
+  const style=`--x:${x}%;--y:${y}%;--side:${left?1:-1};--depth:${depth};${place||`--home:${left?45:55}%`}`
   const gauges=`<span class="gauges"><i style="width:${100*u.hp/u.max}%"></i>${u.breaks.map(t=>`<b style="left:${t}%"></b>`).join('')}
     ${u.mind==='있음'?`<em style="--mind:${(u.sp+45)*100/90}%"></em>`:''}</span>`
   return `<button class="${cls}" style="${style}" data-do="unit:${u.key}" aria-label="${u.name} ${state}" ${!u.hp&&!direct&&damage===undefined?'disabled':''}>
@@ -123,16 +128,16 @@ function lane(index:number,total:number){
   }
   return grid(total===4?2:Math.min(total,total>9?4:3),'wide-')+';'+grid(Math.ceil(total/4),'tall-')
 }
-export function field(b:Battle,stage:Stage,targeting:number,beats:Beat[]){
+export function field(b:Battle,targeting:number,beats:Beat[]){
   const spots=[...formation(b.allies),...formation(b.foes)]
   const m=beats[0],preview=m?undefined:forecast(b)
   const groups=beats.map((beat,i)=>({beat,place:lane(i,beats.length)}))
-  return `<div class="field ${m?'inMotion '+m.phase:''} ${beats.length>1?'multi':''} ${targeting>=0?'choosing':''} ${m?.ego?'invocation':''}">
+  return `<div style="--size:${unitHeight}" class="field ${m?'inMotion '+m.phase:''} ${beats.length>1?'multi':''} ${targeting>=0?'choosing':''} ${m?.ego?'invocation':''}">
     <div class="players">
     ${b.step==='start'&&targeting<0?intentions(b,spots):''}
     ${spots.map(s=>{
       const group=groups.find(({beat})=>s.u===beat.left||s.u===beat.right)
-      return actor(s,b,stage,targeting>=0,group?.beat??preview,group?.beat,group?.place)
+      return actor(s,b,targeting>=0,group?.beat??preview,group?.beat,group?.place)
     }).join('')}
     ${groups.map(({beat,place})=>impact(beat,place)).join('')}</div>
     ${preview?skillBanner(preview):groups.map(({beat,place})=>skillBanner(beat,beat,place)).join('')}

@@ -1,3 +1,5 @@
+import {measurePose} from './spriteSize'
+
 // GIF를 프레임별로 읽되 LZW 해제와 색상 처리는 브라우저에 맡긴다.
 // <img>의 독립적인 무한 반복 시계 대신 전투 진행률로 프레임을 고른다.
 export function gifParts(bytes:Uint8Array){
@@ -54,20 +56,19 @@ function layer(width:number,height:number){
   return canvas.getContext('2d',{willReadFrequently:true})!
 }
 
-// 첫 자세의 발 위치와 각 프레임의 무기 도달 범위를 작은 표본에서 측정한다.
+// 첫 자세의 중심과 각 프레임의 무기 도달 범위를 작은 표본에서 측정한다.
 function bounds(ctx:CanvasRenderingContext2D,frame:HTMLCanvasElement){
   const n=64
   ctx.clearRect(0,0,n,n)
   ctx.drawImage(frame,0,0,n,n)
   const rgba=ctx.getImageData(0,0,n,n).data
-  let x=0,count=0,top=n,bottom=0,right=0
+  let x=0,count=0,right=0
   for(let i=0;i<n*n;i++){
     if(rgba[i*4+3]!<60)continue
     x+=i%n;count++
-    top=Math.min(top,i>>6);bottom=Math.max(bottom,(i>>6)+1)
     right=Math.max(right,i%n+1)
   }
-  return {x:count?x/count/n:.5,height:count?(bottom-top)/n:1,feet:count?bottom/n:1,right:right/n}
+  return {x:count?x/count/n:.5,right:right/n}
 }
 
 export type Clip=Awaited<ReturnType<typeof decodeClip>>
@@ -103,12 +104,12 @@ export async function decodeClip(bytes:Uint8Array,signal:AbortSignal,pixelBudget
   const choices=frames.filter(f=>f.start/time>=.25&&f.start/time<=.78)
   const hit=choices.length?choices.reduce((a,b)=>score(a)>score(b)?a:b):frames[frames.length>>1]!
   const contact=choices.length?hit.start/time:.5
-  const tallest=Math.max(...frames.map(f=>f.area.height))
-  const size=Math.min(1.55,.9/first.height,1.22/tallest,2.9*h/w)
+  // 타격 효과나 도약으로 매 프레임 크기가 바뀌지 않도록 첫 자세의 배율을 유지한다.
+  const {size,feet}=measurePose(frames[0]!.canvas)
   // 긴 돌진은 원래 궤적을 유지하되 상대를 너무 멀리 지나치지 않도록 화면 중심을 이동한다.
   const anchor=Math.max(.23,Math.min(.72,first.x))
   const span=size*w/h
   const pan=Math.max(0,hit.area.x-anchor-.6/span)-
     Math.min(.35,Math.max(0,anchor+.42/span-hit.area.right))
-  return {frames,time,contact,size,anchor,pan,feet:first.feet}
+  return {frames,time,contact,size,anchor,pan,feet}
 }

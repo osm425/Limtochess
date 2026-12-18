@@ -7,7 +7,7 @@ import { chance } from './core/fighter'
 import { floors, names, attacks, types, rates, type Stage } from './core/content'
 import { current, deployed, equipped, fee, income, level, shopTier, unavailable, type Game } from './core/game'
 import { living, type Battle, type Fighter } from './core/battle'
-import { icon as ic, portrait } from './icons'
+import { icon as ic } from './icons'
 
 export const pad=(n:number)=>String(n).padStart(2,'0')
 const gold=(n:number)=>`<span class="gold">${ic('coin')} ${n}</span>`
@@ -48,8 +48,8 @@ const rewards=(s:Stage)=>`${gold(s.reward)} ${s.xp?tag('EXP +'+s.xp):s.kind==='e
 export function route(g:Game,sel:number){
   const s=g.stages[sel]!,f=floors[g.floor]!
   return `<section class="route">
-    <div class="hero"><div class="kicker"><i></i> FLOOR ${pad(g.floor+1)} <span>/ 06</span></div>
-    <h1>${f.name}</h1><p>앞으로 1~4칸 중 하나를 선택하세요.</p></div>
+    <div class="hero"><h1 class="kicker"><i></i> FLOOR ${pad(g.floor+1)} <span>/ ${pad(floors.length)}</span></h1>
+    <p>앞으로 1~4칸 중 하나를 선택하세요.</p></div>
     <div class="trackWrap"><div class="track" style="--count:${f.size}">
       ${g.stages.map((t,i)=>{
         const past=i<g.next,lock=past||i>=g.next+4
@@ -77,8 +77,10 @@ export function inventory(g:Game,owner:number){
     const on=m.active===id.id,p=identity(id.id)
     return `<div class="item identityItem">${button('gallery:'+id.id,artwork(id.id,id.sync,'card'),'artInspect')}<div><b>${p.name} ${sync(id.sync)}</b><p>HP ${maxHp(level(g),id.id)} · 정신력 ${id.sp} · 속도 ${p.speed[id.sync-1]!.join('~')}</p>
     <details><summary>스킬과 내성</summary>${p.steps[id.sync-1]!.map(s=>s?skillLine(s):'').join('')}<p>${attacks.map((a,i)=>a+' ×'+p.resist[i]).join('　')}</p></details></div>
-    ${button('equip:'+(on?0:id.id),on?'해제':'장착',on?'':'accent',on&&m.bag.length===5)}
-    ${button('sell:'+id.id,'판매 '+gold(p.cost*id.sync),'',total===1)}</div>`
+    <div class="identityActions">
+      ${button('equip:'+(on?0:id.id),on?'해제':'장착',on?'':'accent',on&&m.bag.length===5)}
+      ${button('sell:'+id.id,'판매 '+gold(p.cost*id.sync),'',total===1)}
+    </div></div>`
   }).join('')||'<p>상점에서 이 수감자의 인격을 구입하면 자동으로 출전해.</p>'}
   <h3>보유 E.G.O · 등급별 1개 장착</h3>
   ${m.owned.map(ego).map(e=>`<div class="item"><div><b>${e.tier} · ${e.name}</b>${stock(e.cost,false,g.energy)}
@@ -94,7 +96,7 @@ export function prep(g:Game){
     <div class="panel crewPanel"><div class="row"><h3>출전 편성　${count} / 12</h3><small>수감자를 선택해 장착 · 해제 · 판매</small></div>
     <div class="grid team">${g.team.map((m,i)=>{
       const id=equipped(m)
-      return button('member:'+i,`${id?artwork(id.id,id.sync):portrait(i)}<span><b>${names[i]}${m.bag.length>Number(!!id)?' +'+(m.bag.length-Number(!!id)):''}</b><small>${id?identity(id.id).name:'미출전'}</small>${id?sync(id.sync)+' SP '+id.sp:'—'}</span>`,'member '+(id?'':'inactive'))
+      return button('member:'+i,`${id?artwork(id.id,id.sync):'<span class="artframe tile" aria-hidden="true"></span>'}<span><b>${names[i]}${m.bag.length>Number(!!id)?' +'+(m.bag.length-Number(!!id)):''}</b><small>${id?identity(id.id).name:'미출전'}</small>${id?sync(id.sync)+' SP '+id.sp:'—'}</span>`,'member '+(id?'':'inactive'))
     }).join('')}</div></div>
     <div class="panel shopPanel"><div class="row shopbar"><h3>보급 상점　Lv. ${shopTier(g)+1}</h3>
       ${button('odds','확률','text')}<div class="grow"></div>
@@ -185,11 +187,11 @@ export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:numb
   return `<section class="combat">
     <div class="combatBar">
       <div class="roundNo"><small>TURN</small> ${pad(b.turn)}</div>
-      <div class="battleTitle"><b>${floors[g.floor]!.name}　·　${types[stage.kind]}</b><small>${status}　|　수감자 ${living(b.allies).length}　적 ${living(b.foes).length}</small></div>
+      <div class="battleTitle"><b>${types[stage.kind]}</b><small>${status}　|　수감자 ${living(b.allies).length}　적 ${living(b.foes).length}</small></div>
       <div class="grow"></div>
       ${button('pause',paused?ic('play')+' 재개':ic('pause')+' 정지')}${button('speed',speed+'×')}${button('log',ic('log')+' 기록')}
     </div>
-    ${field(b,stage,targeting,beats)}
+    ${field(b,targeting,beats)}
     <div class="actionLog">${targeting>=0?ego(targeting).name+' · 대상을 선택하세요':log}</div>
     <div class="consoleRail">
       ${button('retreat','철수 '+gold(fee(g)),'',g.coins<fee(g))}

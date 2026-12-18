@@ -20,6 +20,19 @@ function setup(seed=47){
   return {b,g}
 }
 
+test.each([1,2])('합 %i개 진행 시 상단에 각 수감자의 승패를 표시한다',count=>{
+  const {g,b}=setup()
+  b.queue.length=count
+  const first=b.queue[0]!
+  first.ally!.unit.hp=first.ally!.unit.max=500
+  first.foe!.skill.base=50
+  const strikes=[...playGroup(g,b)].at(-1)!
+  expect(strikes).toHaveLength(count)
+  const html=arena(g,b,false,1,-1,strikes)
+  expect(html.match(/<b>합 (승리|패배)<\/b>/g)).toEqual(
+    count===1?['<b>합 패배</b>']:['<b>합 패배</b>','<b>합 승리</b>'])
+})
+
 test('동시 합은 자원을 한 번씩 얻고 짧은 합은 대기하며 두 타격을 동시에 반영한다',()=>{
   const {b,g}=setup(),ref=setup()
   const before=b.energy[0]!,clock=new BattleClock(g,b,()=>100)
