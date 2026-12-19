@@ -1,3 +1,8 @@
+declare module 'virtual:custom-art' {
+  const urls:Record<string,string>
+  export default urls
+}
+
 declare module 'virtual:identity-art' {
   const urls:Record<string,string | undefined>
   export default urls

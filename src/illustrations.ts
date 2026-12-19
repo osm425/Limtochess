@@ -1,3 +1,4 @@
+import files from 'virtual:custom-art'
 import pack from 'virtual:identity-art'
 import { identity, profiles } from './core/data'
 import { crest } from './art/crest'
@@ -16,9 +17,6 @@ export function parseFile(path:string) {
 }
 
 const bundled = new Map<string,string>()
-const files = import.meta.glob<string>('./art/**/*.{png,jpg,jpeg,webp,avif,PNG,JPG,JPEG,WEBP,AVIF}', {
-  eager:true, query:'?url&no-inline', import:'default'
-})
 for (const [path,url] of Object.entries(files)) {
   const key = parseFile(path)
   if (key) bundled.set(key,url)

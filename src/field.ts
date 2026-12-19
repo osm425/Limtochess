@@ -1,3 +1,4 @@
+import {stacks,statusName} from './core/status'
 import {activeMotion,counterMotion,paintMotion} from './art/attacks'
 import {artwork} from './illustrations'
 import {enemySprite} from './art/enemies'
@@ -97,10 +98,13 @@ function actor(s:Spot,b:Battle,aim:boolean,p?:Exchange,m?:Beat,place=''){
     aim&&u.enemy&&u.hp?'selectable':'',m?.phase==='strike'&&m.winner.unit===u?'striker':''].join(' ')
   const depth=direct?(damage!==undefined?65:60):damage!==undefined?56:Math.floor(y/2)
   const style=`--x:${x}%;--y:${y}%;--side:${left?1:-1};--depth:${depth};${place||`--home:${left?45:55}%`}`
-  const gauges=`<span class="gauges"><i style="width:${100*u.hp/u.max}%"></i>${u.breaks.map(t=>`<b style="left:${t}%"></b>`).join('')}
+  const statuses=(['now','next'] as const).flatMap(when=>Object.entries(u.state[when]).map(([k,s])=>
+    (when==='next'?'↪ ':'')+statusName(k,s)+' '+stacks(s)))
+  const badge=statuses.length&&u.hp?`<span class="battleStatus">${statuses[0]}${statuses.length>1?' +'+(statuses.length-1):''}</span>`:''
+  const gauges=`<span class="gauges"><i style="width:${100*u.hp/u.max}%"></i>${u.breaks.map(t=>`<b style="left:${Math.min(100,t+100*u.state.staggerDamage/u.max)}%"></b>`).join('')}
     ${u.mind==='있음'?`<em style="--mind:${(u.sp+45)*100/90}%"></em>`:''}</span>`
-  return `<button class="${cls}" style="${style}" data-do="unit:${u.key}" aria-label="${u.name} ${state}" ${!u.hp&&!direct&&damage===undefined?'disabled':''}>
-    <span class="figure">${clip}${look}</span>${gauges}
+  return `<button class="${cls}" style="${style}" data-do="unit:${u.key}" aria-label="${u.name} ${state} ${statuses.join(', ')}" ${!u.hp&&!direct&&damage===undefined?'disabled':''}>
+    <span class="figure">${clip}${look}</span>${gauges}${badge}
     <span class="callout">${state||u.name}</span>
     ${damage!==undefined?`<strong class="loss">${damage}<small>${state}</small></strong>`:''}</button>`
 }

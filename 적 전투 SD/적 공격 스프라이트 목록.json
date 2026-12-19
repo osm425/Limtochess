@@ -1801,7 +1801,7 @@
               "bytes": 344044,
               "sha256": "993702b5815959fdbe13ea55f26cc7a8f85592bf12cd2e1b9538664d621022e5",
               "label": "S1",
-              "path": "E017 고통을 즐기는 N사 이단 심문관/공격/E017 고통을 즐기는 N사 이단 심문관 - 공격 01 - S1.gif",
+              "path": "E016 고문하는 N사 이단 심문관/공격/E016 고문하는 N사 이단 심문관 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90035_NCorpAppearance",
@@ -1823,7 +1823,7 @@
               "bytes": 520024,
               "sha256": "5163975882a4a95ed741c7e8ec5d79e9269623be58246ac14d81d3a1fe36de68",
               "label": "S2",
-              "path": "E017 고통을 즐기는 N사 이단 심문관/공격/E017 고통을 즐기는 N사 이단 심문관 - 공격 02 - S2.gif",
+              "path": "E016 고문하는 N사 이단 심문관/공격/E016 고문하는 N사 이단 심문관 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90035_NCorpAppearance",
@@ -1845,7 +1845,7 @@
               "bytes": 1049512,
               "sha256": "59b08bd52516a4d8c48b8aff4a1b3fe45997480db4b88a9f7d1c980052c73c4d",
               "label": "S3",
-              "path": "E017 고통을 즐기는 N사 이단 심문관/공격/E017 고통을 즐기는 N사 이단 심문관 - 공격 03 - S3.gif",
+              "path": "E016 고문하는 N사 이단 심문관/공격/E016 고문하는 N사 이단 심문관 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90035_NCorpAppearance",
@@ -5017,7 +5017,7 @@
               "bytes": 252197,
               "sha256": "7fd6707669b9b9597224289d03ae0f491d5982916ae282d974b0e7780d7c5eaf",
               "label": "S1",
-              "path": "E050 눈치보는 K사 검문소 요원/공격/E050 눈치보는 K사 검문소 요원 - 공격 01 - S1.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -5039,7 +5039,7 @@
               "bytes": 219948,
               "sha256": "803de37cac34431cd237257a5b85ba0e9d08ebb8dc443a4707ff50cab35b4dc8",
               "label": "S2",
-              "path": "E050 눈치보는 K사 검문소 요원/공격/E050 눈치보는 K사 검문소 요원 - 공격 02 - S2.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -5061,7 +5061,7 @@
               "bytes": 270999,
               "sha256": "ce56cde31ff40c3135e8a8e5bcd8d90dae2592bfb56391736961165b1cd78a76",
               "label": "S3",
-              "path": "E050 눈치보는 K사 검문소 요원/공격/E050 눈치보는 K사 검문소 요원 - 공격 03 - S3.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -6684,7 +6684,7 @@
               "bytes": 335806,
               "sha256": "fa102e07db4ee1e618c13a87800a5bc174a898381be870c110d2a445b9539433",
               "label": "S1",
-              "path": "E066 되살아난 K사 3등급 직원 - 강화/공격/E066 되살아난 K사 3등급 직원 - 강화 - 공격 01 - S1.gif",
+              "path": "E001 K사 3등급 적출직 직원/공격/E001 K사 3등급 적출직 직원 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "8502_KCorp_Grade3_FuryAppearance",
@@ -6706,7 +6706,7 @@
               "bytes": 459535,
               "sha256": "14627bcd1f798c16f23741ee69c77404caf499a14c449792f5e77a917b72c1ad",
               "label": "S2",
-              "path": "E066 되살아난 K사 3등급 직원 - 강화/공격/E066 되살아난 K사 3등급 직원 - 강화 - 공격 02 - S2.gif",
+              "path": "E001 K사 3등급 적출직 직원/공격/E001 K사 3등급 적출직 직원 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "8502_KCorp_Grade3_FuryAppearance",
@@ -6728,7 +6728,7 @@
               "bytes": 1273111,
               "sha256": "af5794db4cec0fd004f105b3f645c7dfbd6ff748af837c75875e85763484fa4b",
               "label": "S3",
-              "path": "E066 되살아난 K사 3등급 직원 - 강화/공격/E066 되살아난 K사 3등급 직원 - 강화 - 공격 03 - S3.gif",
+              "path": "E001 K사 3등급 적출직 직원/공격/E001 K사 3등급 적출직 직원 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "8502_KCorp_Grade3_FuryAppearance",
@@ -6829,7 +6829,7 @@
               "bytes": 252197,
               "sha256": "7fd6707669b9b9597224289d03ae0f491d5982916ae282d974b0e7780d7c5eaf",
               "label": "방패 · S1",
-              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 방패 - 공격 01 - S1.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -6851,7 +6851,7 @@
               "bytes": 219948,
               "sha256": "803de37cac34431cd237257a5b85ba0e9d08ebb8dc443a4707ff50cab35b4dc8",
               "label": "방패 · S2",
-              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 방패 - 공격 02 - S2.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -6873,7 +6873,7 @@
               "bytes": 270999,
               "sha256": "ce56cde31ff40c3135e8a8e5bcd8d90dae2592bfb56391736961165b1cd78a76",
               "label": "방패 · S3",
-              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 방패 - 공격 03 - S3.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -7217,7 +7217,7 @@
               "bytes": 135627,
               "sha256": "fbb0119b51256c339ab40a2ad8b989eb4ff12bbbb5cfebf46deaa7877a9986ba",
               "label": "S1",
-              "path": "E072 두려워하는 K사 검문소 요원/공격/E072 두려워하는 K사 검문소 요원 - 공격 01 - S1.gif",
+              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 진압봉 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90028_KCorpAppearance",
@@ -7239,7 +7239,7 @@
               "bytes": 249971,
               "sha256": "5a7be23e8fc8bd79fb104969a0e345837d8333c8f783b8fd5165cdb08f53fc3c",
               "label": "S2",
-              "path": "E072 두려워하는 K사 검문소 요원/공격/E072 두려워하는 K사 검문소 요원 - 공격 02 - S2.gif",
+              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 진압봉 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90028_KCorpAppearance",
@@ -7369,7 +7369,7 @@
               "bytes": 252197,
               "sha256": "7fd6707669b9b9597224289d03ae0f491d5982916ae282d974b0e7780d7c5eaf",
               "label": "S1",
-              "path": "E074 든든한 K사 검문소 요원/공격/E074 든든한 K사 검문소 요원 - 공격 01 - S1.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -7391,7 +7391,7 @@
               "bytes": 219948,
               "sha256": "803de37cac34431cd237257a5b85ba0e9d08ebb8dc443a4707ff50cab35b4dc8",
               "label": "S2",
-              "path": "E074 든든한 K사 검문소 요원/공격/E074 든든한 K사 검문소 요원 - 공격 02 - S2.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -7413,7 +7413,7 @@
               "bytes": 270999,
               "sha256": "ce56cde31ff40c3135e8a8e5bcd8d90dae2592bfb56391736961165b1cd78a76",
               "label": "S3",
-              "path": "E074 든든한 K사 검문소 요원/공격/E074 든든한 K사 검문소 요원 - 공격 03 - S3.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -7542,7 +7542,7 @@
               "bytes": 135627,
               "sha256": "fbb0119b51256c339ab40a2ad8b989eb4ff12bbbb5cfebf46deaa7877a9986ba",
               "label": "S1",
-              "path": "E076 떨고있는 K사 검문소 요원/공격/E076 떨고있는 K사 검문소 요원 - 공격 01 - S1.gif",
+              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 진압봉 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90028_KCorpAppearance",
@@ -7564,7 +7564,7 @@
               "bytes": 249971,
               "sha256": "5a7be23e8fc8bd79fb104969a0e345837d8333c8f783b8fd5165cdb08f53fc3c",
               "label": "S2",
-              "path": "E076 떨고있는 K사 검문소 요원/공격/E076 떨고있는 K사 검문소 요원 - 공격 02 - S2.gif",
+              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 진압봉 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90028_KCorpAppearance",
@@ -7672,7 +7672,7 @@
               "bytes": 465253,
               "sha256": "7fdb851e654cd289ccac4d84f6d9639f5775ba72536c56da41ab6de72afdbd2c",
               "label": "S1",
-              "path": "E078 로보토미 E.G.O∷출렁임/공격/E078 로보토미 E.G.O∷출렁임 - 공격 01 - S1.gif",
+              "path": "E068 되살아난 로보토미 E.G.O∷출렁임/공격/E068 되살아난 로보토미 E.G.O∷출렁임 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90058_LobotomyAppearance",
@@ -7694,7 +7694,7 @@
               "bytes": 355762,
               "sha256": "921c0f24498b0a06cb12c298a680451fa73e63283c5f9d19b5e61fe526213ad6",
               "label": "S2",
-              "path": "E078 로보토미 E.G.O∷출렁임/공격/E078 로보토미 E.G.O∷출렁임 - 공격 02 - S2.gif",
+              "path": "E068 되살아난 로보토미 E.G.O∷출렁임/공격/E068 되살아난 로보토미 E.G.O∷출렁임 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90058_LobotomyAppearance",
@@ -7738,7 +7738,7 @@
               "bytes": 97091,
               "sha256": "dba0ee2959b385df7942cf5190c315c074c8c4e62513e26b6e7e6beae5e88041",
               "label": "S1",
-              "path": "E079 로보토미 E.G.O∷홍적/공격/E079 로보토미 E.G.O∷홍적 - 공격 01 - S1.gif",
+              "path": "E069 되살아난 로보토미 E.G.O∷홍적/공격/E069 되살아난 로보토미 E.G.O∷홍적 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90059_LobotomyAppearance",
@@ -7760,7 +7760,7 @@
               "bytes": 304475,
               "sha256": "599ba7ae0c1f04487e4b7933c1d89e447a53dc4f73373b2c2e010d6007b27c55",
               "label": "S2",
-              "path": "E079 로보토미 E.G.O∷홍적/공격/E079 로보토미 E.G.O∷홍적 - 공격 02 - S2.gif",
+              "path": "E069 되살아난 로보토미 E.G.O∷홍적/공격/E069 되살아난 로보토미 E.G.O∷홍적 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90059_LobotomyAppearance",
@@ -7802,7 +7802,7 @@
               "bytes": 261061,
               "sha256": "34073684c79fe9129bdf56b8488a61a340d6ca45f460ed439d684d20f8efb9f2",
               "label": "S1",
-              "path": "E080 로보토미 E.G.O∷홍적 - 마리르/공격/E080 로보토미 E.G.O∷홍적 - 마리르 - 공격 01 - S1.gif",
+              "path": "E070 되살아난 로보토미 E.G.O∷홍적 - 마리르/공격/E070 되살아난 로보토미 E.G.O∷홍적 - 마리르 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "91009_LobotomyEGOBossAppearance",
@@ -7824,7 +7824,7 @@
               "bytes": 540323,
               "sha256": "8905d6821b25dd4b9cbc36b1e9bab119c37938acbfb408192254cf24e3afbf12",
               "label": "S2",
-              "path": "E080 로보토미 E.G.O∷홍적 - 마리르/공격/E080 로보토미 E.G.O∷홍적 - 마리르 - 공격 02 - S2.gif",
+              "path": "E070 되살아난 로보토미 E.G.O∷홍적 - 마리르/공격/E070 되살아난 로보토미 E.G.O∷홍적 - 마리르 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "91009_LobotomyEGOBossAppearance",
@@ -7846,7 +7846,7 @@
               "bytes": 326494,
               "sha256": "a0857ac4f3e3bb240878962539dbf87bd5d540d6809e0ae5c9a5075df818ae40",
               "label": "S3",
-              "path": "E080 로보토미 E.G.O∷홍적 - 마리르/공격/E080 로보토미 E.G.O∷홍적 - 마리르 - 공격 03 - S3.gif",
+              "path": "E070 되살아난 로보토미 E.G.O∷홍적 - 마리르/공격/E070 되살아난 로보토미 E.G.O∷홍적 - 마리르 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "91009_LobotomyEGOBossAppearance",
@@ -8293,7 +8293,7 @@
               "bytes": 147034,
               "sha256": "07aeec6b220321d18982ac3477f4397d02da6b64a3354d39532f2c74f22ce017",
               "label": "S1",
-              "path": "E083 르루주 점원[햇살]/공격/E083 르루주 점원[햇살] - 공격 01 - S1.gif",
+              "path": "E082 르루주 점원/공격/E082 르루주 점원 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "1494_LeRouge_SPA_EmployeeAppearance",
@@ -8315,7 +8315,7 @@
               "bytes": 208026,
               "sha256": "c04c0ea8330861896a277067f1c8f6d9b2472acac7ea7f9436a5513e7ba35a75",
               "label": "S2",
-              "path": "E083 르루주 점원[햇살]/공격/E083 르루주 점원[햇살] - 공격 02 - S2.gif",
+              "path": "E082 르루주 점원/공격/E082 르루주 점원 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "1494_LeRouge_SPA_EmployeeAppearance",
@@ -8337,7 +8337,7 @@
               "bytes": 479019,
               "sha256": "8bc6703826db341b3a904715162172e093bc3fbf7b1902732528744da6a7ec9c",
               "label": "S3",
-              "path": "E083 르루주 점원[햇살]/공격/E083 르루주 점원[햇살] - 공격 03 - S3.gif",
+              "path": "E082 르루주 점원/공격/E082 르루주 점원 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "1494_LeRouge_SPA_EmployeeAppearance",
@@ -8359,7 +8359,7 @@
               "bytes": 448462,
               "sha256": "4fa55d808067df25ad43c0aa0a341e4a625d311ae25aa68e594a1a5e70414abe",
               "label": "S4 · 1구간",
-              "path": "E083 르루주 점원[햇살]/공격/E083 르루주 점원[햇살] - 공격 04 - S4 · 1구간.gif",
+              "path": "E082 르루주 점원/공격/E082 르루주 점원 - 공격 04 - S4 · 1구간.gif",
               "sources": [
                 {
                   "model": "1494_LeRouge_SPA_EmployeeAppearance",
@@ -8381,7 +8381,7 @@
               "bytes": 341944,
               "sha256": "5c88d23782ad4af4e7687e660178d89c257a6f68dfdc27a50f80d686ce8eb36c",
               "label": "S4 · 2구간",
-              "path": "E083 르루주 점원[햇살]/공격/E083 르루주 점원[햇살] - 공격 05 - S4 · 2구간.gif",
+              "path": "E082 르루주 점원/공격/E082 르루주 점원 - 공격 05 - S4 · 2구간.gif",
               "sources": [
                 {
                   "model": "1494_LeRouge_SPA_EmployeeAppearance",
@@ -8403,7 +8403,7 @@
               "bytes": 288885,
               "sha256": "e2eadc1cbf87bc8e26207059a33db56453ff91a9048825939da9209f287debb5",
               "label": "S4 · 3구간",
-              "path": "E083 르루주 점원[햇살]/공격/E083 르루주 점원[햇살] - 공격 06 - S4 · 3구간.gif",
+              "path": "E082 르루주 점원/공격/E082 르루주 점원 - 공격 06 - S4 · 3구간.gif",
               "sources": [
                 {
                   "model": "1494_LeRouge_SPA_EmployeeAppearance",
@@ -8425,7 +8425,7 @@
               "bytes": 363839,
               "sha256": "41b346699a5f89798d548a2589cb99c17a3d7848dc06956871ab589d6b10d33e",
               "label": "S4 · 4구간",
-              "path": "E083 르루주 점원[햇살]/공격/E083 르루주 점원[햇살] - 공격 07 - S4 · 4구간.gif",
+              "path": "E082 르루주 점원/공격/E082 르루주 점원 - 공격 07 - S4 · 4구간.gif",
               "sources": [
                 {
                   "model": "1494_LeRouge_SPA_EmployeeAppearance",
@@ -8740,7 +8740,7 @@
               "bytes": 135627,
               "sha256": "fbb0119b51256c339ab40a2ad8b989eb4ff12bbbb5cfebf46deaa7877a9986ba",
               "label": "S1",
-              "path": "E087 말없는 K사 검문소 요원/공격/E087 말없는 K사 검문소 요원 - 공격 01 - S1.gif",
+              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 진압봉 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90028_KCorpAppearance",
@@ -8762,7 +8762,7 @@
               "bytes": 249971,
               "sha256": "5a7be23e8fc8bd79fb104969a0e345837d8333c8f783b8fd5165cdb08f53fc3c",
               "label": "S2",
-              "path": "E087 말없는 K사 검문소 요원/공격/E087 말없는 K사 검문소 요원 - 공격 02 - S2.gif",
+              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 진압봉 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90028_KCorpAppearance",
@@ -10004,7 +10004,7 @@
               "bytes": 158330,
               "sha256": "da9906a7814b17f28bb4ba7927c3e5d89a6439245fb83ba771fddae8c7b52b8c",
               "label": "S1",
-              "path": "E099 받드는 N사 이단 심문관/공격/E099 받드는 N사 이단 심문관 - 공격 01 - S1.gif",
+              "path": "E075 따르는 N사 이단 심문관/공격/E075 따르는 N사 이단 심문관 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90032_NCorpAppearance",
@@ -10026,7 +10026,7 @@
               "bytes": 236735,
               "sha256": "22ef7cc647ce83ecaceeeebce576cab6ce578a223c71d0a7b999dc8440f149ec",
               "label": "S2",
-              "path": "E099 받드는 N사 이단 심문관/공격/E099 받드는 N사 이단 심문관 - 공격 02 - S2.gif",
+              "path": "E075 따르는 N사 이단 심문관/공격/E075 따르는 N사 이단 심문관 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90032_NCorpAppearance",
@@ -10048,7 +10048,7 @@
               "bytes": 324375,
               "sha256": "a81b38e187bc3771e9443fc00dbadd4e38b840e877a9e96190a52c3ab74ce893",
               "label": "S3",
-              "path": "E099 받드는 N사 이단 심문관/공격/E099 받드는 N사 이단 심문관 - 공격 03 - S3.gif",
+              "path": "E075 따르는 N사 이단 심문관/공격/E075 따르는 N사 이단 심문관 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90032_NCorpAppearance",
@@ -10611,7 +10611,7 @@
               "bytes": 188963,
               "sha256": "9d3ff543209d2f66c56845d7137fa8fc6a7972aecc28e2fed6690cdd0e3ec2a1",
               "label": "S1",
-              "path": "E105 불안한 K사 1등급 직원/공격/E105 불안한 K사 1등급 직원 - 공격 01 - S1.gif",
+              "path": "E064 되살아난 K사 1등급 직원/공격/E064 되살아난 K사 1등급 직원 - 장병기 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90055_KCorpAppearance",
@@ -10633,7 +10633,7 @@
               "bytes": 397063,
               "sha256": "6405d463c60c8308a49035cd89d9001756328fcf42fa855b7474db3cbe29dea7",
               "label": "S2",
-              "path": "E105 불안한 K사 1등급 직원/공격/E105 불안한 K사 1등급 직원 - 공격 02 - S2.gif",
+              "path": "E064 되살아난 K사 1등급 직원/공격/E064 되살아난 K사 1등급 직원 - 장병기 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90055_KCorpAppearance",
@@ -10847,7 +10847,7 @@
               "bytes": 158330,
               "sha256": "da9906a7814b17f28bb4ba7927c3e5d89a6439245fb83ba771fddae8c7b52b8c",
               "label": "S1",
-              "path": "E108 섬기는 N사 이단 심문관/공격/E108 섬기는 N사 이단 심문관 - 공격 01 - S1.gif",
+              "path": "E075 따르는 N사 이단 심문관/공격/E075 따르는 N사 이단 심문관 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90032_NCorpAppearance",
@@ -10869,7 +10869,7 @@
               "bytes": 236735,
               "sha256": "22ef7cc647ce83ecaceeeebce576cab6ce578a223c71d0a7b999dc8440f149ec",
               "label": "S2",
-              "path": "E108 섬기는 N사 이단 심문관/공격/E108 섬기는 N사 이단 심문관 - 공격 02 - S2.gif",
+              "path": "E075 따르는 N사 이단 심문관/공격/E075 따르는 N사 이단 심문관 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90032_NCorpAppearance",
@@ -10891,7 +10891,7 @@
               "bytes": 324375,
               "sha256": "a81b38e187bc3771e9443fc00dbadd4e38b840e877a9e96190a52c3ab74ce893",
               "label": "S3",
-              "path": "E108 섬기는 N사 이단 심문관/공격/E108 섬기는 N사 이단 심문관 - 공격 03 - S3.gif",
+              "path": "E075 따르는 N사 이단 심문관/공격/E075 따르는 N사 이단 심문관 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90032_NCorpAppearance",
@@ -11410,7 +11410,7 @@
               "bytes": 344044,
               "sha256": "993702b5815959fdbe13ea55f26cc7a8f85592bf12cd2e1b9538664d621022e5",
               "label": "S1",
-              "path": "E114 심문에 능한 N사 이단 심문관/공격/E114 심문에 능한 N사 이단 심문관 - 공격 01 - S1.gif",
+              "path": "E016 고문하는 N사 이단 심문관/공격/E016 고문하는 N사 이단 심문관 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90035_NCorpAppearance",
@@ -11432,7 +11432,7 @@
               "bytes": 520024,
               "sha256": "5163975882a4a95ed741c7e8ec5d79e9269623be58246ac14d81d3a1fe36de68",
               "label": "S2",
-              "path": "E114 심문에 능한 N사 이단 심문관/공격/E114 심문에 능한 N사 이단 심문관 - 공격 02 - S2.gif",
+              "path": "E016 고문하는 N사 이단 심문관/공격/E016 고문하는 N사 이단 심문관 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90035_NCorpAppearance",
@@ -11454,7 +11454,7 @@
               "bytes": 1049512,
               "sha256": "59b08bd52516a4d8c48b8aff4a1b3fe45997480db4b88a9f7d1c980052c73c4d",
               "label": "S3",
-              "path": "E114 심문에 능한 N사 이단 심문관/공격/E114 심문에 능한 N사 이단 심문관 - 공격 03 - S3.gif",
+              "path": "E016 고문하는 N사 이단 심문관/공격/E016 고문하는 N사 이단 심문관 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90035_NCorpAppearance",
@@ -13785,7 +13785,7 @@
               "bytes": 252197,
               "sha256": "7fd6707669b9b9597224289d03ae0f491d5982916ae282d974b0e7780d7c5eaf",
               "label": "S1",
-              "path": "E142 우직한 K사 검문소 요원/공격/E142 우직한 K사 검문소 요원 - 공격 01 - S1.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -13807,7 +13807,7 @@
               "bytes": 219948,
               "sha256": "803de37cac34431cd237257a5b85ba0e9d08ebb8dc443a4707ff50cab35b4dc8",
               "label": "S2",
-              "path": "E142 우직한 K사 검문소 요원/공격/E142 우직한 K사 검문소 요원 - 공격 02 - S2.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -13829,7 +13829,7 @@
               "bytes": 270999,
               "sha256": "ce56cde31ff40c3135e8a8e5bcd8d90dae2592bfb56391736961165b1cd78a76",
               "label": "S3",
-              "path": "E142 우직한 K사 검문소 요원/공격/E142 우직한 K사 검문소 요원 - 공격 03 - S3.gif",
+              "path": "E024 굳어있는 K사 검문소 요원/공격/E024 굳어있는 K사 검문소 요원 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90029_KCorpAppearance",
@@ -14044,7 +14044,7 @@
               "bytes": 214992,
               "sha256": "afe0ac167b0a0e90dbb9441c9e75365f4f6b4de1db8ed37f5a1251227767c609",
               "label": "S1",
-              "path": "E145 위협받는 K사 1등급 직원/공격/E145 위협받는 K사 1등급 직원 - 공격 01 - S1.gif",
+              "path": "E064 되살아난 K사 1등급 직원/공격/E064 되살아난 K사 1등급 직원 - 도끼 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90054_KCorpAppearance",
@@ -14066,7 +14066,7 @@
               "bytes": 416390,
               "sha256": "c7c1a2d8db91e095f1fd3a9637d41b39b0e5d24b54bef170101f3303207df954",
               "label": "S2",
-              "path": "E145 위협받는 K사 1등급 직원/공격/E145 위협받는 K사 1등급 직원 - 공격 02 - S2.gif",
+              "path": "E064 되살아난 K사 1등급 직원/공격/E064 되살아난 K사 1등급 직원 - 도끼 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90054_KCorpAppearance",
@@ -14304,7 +14304,7 @@
               "bytes": 705299,
               "sha256": "5b7deb17d04afbbed8cd60e034a51991408af071a4ca0bcd567ea55150f33606",
               "label": "S1",
-              "path": "E148 으뜸 기쁨의 N사 이단 심문관/공격/E148 으뜸 기쁨의 N사 이단 심문관 - 공격 01 - S1.gif",
+              "path": "E071 두려움 없는 N사 이단 심문관/공격/E071 두려움 없는 N사 이단 심문관 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90038_NCorpAppearance",
@@ -14326,7 +14326,7 @@
               "bytes": 518955,
               "sha256": "4b4d591e613b3bc1ce08ab7cc62d700c07984da45ef883173b92684b6ed5dd4c",
               "label": "S2",
-              "path": "E148 으뜸 기쁨의 N사 이단 심문관/공격/E148 으뜸 기쁨의 N사 이단 심문관 - 공격 02 - S2.gif",
+              "path": "E071 두려움 없는 N사 이단 심문관/공격/E071 두려움 없는 N사 이단 심문관 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90038_NCorpAppearance",
@@ -14348,7 +14348,7 @@
               "bytes": 1190836,
               "sha256": "597de73ff475e989dd16cae135a03941f9ac7b7569d69a5b3eff55b6b9384f79",
               "label": "S3",
-              "path": "E148 으뜸 기쁨의 N사 이단 심문관/공격/E148 으뜸 기쁨의 N사 이단 심문관 - 공격 03 - S3.gif",
+              "path": "E071 두려움 없는 N사 이단 심문관/공격/E071 두려움 없는 N사 이단 심문관 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90038_NCorpAppearance",
@@ -16013,7 +16013,7 @@
               "bytes": 705299,
               "sha256": "5b7deb17d04afbbed8cd60e034a51991408af071a4ca0bcd567ea55150f33606",
               "label": "S1",
-              "path": "E167 집착하는 N사 이단 심문관/공격/E167 집착하는 N사 이단 심문관 - 공격 01 - S1.gif",
+              "path": "E071 두려움 없는 N사 이단 심문관/공격/E071 두려움 없는 N사 이단 심문관 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90038_NCorpAppearance",
@@ -16035,7 +16035,7 @@
               "bytes": 518955,
               "sha256": "4b4d591e613b3bc1ce08ab7cc62d700c07984da45ef883173b92684b6ed5dd4c",
               "label": "S2",
-              "path": "E167 집착하는 N사 이단 심문관/공격/E167 집착하는 N사 이단 심문관 - 공격 02 - S2.gif",
+              "path": "E071 두려움 없는 N사 이단 심문관/공격/E071 두려움 없는 N사 이단 심문관 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90038_NCorpAppearance",
@@ -16057,7 +16057,7 @@
               "bytes": 1190836,
               "sha256": "597de73ff475e989dd16cae135a03941f9ac7b7569d69a5b3eff55b6b9384f79",
               "label": "S3",
-              "path": "E167 집착하는 N사 이단 심문관/공격/E167 집착하는 N사 이단 심문관 - 공격 03 - S3.gif",
+              "path": "E071 두려움 없는 N사 이단 심문관/공격/E071 두려움 없는 N사 이단 심문관 - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90038_NCorpAppearance",
@@ -17096,7 +17096,7 @@
               "bytes": 104172,
               "sha256": "873154d5b7b954e436bc4a615ac1ee9d18204ac3bfc72d74930192190cab808c",
               "label": "S1",
-              "path": "E180 철저한 외우피 해결사/공격/E180 철저한 외우피 해결사 - 공격 01 - S1.gif",
+              "path": "E019 광적인 약지 연구원？/공격/E019 광적인 약지 연구원？ - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90129_Oufi_2Appearance",
@@ -17118,7 +17118,7 @@
               "bytes": 108830,
               "sha256": "f1d050f0f969fe3353e3c092e4361e9886f7debd6fb95dffee6153e3334df97d",
               "label": "S2",
-              "path": "E180 철저한 외우피 해결사/공격/E180 철저한 외우피 해결사 - 공격 02 - S2.gif",
+              "path": "E019 광적인 약지 연구원？/공격/E019 광적인 약지 연구원？ - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90129_Oufi_2Appearance",
@@ -17140,7 +17140,7 @@
               "bytes": 105463,
               "sha256": "b662c22df663d36f161a1d9e0033faff28bd84054e1727d02a8d402ec35a3cad",
               "label": "S3",
-              "path": "E180 철저한 외우피 해결사/공격/E180 철저한 외우피 해결사 - 공격 03 - S3.gif",
+              "path": "E019 광적인 약지 연구원？/공격/E019 광적인 약지 연구원？ - 공격 03 - S3.gif",
               "sources": [
                 {
                   "model": "90129_Oufi_2Appearance",
@@ -17356,7 +17356,7 @@
               "bytes": 135627,
               "sha256": "fbb0119b51256c339ab40a2ad8b989eb4ff12bbbb5cfebf46deaa7877a9986ba",
               "label": "S1",
-              "path": "E183 침착한 K사 검문소 요원/공격/E183 침착한 K사 검문소 요원 - 공격 01 - S1.gif",
+              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 진압봉 - 공격 01 - S1.gif",
               "sources": [
                 {
                   "model": "90028_KCorpAppearance",
@@ -17378,7 +17378,7 @@
               "bytes": 249971,
               "sha256": "5a7be23e8fc8bd79fb104969a0e345837d8333c8f783b8fd5165cdb08f53fc3c",
               "label": "S2",
-              "path": "E183 침착한 K사 검문소 요원/공격/E183 침착한 K사 검문소 요원 - 공격 02 - S2.gif",
+              "path": "E067 되살아난 K사 검문소 요원/공격/E067 되살아난 K사 검문소 요원 - 진압봉 - 공격 02 - S2.gif",
               "sources": [
                 {
                   "model": "90028_KCorpAppearance",

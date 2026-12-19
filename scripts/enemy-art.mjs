@@ -1,5 +1,5 @@
-import {copyFileSync,existsSync,mkdirSync,readFileSync} from 'node:fs'
-import {join,relative,resolve,sep} from 'node:path'
+import {existsSync,readFileSync} from 'node:fs'
+import {join,resolve,sep} from 'node:path'
 
 const folder='적 전투 SD'
 const poses={'대기':'idle','이동':'move','피격':'hit','사망':'down','방어':'guard','회피':'evade',
@@ -28,8 +28,7 @@ function sequences(files,register){
   }))
 }
 
-export function enemyArt(){
-  const assets=new Map()
+export function enemyArt(url){
   const versions={},forms={},attacks={}
   return {
     name:'enemy-art',
@@ -40,11 +39,7 @@ export function enemyArt(){
         const path=resolve(dir,file.path)
         if(!path.startsWith(dir+sep)||!/\.(png|gif)$/i.test(path)||!existsSync(path)||
            !/^[a-f0-9]{64}$/.test(file.sha256))throw Error('적 이미지 확인 필요 '+file.path)
-        const name=file.sha256.slice(0,20)+path.slice(-4)
-        if(!assets.has(name))assets.set(name,{
-          path,dev:'/'+relative(root,path).split(sep).map(encodeURIComponent).join('/').replaceAll('%2C',',').replaceAll('%2B','+')
-        })
-        return base+'enemy-art/'+name
+        return url(root,base,path)
       }
       for(const enemy of read('적 전투 SD')){
         for(const [i,v] of enemy.variants.entries()){
@@ -71,19 +66,6 @@ export function enemyArt(){
     resolveId(id){if(id==='virtual:enemy-art')return '\0'+id},
     load(id){
       if(id==='\0virtual:enemy-art')return 'export default '+JSON.stringify({versions,forms,attacks})
-    },
-    configureServer(server){
-      server.middlewares.use((req,_res,next)=>{
-        if(!req.url?.startsWith('/enemy-art/'))return next()
-        const asset=assets.get(req.url.split('?')[0].slice('/enemy-art/'.length))
-        if(asset)req.url=asset.dev
-        next()
-      })
-    },
-    writeBundle({dir}){
-      const dest=join(dir,'enemy-art')
-      mkdirSync(dest,{recursive:true})
-      for(const [name,file] of assets)copyFileSync(file.path,join(dest,name))
     }
   }
 }

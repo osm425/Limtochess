@@ -1,0 +1,230 @@
+import {effects} from './data'
+import type {Context} from './effects'
+import {adjust,living,type Battle,type Fighter} from './fighter'
+import {passiveValue,power as p,spend,grant as add,elemental,hurt,burst,count} from './status'
+import {uses,quota,heal} from './unique'
+
+const charge=['충전','표류 관성','맥동','생체 재료','보존']
+const ammo=['탄환','LCA 균열탄','탄환 - 고독','탄환 - 죄수','탄환 - 로직 아틀리에','호표탄','가속탄']
+export function initializeRounds(u:Fighter){
+  const init:Record<number,[string,number]>={
+    10916:['가속탄',10],11114:['LCA 균열탄',16]
+  }
+  const stock=init[u.profile??0]
+  if(stock)add(u,...stock)
+}
+export function specialFormation(b:Battle){
+  for(const team of [b.allies,b.foes]){
+    const alive=living(team)
+    for(const u of alive){
+      if(passiveValue(u,'태너리 규칙')){
+        const foes=living(u.enemy?b.allies:b.foes)
+        const marked=foes.some(x=>p(x,'태너리 규칙 위반')===3)
+        const foe=foes.sort((x,y)=>y.max-x.max)[0]
+        const rule=Math.floor(b.rng()*3)
+        const broke=foe&&b.queue.some(q=>q.foe?.unit===foe&&(rule===0?q.target.tags.includes('르누아르'):rule===1?!q.guard:!!q.guard))
+        if(!marked&&broke)add(foe,'태너리 규칙 위반',1,false,false,u)
+        if(marked||broke){add(u,'규칙위반에의하는벌칙',1);add(u,'보존',4,true)}
+      }
+    }
+    const clock=alive.find(x=>p(x,'경청의 시간'))
+    if(clock)for(const u of alive){
+      const first=b.queue.map(q=>u.enemy?q.foe:q.ally).find(m=>m?.unit===u)
+      if(!first)continue
+      const minus=first.skill.coins[0]!<0
+      adjust(u,minus?-Math.min(4,Math.max(0,u.sp+40)):4)
+      if(minus?u.sp<=-40:u.sp>=40){
+        add(u,'나태 피해량 증가',1)
+        if(u.tags.includes('르누아르'))add(u,'기본 위력 증가',1)
+      }
+    }
+  }
+}
+export function sanctuary(b:Battle){
+  for(const team of [b.allies,b.foes]){
+    const owner=living(team).find(u=>p(u,'보존 신역'))
+    if(!owner)continue
+    const n=p(owner,'보존')
+    for(const u of living(team)){
+      add(u,'신역 보호',Math.min(10,n*2))
+      if(u.tags.includes('르누아르')){
+        add(u,'공격 레벨 증가',Math.min(2,Math.floor(n/3)))
+        add(u,'방어 레벨 증가',Math.min(3,Math.floor(n/2)))
+      }
+    }
+    for(const v of living(owner.enemy?b.allies:b.foes)){add(v,'속박',1);add(v,'신역 약화',1)}
+  }
+}
+
+export function inflictBonus(u:Fighter,key:string,asCount=false){
+  if(key==='화상'&&p(u,'새벽불')>=(asCount?20:10))return 1
+  if(asCount)return 0
+  let n=0
+  if(key==='출혈'&&p(u,'적안'))n+=1+Math.floor(p(u,'적안')/8)
+  if((key==='출혈'||key==='파열')&&u.profile===10911)n+=Math.min(2,Math.floor(p(u,'피어나는 가시')/10))
+  return n
+}
+export function applyImmediate(b:Battle,u:Fighter,k:string,n:number){
+  if(k==='붕괴 앰플'){
+    hurt(b,u,Math.floor(u.max*.02*n),undefined,k);delete u.state.now[k]
+  }
+  if(k==='시술'){
+    u.state.baseMax||=u.max
+    const max=Math.round(u.state.baseMax*(5-p(u,k))/5)
+    if(max<=0)hurt(b,u,u.hp+p(u,'보호막'),undefined,k)
+    else{u.max=max;u.hp=Math.min(max,u.hp)}
+  }
+  if(k==='맞물리는 시간'&&p(u,k)>=3){
+    const amount=u.state.stored
+    delete u.state.now[k];u.state.stored=0
+    hurt(b,u,Math.floor(amount*1.5),undefined,k)
+  }
+}
+export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
+  const {user:u,target:v,skill:s}=c
+  const basic=!!s&&(u.skills.includes(s)||u.profile===10913&&Object.values(u.extra??{}).includes(s))
+  const idx=s?u.skills.indexOf(s):-1
+  const mod=(k:string,n:number)=>{if(n)c.mods[k]=(c.mods[k]??0)+n}
+  if(at==='lose'&&p(u,'푸른 모래')&&quota(u,'푸른 모래',1,3))add(u,'침잠',1,true)
+  if(at==='win'&&p(u,'방어 태세'))burst(b,u,v)
+  if(at==='afterClash'||at==='hurt'){
+    if(p(u,'가호')&&quota(u,'가호'+at))add(v,'침잠',2+Math.floor(Math.max(0,u.sp)/20),false,false,u)
+  }
+  if((at==='afterClash'||at==='hit'&&basic&&coin===1)&&p(u,'절망')&&quota(u,'절망'+at))
+    add(v,'침잠',1+Math.floor(Math.max(0,-u.sp)/20),true,false,u)
+  if(at==='hurt'){
+    if(spend(u,'방출 전류')){
+      add(v,'충전',1,true)
+      if(c.incoming?.sin===4)add(u,'파열',1,true)
+    }
+    if(p(u,'광전')&&!c.seen.has(-10)){
+      c.seen.add(-10)
+      add(v,'충전',p(u,'광전')+(count(v,'충전')<=5?3:0),true)
+    }
+    if(p(u,'미끼 요정')&&p(v,'파열')<15&&(c.spent.fairy??0)<3){
+      c.spent.fairy=(c.spent.fairy??0)+1;add(v,'파열',u.hp<u.max*.5?2:1,false,false,u)
+    }
+    if(c.incoming?.sin===6&&spend(u,'바늘'))add(u,'출혈',1,true)
+    if(spend(u,'피어나는 가시'))add(v,'출혈',1,false,false,u)
+    if(p(u,'과충전')&&quota(u,'과충전',1,5)){
+      add(u,'충전',1,true,true);add(u,'부하',1,false,true)
+    }
+    if(p(u,'찢긴 색채 [루주]')>=3&&quota(u,'루주'))add(u,'출혈',Math.floor(p(u,'찢긴 색채 [루주]')/3))
+    if(p(u,'얽혀버린 저주 부적')>=10&&(c.damage??0)>=30&&quota(u,'얽혀버린 저주 부적')){
+      add(u,'파열',1,true);elemental(b,u,p(u,'파열'),3,v,'얽혀버린 저주 부적')
+    }
+    return
+  }
+  if(at==='burst'&&p(v,'약속된 못')&&!c.seen.has(-11)){
+    c.seen.add(-11);elemental(b,v,Math.min(10,p(v,'약속된 못')),2,u,'약속된 못')
+  }
+  if(!s)return
+  if(at==='use'){
+    if(p(u,'붉은 요람')&&u.profile===11217&&/라 보라시테|라 카스트라시옹/.test(s.name))add(u,'맥동',5,true)
+    if(p(u,'가속탄')&&idx===2&&passiveValue(u,'가속탄 강화')){mod('코인값',1);mod('피해량',25)}
+    if(s.name==='로직 아틀리에제 고속분쇄탄')mod('피해량',Math.min(50,Math.max(0,u.speed-v.speed)*10))
+    if(p(u,'신역 보호')&&quota(u,'신역 보호'))add(u,'보호막',Math.floor(u.max*p(u,'신역 보호')/100))
+    if(p(u,'진동 동화')&&c.opponent)c.opponent['합 위력']=(c.opponent['합 위력']??0)-Math.floor(p(v,'진동')/5)
+    if(p(u,'두 가위')&&u.skills.some(m=>uses(m,charge))&&quota(u,'두 가위'))adjust(u,5)
+    if(p(u,'부하')&&charge.some(k=>c.spent[k]))mod('피해량',p(u,'부하')*(u.tags.includes('W사')?5:2.5))
+    if(basic){
+      const size=Math.max(1,s.coins.length)
+      const vision=p(u,'전장 파악')
+      if(vision>=2)mod('피해량',Math.floor(30/size)*(vision>=4?2:1))
+      if(vision>=3)mod('코인값',1)
+      if(p(u,'경청의 시간'))mod('기본 위력',1)
+      mod('피해량',5*p(u,'매지컬 아르카나'))
+      if(p(u,'사완')&&p(v,'파열'))add(u,'호흡',5)
+      if(p(u,'타오름')&&quota(u,'타오름')){mod('최종 위력',2);c.seen.add(-12)}
+      if(p(u,'추모주')){
+        if(uses(s,['호흡']))mod('합 위력',1)
+        mod('크리티컬 피해량',Math.min(15,p(u,'호흡')*1.5))
+      }
+      if(p(u,'새벽맞이')&&uses(s,['화상','흑염','새벽불'])){
+        mod('피해량',s.sin===0?15:10);mod(u.tags.includes('새벽 사무소')?'기본 위력':'합 위력',1)
+      }
+      if(p(u,'본국검술')&&p(u,'호흡')>=(idx===2?7:5)){
+        mod(idx===2?'피해량':'코인값',idx===2?Math.floor(30/size):Math.max(1,Math.floor(3/size)))
+        mod('크리티컬 피해량',Math.floor((idx===2?50:30)/size))
+      }
+      if(u.profile===10408&&p(v,'버.표')&&idx===2)mod('합 위력',1)
+      if(u.profile===11107&&idx===2){mod('기본 위력',p(u,'마탄'));mod('코인값',p(u,'마탄'))}
+      if(u.profile===11114&&idx===2)mod('기본 위력',Math.min(2,p(u,'LCA 균열탄')))
+      if(u.profile===10117&&idx===2&&p(u,'탄환 - 죄수')===6)mod('공격 가중치',2)
+    }
+  }
+  if(at==='attack'){
+    add(v,'진동',quota(u,'오각력',p(u,'각력【오】'),6),false,false,u)
+    if(u.profile===11107&&idx===2){
+      adjust(u,-5*Math.max(0,p(u,'마탄')-1))
+      c.mods['공격 가중치']=Math.max(1,p(u,'마탄'))-s.weight
+    }
+  }
+  if(at==='hit'){
+    if(p(u,'붉은 요람')&&u.profile===10717&&s.name.includes('라 드망드')){
+      add(u,'맥동',1,true);heal(u,Math.ceil(u.max*.05))
+    }
+    if(p(u,'붉은 요람')&&u.profile===10816&&p(u,'새단장')&&basic&&quota(u,'요람',1,5))heal(u,Math.ceil(u.max*.05))
+    if(p(u,'흑운도')&&s.type===0)add(v,'출혈',1,false,false,u)
+    if(p(u,'눈물로 벼려낸 검')&&(s.type===1||s.sin===5))elemental(b,v,2*p(u,'눈물로 벼려낸 검')+Math.floor((c.damage??0)*.05),5,u,'눈물로 벼려낸 검')
+    if(!c.additional&&c.prisoner)add(v,'무두질된 죄수',c.prisoner,false,false,u)
+    if(basic){
+      if(p(u,'두 가위'))hurt(b,v,Math.floor((c.damage??0)*.05*(v.resist[0]??1)),u,'두 가위')
+      if(p(u,'피로 물든 손')>=20){add(v,'출혈',1,false,false,u);add(v,'파열',1,false,false,u)}
+      if(!c.additional&&p(u,'새벽불'))add(u,'새벽불',Math.min(3,1+Math.floor(p(v,'화상')/3)))
+      if(!c.additional&&p(u,'불꽃나비의 관'))add(u,'불꽃나비의 관',2)
+      if(p(u,'닳아버린 마음')&&u.hp<u.max*.4){
+        const n=quotaHeal(c,Math.max(1,Math.floor((c.damage??0)*.05*p(u,'닳아버린 마음'))))
+        heal(u,n)
+      }
+      if(c.seen.has(-12)&&quota(u,'타오름 피해',1,5))u.hp=Math.max(1,u.hp-Math.floor(.02*u.max))
+    }
+  }
+  if(at==='after'){
+    if(v.enemy!==u.enemy)add(v,'침잠',p(u,'눈물로 벼려낸 검'),false,false,u)
+    if((c.damage??0)>0){
+      spend(u,'라만차 퍼레이드');spend(v,'라만차 퍼레이드')
+      if(p(u,'경혈 갑주')&&quota(u,'경혈 갑주')){
+        const lust=(b.resonance?.[1]??0)>=2
+        heal(u,Math.min(40,(c.damage??0)*.1)*(lust?.5:1))
+        if(!lust)spend(u,'경혈 갑주')
+      }
+    }
+    if(u.profile===10415&&idx===2&&p(u,'얽힘')&&(u.state.limit.web??0)<2){
+      u.state.limit.web=(u.state.limit.web??0)+1
+      u.state.now['얽힘']!.power=u.state.limit.web+1
+    }
+    if(u.profile===11107&&idx===2&&p(u,'마탄')===7)spend(u,'마탄',7)
+    if(u.profile===11114&&idx===2&&p(u,'LCA 균열탄')<=2&&(u.state.limit.reload??0)<5){
+      add(u,'LCA 균열탄',16);u.state.limit.reload=(u.state.limit.reload??0)+1
+    }
+  }
+}
+function quotaHeal(c:Context,n:number){
+  const amount=Math.min(n,30-(c.spent.heal??0))
+  c.spent.heal=(c.spent.heal??0)+amount
+  return amount
+}
+export function costBeforeCoin(b:Battle,c:Context,coin:number){
+  c.prisoner=0
+  c.dry=false
+  for(const i of c.skill?.effects??[]){
+    const r=effects[i]!
+    if(r.coin!==coin||r.amount>=0||!ammo.includes(r.key)||r.at!=='coin')continue
+    const u=c.user
+    const missing=-r.amount-p(u,r.key)
+    if(r.key==='탄환 - 죄수'){
+      if(missing>0){u.hp=Math.max(1,u.hp-Math.floor(.03*u.max*missing));add(u,r.key,missing)}
+      c.prisoner=-r.amount
+    }
+    if(missing>0&&r.key==='탄환'&&passiveValue(u,'탄환 없이 공격')){
+      c.dry=p(u,r.key)===0
+      continue
+    }
+    if(missing>0&&['탄환','LCA 균열탄'].includes(r.key)){
+      b.logs.unshift(u.name+' · '+r.key+' 부족 · 코인 취소')
+      return false
+    }
+  }
+  return true
+}

@@ -16,6 +16,8 @@ export const level=(g:Game)=>Math.min(65,1+Math.floor(g.xp/4))
 export const shopTier=(g:Game)=>Math.floor(level(g)/10)
 export const current=(g:Game)=>g.stages[g.index]!
 export const equipped=(m:Member)=>m.bag.find(id=>id.id===m.active)
+export const reserveLimit=4
+export const reserveCount=(m:Member)=>m.bag.length-(equipped(m)?1:0)
 export const fee=(g:Game)=>3+2*g.retreats
 export const deployed=(g:Game)=>g.team.filter(m=>equipped(m)).length
 export const choices=(g:Game)=>g.stages.slice(g.next,g.next+4)
@@ -80,7 +82,7 @@ export function unavailable(g:Game,o:Offer){
   if(o.sold)return '구매 완료'
   if(o.kind==="ego")return m.owned.includes(o.id)?"보유 중":g.coins<o.cost?"코인 부족":""
   if(id?.sync===4)return '최대 동기화'
-  if(!id && m.active===0 && m.bag.length>=4)return '예비 가득 참'
+  if(!id && reserveCount(m)>=reserveLimit)return '예비 가득 참'
   if(g.coins<o.cost)return '코인 부족'
   return ''
 }
@@ -102,7 +104,7 @@ export function buy(g:Game,i:number){
 }
 export function equip(g:Game,owner:number,key:number){
   const m=g.team[owner]
-  if(g.phase!=='prep'||!m||(!key?m.bag.length>4:!m.bag.some(b=>b.id===key)))return
+  if(g.phase!=='prep'||!m||(!key?m.bag.length>reserveLimit:!m.bag.some(b=>b.id===key)))return
   m.active=key
 }
 export function sell(g:Game,owner:number,key:number){

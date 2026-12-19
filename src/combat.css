@@ -191,3 +191,9 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
 .actor:has(.attackFrames.playing) .figure{transform:none}
 .actor.striker:has(.attackFrames.playing){--shift:calc(1.2*var(--kick)*var(--side))}
 .strike:has(.attackFrames.playing) .burst{opacity:calc(.58*var(--flash))}
+
+.battleStatus{position:absolute;top:calc(105% + 4px);left:50%;transform:translateX(-50%);max-width:115%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffdb93;background:#17130fed;border-bottom:1px solid #92653c;font:bold clamp(9px,1.35cqh,13px)/1.3 sans-serif;pointer-events:none;padding:1px 3px}
+.stackList{display:flex;flex-wrap:wrap;gap:5px}
+.stackList span{background:#29211b;padding:4px 7px;border:1px solid #73593f;color:#efc688}
+.ruleLine{color:#b6c2d2;line-height:1.5;font-size:.88em;white-space:normal;overflow-wrap:anywhere}
+.passiveInfo summary{color:#e4b877;cursor:pointer}

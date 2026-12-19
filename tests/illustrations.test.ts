@@ -62,6 +62,9 @@ test('구매 미리보기는 다음 단계, 전투 및 장착 화면은 실제 �
 
 test.skipIf(!Object.keys(pack).length)('배치된 인격별 전후 원화, 카드, 프로필과 기본 동작을 연결한다',()=>{
   expect(registered()).toBe(profiles.length*2)
+  expect(pack['11017_before']).toBe(pack['10316_before'])
+  expect(pack['11017_after']).toBe(pack['10316_after'])
+  expect(pack['11017_cardBefore']).not.toBe(pack['10316_cardBefore'])
   for(const {id} of profiles){
     const before=artKey(id,'before'),after=artKey(id,'after')
     const shared=id%100===1

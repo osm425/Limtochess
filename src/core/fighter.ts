@@ -1,12 +1,19 @@
 import type { Random } from './random'
-import { ego, enemy, identity, maxHp, names, starter, type SanityRule, type Skill } from './data'
+import { ego, enemy, identity, maxHp, names, starter, type Passive, type SanityRule, type Skill } from './data'
 import { current, equipped, level, type Game } from './game'
 
+export type Stack={power:number;count:number;source?:string;forms?:string[];mixed?:boolean}
+export function freshState(){
+  return {previousDamage:0,round:{} as Record<string,number>,stored:0,baseMax:0,now:{} as Record<string,Stack>,next:{} as Record<string,Stack>,limit:{} as Record<string,number>,
+    bloodSpent:0,chargeSpent:0,damage:0,dealt:0,roseDamage:0,roseHits:0,venomHits:0,end:[] as {id:number;target:string}[],dead:0,staggerDamage:0,staggerPlus:0,ego:[] as number[]}
+}
 export type Fighter={
+  live?:Passive[];support?:{passive:Passive;id:number}[]
+  state:ReturnType<typeof freshState>; passives:Passive[]
   key:string; profile?:number; owner:number; name:string; enemy:boolean; hp:number; max:number; sp:number
   level:number; sync:number; speed:number; slots:number; stagger:number
   speedRange:number[]; defense:number; resist:number[]; sins:number[]; breaks:number[]
-  skills:Skill[]; guard?:Skill; pattern:number[]; rules:SanityRule[]
+  extra?:Record<string,Skill>;skills:Skill[]; guard?:Skill; pattern:number[]; rules:SanityRule[]
   mind:string; panic:string; panicTurn:number; tags:string; egos:number[]; label:string
 }
 export interface Move { unit:Fighter; skill:Skill }
@@ -14,16 +21,20 @@ export interface Cast {
   user:Fighter; id:number; mode:'각성'|'침식'|'안정 오버클록'|'불안정 오버클록'
   targets:Fighter[]; payment:number[]; spent:number; enemyOnly:boolean; priority:string
 }
-export interface Action { ally?:Move; foe?:Move; target:Fighter; guard:boolean; cast?:Cast }
+export interface Action { follow?:boolean; ally?:Move; foe?:Move; target:Fighter; guard:boolean; cast?:Cast }
 export interface Battle {
   allies:Fighter[]; foes:Fighter[]; turn:number; step:'start'|'action'|'end'; queue:Action[]
+  blood?:number;resonance?:number[]; shared?:boolean; predicting?:boolean
   logs:string[]; energy:number[]; used:number[]; rng:Random; last?:{from:string; to:string; damage:Record<string,number>; clash:boolean; defending?:string}
 }
 export const living=(group:Fighter[])=>group.filter(u=>u.hp>0)
-export const chance=(u:Fighter)=>0.5+u.sp/100
+export const chance=(u:Fighter)=>0.5+u.sp/100-(u.mind!=='있음'&&u.state.now['다가오는 파탄'] ? .1 : 0)
 export const clamp=(n:number)=>Math.max(-45,Math.min(45,n))
 export function adjust(u:Fighter,n:number){
-  if(u.mind==='있음')u.sp=clamp(u.sp+n)
+  if(u.mind!=='있음'||!n)return
+  if(u.live?.some(x=>x.name==='기계 정신')){u.sp=0;return}
+  if(u.live?.some(x=>x.name==='단절'))n+=1
+  u.sp=clamp(u.sp+n-(n<0&&u.state.now['창백한 소음']?2:0))
 }
 export function morale(u:Fighter,event:'합 승리'|'합 패배'|'처치'|'아군 처치'|'사망',other:Fighter,rounds=1){
   if(u.mind!=='있음'||!u.hp)return
@@ -62,10 +73,10 @@ export function party(g:Game):Fighter[]{
     const p=identity(id.id),skills=p.steps[id.sync-1]!
     const max=maxHp(level(g),p.id)
     const initial=m.selected.map(ego).find(e=>e.tier==='ZAYIN')??starter(owner)
-    allies.push({key:'a'+owner,profile:p.id,owner,name:names[owner]!,label:p.name,enemy:false,hp:max,max,sp:id.sp,
+    allies.push({state:freshState(),passives:p.passives.filter(x=>id.sync>=x.low&&id.sync<=x.high),key:'a'+owner,profile:p.id,owner,name:names[owner]!,label:p.name,enemy:false,hp:max,max,sp:id.sp,
       level:level(g),sync:id.sync,speed:0,slots:1,stagger:0,panicTurn:0,pattern:[1],
       defense:p.defense,speedRange:p.speed[id.sync-1]!,resist:p.resist,sins:initial.resist,
-      breaks:p.breaks,skills:skills.slice(0,3).filter((s):s is Skill=>!!s),guard:skills[3]??undefined,
+      breaks:p.breaks,extra:p.extra[id.sync-1],skills:skills.slice(0,3).filter((s):s is Skill=>!!s),guard:skills[3]??undefined,
       rules:p.sanity,mind:'있음',panic:'패닉',tags:p.tags,egos:m.selected.slice()})
   })
   return allies
@@ -74,12 +85,12 @@ export function opposition(g:Game):Fighter[]{
   const s=current(g)
   return s.foes.map((x,owner)=>{
     const p=enemy(x.id)
-    return {key:'e'+owner,owner,name:x.name+' '+(owner+1),label:x.id,enemy:true,hp:x.hp,max:x.max,
+    return {state:freshState(),passives:p.passives,key:'e'+owner,owner,name:x.name+' '+(owner+1),label:x.id,enemy:true,hp:x.hp,max:x.max,
       sp:p.mind==='있음'?x.sp:0,level:s.level,sync:0,speed:0,slots:1,stagger:0,panicTurn:0,
       defense:p.defense,speedRange:p.speed,resist:p.resist,sins:p.sins,breaks:p.breaks,
       skills:p.skills,pattern:p.slots,mind:p.mind,panic:p.panic,rules:[],tags:'',egos:[]}
   })
 }
 export function blocked(u:Fighter,turn:number){
-  return u.hp<=0||u.stagger===turn||u.panicTurn===turn
+  return u.hp<=0||!!u.state.now['과충전']||u.stagger===turn||u.panicTurn===turn
 }

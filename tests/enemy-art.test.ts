@@ -33,6 +33,7 @@ test('엑셀의 모든 적 버전이 외형과 스킬별 동작을 가진다',()
   }
 })
 test('같은 적도 외형별로 구분하고 공유, 분할, 단일 포즈를 읽는다',()=>{
+  expect(art.forms.E001_0!.poses.idle).toBe(art.forms.E066_0!.poses.idle)
   expect(art.versions['E043-01']).not.toBe(art.versions['E043-02'])
   expect(art.versions['E043-01']).toBe(art.versions['E043-03'])
   expect(art.attacks.E008_0_S1).toEqual(art.attacks.E008_0_S3)

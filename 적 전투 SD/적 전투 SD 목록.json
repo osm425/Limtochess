@@ -1385,7 +1385,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E017 고통을 즐기는 N사 이단 심문관/E017 고통을 즐기는 N사 이단 심문관 - 01 대기.png",
+              "path": "E016 고문하는 N사 이단 심문관/E016 고문하는 N사 이단 심문관 - 01 대기.png",
               "w": 912,
               "h": 961,
               "filename": "Scourging N Corp. Inquisitor Idle Sprite.png",
@@ -1395,7 +1395,7 @@
             },
             {
               "pose": "이동",
-              "path": "E017 고통을 즐기는 N사 이단 심문관/E017 고통을 즐기는 N사 이단 심문관 - 03 이동.png",
+              "path": "E016 고문하는 N사 이단 심문관/E016 고문하는 N사 이단 심문관 - 03 이동.png",
               "w": 567,
               "h": 460,
               "filename": "Scourging N Corp. Inquisitor Moving Sprite.png",
@@ -1405,7 +1405,7 @@
             },
             {
               "pose": "방어",
-              "path": "E017 고통을 즐기는 N사 이단 심문관/E017 고통을 즐기는 N사 이단 심문관 - 06 방어.png",
+              "path": "E016 고문하는 N사 이단 심문관/E016 고문하는 N사 이단 심문관 - 06 방어.png",
               "w": 404,
               "h": 587,
               "filename": "Scourging N Corp. Inquisitor Guard Sprite.png",
@@ -1415,7 +1415,7 @@
             },
             {
               "pose": "피격",
-              "path": "E017 고통을 즐기는 N사 이단 심문관/E017 고통을 즐기는 N사 이단 심문관 - 10 피격.png",
+              "path": "E016 고문하는 N사 이단 심문관/E016 고문하는 N사 이단 심문관 - 10 피격.png",
               "w": 527,
               "h": 542,
               "filename": "Scourging N Corp. Inquisitor Hurt Sprite.png",
@@ -1425,7 +1425,7 @@
             },
             {
               "pose": "사망",
-              "path": "E017 고통을 즐기는 N사 이단 심문관/E017 고통을 즐기는 N사 이단 심문관 - 12 사망.png",
+              "path": "E016 고문하는 N사 이단 심문관/E016 고문하는 N사 이단 심문관 - 12 사망.png",
               "w": 405,
               "h": 311,
               "filename": "Scourging N Corp. Inquisitor Dead Sprite.png",
@@ -2386,7 +2386,7 @@
             },
             {
               "pose": "사망",
-              "path": "E029 기억속 절망하는 패잔병/E029 기억속 절망하는 패잔병 - 12 사망.png",
+              "path": "E028 기억속 어긋난 패잔병/E028 기억속 어긋난 패잔병 - 12 사망.png",
               "w": 372,
               "h": 283,
               "filename": "Recollected Awry Soldier Dead Sprite.png",
@@ -2469,7 +2469,7 @@
             },
             {
               "pose": "사망",
-              "path": "E030 기억속 짓물린 G사 부장/E030 기억속 짓물린 G사 부장 - 12 사망.png",
+              "path": "E028 기억속 어긋난 패잔병/E028 기억속 어긋난 패잔병 - 12 사망.png",
               "w": 372,
               "h": 283,
               "filename": "Recollected Awry Soldier Dead Sprite.png",
@@ -2542,7 +2542,7 @@
             },
             {
               "pose": "사망",
-              "path": "E031 기억속 침식된 패잔병/E031 기억속 침식된 패잔병 - 12 사망.png",
+              "path": "E028 기억속 어긋난 패잔병/E028 기억속 어긋난 패잔병 - 12 사망.png",
               "w": 372,
               "h": 283,
               "filename": "Recollected Awry Soldier Dead Sprite.png",
@@ -2625,7 +2625,7 @@
             },
             {
               "pose": "사망",
-              "path": "E032 긴장한 흑운회 조직원/E032 긴장한 흑운회 조직원 - 12 사망.png",
+              "path": "E014 결연한 흑운회 조직원/E014 결연한 흑운회 조직원 - 12 사망.png",
               "w": 312,
               "h": 231,
               "filename": "Kurokumo Henchman Dead Sprite.png",
@@ -3492,7 +3492,7 @@
             },
             {
               "pose": "사망",
-              "path": "E043 노련한 에드가 가문 버틀러/E043 노련한 에드가 가문 버틀러 - 여성 - 12 사망.png",
+              "path": "E039 날렵한 에드가 가문 버틀러/E039 날렵한 에드가 가문 버틀러 - 12 사망.png",
               "w": 357,
               "h": 199,
               "filename": "Edgar Family Butler Female Dead Sprite.png",
@@ -3562,7 +3562,7 @@
             },
             {
               "pose": "사망",
-              "path": "E043 노련한 에드가 가문 버틀러/E043 노련한 에드가 가문 버틀러 - 남성 - 12 사망.png",
+              "path": "E021 교묘한 에드가 가문 버틀러/E021 교묘한 에드가 가문 버틀러 - 12 사망.png",
               "w": 295,
               "h": 119,
               "filename": "Edgar Family Butler Male Dead Sprite.png",
@@ -4066,7 +4066,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E050 눈치보는 K사 검문소 요원/E050 눈치보는 K사 검문소 요원 - 01 대기.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 01 대기.png",
               "w": 549,
               "h": 885,
               "filename": "Stern K Corp. Checkpoint Security Idle Sprite.png",
@@ -4076,7 +4076,7 @@
             },
             {
               "pose": "이동",
-              "path": "E050 눈치보는 K사 검문소 요원/E050 눈치보는 K사 검문소 요원 - 03 이동.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 03 이동.png",
               "w": 479,
               "h": 403,
               "filename": "K Corp. Shield Checkpoint Security Move.png",
@@ -4086,7 +4086,7 @@
             },
             {
               "pose": "방어",
-              "path": "E050 눈치보는 K사 검문소 요원/E050 눈치보는 K사 검문소 요원 - 06 방어.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 06 방어.png",
               "w": 306,
               "h": 432,
               "filename": "K Corp. Shield Checkpoint Security Guard.png",
@@ -4096,7 +4096,7 @@
             },
             {
               "pose": "회피",
-              "path": "E050 눈치보는 K사 검문소 요원/E050 눈치보는 K사 검문소 요원 - 07 회피.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 07 회피.png",
               "w": 358,
               "h": 448,
               "filename": "K Corp. Shield Checkpoint Security Evade.png",
@@ -4106,7 +4106,7 @@
             },
             {
               "pose": "피격",
-              "path": "E050 눈치보는 K사 검문소 요원/E050 눈치보는 K사 검문소 요원 - 10 피격.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 10 피격.png",
               "w": 361,
               "h": 438,
               "filename": "K Corp. Shield Checkpoint Security Hurt.png",
@@ -4116,7 +4116,7 @@
             },
             {
               "pose": "사망",
-              "path": "E050 눈치보는 K사 검문소 요원/E050 눈치보는 K사 검문소 요원 - 12 사망.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 12 사망.png",
               "w": 404,
               "h": 156,
               "filename": "K Corp. Shield Checkpoint Security Dead.png",
@@ -4285,7 +4285,7 @@
             },
             {
               "pose": "사망",
-              "path": "E052 능숙한 사씨 가문 사병/E052 능숙한 사씨 가문 사병 - 12 사망.png",
+              "path": "E038 날렵한 사씨 가문 사병/E038 날렵한 사씨 가문 사병 - 12 사망.png",
               "w": 254,
               "h": 252,
               "filename": "Swift Shi Family Mercenary Dead Sprite.png",
@@ -5304,7 +5304,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E066 되살아난 K사 3등급 직원 - 강화/E066 되살아난 K사 3등급 직원 - 강화 - 01 대기.png",
+              "path": "E001 K사 3등급 적출직 직원/E001 K사 3등급 적출직 직원 - 01 대기.png",
               "w": 772,
               "h": 900,
               "filename": "K Corp. Class 3 Empowered Staff Idle Sprite.png",
@@ -5314,7 +5314,7 @@
             },
             {
               "pose": "이동",
-              "path": "E066 되살아난 K사 3등급 직원 - 강화/E066 되살아난 K사 3등급 직원 - 강화 - 03 이동.png",
+              "path": "E001 K사 3등급 적출직 직원/E001 K사 3등급 적출직 직원 - 03 이동.png",
               "w": 557,
               "h": 425,
               "filename": "K Corp. Class 3 Empowered Staff Moving Sprite.png",
@@ -5324,7 +5324,7 @@
             },
             {
               "pose": "방어",
-              "path": "E066 되살아난 K사 3등급 직원 - 강화/E066 되살아난 K사 3등급 직원 - 강화 - 06 방어.png",
+              "path": "E001 K사 3등급 적출직 직원/E001 K사 3등급 적출직 직원 - 06 방어.png",
               "w": 442,
               "h": 478,
               "filename": "K Corp. Class 3 Empowered Staff Guard Sprite.png",
@@ -5334,7 +5334,7 @@
             },
             {
               "pose": "피격",
-              "path": "E066 되살아난 K사 3등급 직원 - 강화/E066 되살아난 K사 3등급 직원 - 강화 - 10 피격.png",
+              "path": "E001 K사 3등급 적출직 직원/E001 K사 3등급 적출직 직원 - 10 피격.png",
               "w": 386,
               "h": 513,
               "filename": "K Corp. Class 3 Empowered Staff Hurt Sprite.png",
@@ -5344,7 +5344,7 @@
             },
             {
               "pose": "사망",
-              "path": "E066 되살아난 K사 3등급 직원 - 강화/E066 되살아난 K사 3등급 직원 - 강화 - 12 사망.png",
+              "path": "E001 K사 3등급 적출직 직원/E001 K사 3등급 적출직 직원 - 12 사망.png",
               "w": 264,
               "h": 278,
               "filename": "K Corp. Class 3 Empowered Staff Dead Sprite.png",
@@ -5450,7 +5450,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 방패 - 01 대기.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 01 대기.png",
               "w": 549,
               "h": 885,
               "filename": "Stern K Corp. Checkpoint Security Idle Sprite.png",
@@ -5460,7 +5460,7 @@
             },
             {
               "pose": "이동",
-              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 방패 - 03 이동.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 03 이동.png",
               "w": 479,
               "h": 403,
               "filename": "K Corp. Shield Checkpoint Security Move.png",
@@ -5470,7 +5470,7 @@
             },
             {
               "pose": "방어",
-              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 방패 - 06 방어.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 06 방어.png",
               "w": 306,
               "h": 432,
               "filename": "K Corp. Shield Checkpoint Security Guard.png",
@@ -5480,7 +5480,7 @@
             },
             {
               "pose": "회피",
-              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 방패 - 07 회피.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 07 회피.png",
               "w": 358,
               "h": 448,
               "filename": "K Corp. Shield Checkpoint Security Evade.png",
@@ -5490,7 +5490,7 @@
             },
             {
               "pose": "피격",
-              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 방패 - 10 피격.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 10 피격.png",
               "w": 361,
               "h": 438,
               "filename": "K Corp. Shield Checkpoint Security Hurt.png",
@@ -5500,7 +5500,7 @@
             },
             {
               "pose": "사망",
-              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 방패 - 12 사망.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 12 사망.png",
               "w": 404,
               "h": 156,
               "filename": "K Corp. Shield Checkpoint Security Dead.png",
@@ -5822,7 +5822,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E072 두려워하는 K사 검문소 요원/E072 두려워하는 K사 검문소 요원 - 01 대기.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 01 대기.png",
               "w": 691,
               "h": 880,
               "filename": "Calm K Corp. Checkpoint Security Idle Sprite.png",
@@ -5832,7 +5832,7 @@
             },
             {
               "pose": "이동",
-              "path": "E072 두려워하는 K사 검문소 요원/E072 두려워하는 K사 검문소 요원 - 03 이동.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 03 이동.png",
               "w": 550,
               "h": 409,
               "filename": "K Corp. Checkpoint Security Move.png",
@@ -5842,7 +5842,7 @@
             },
             {
               "pose": "방어",
-              "path": "E072 두려워하는 K사 검문소 요원/E072 두려워하는 K사 검문소 요원 - 06 방어.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 06 방어.png",
               "w": 275,
               "h": 432,
               "filename": "K Corp. Checkpoint Security Guard.png",
@@ -5852,7 +5852,7 @@
             },
             {
               "pose": "회피",
-              "path": "E072 두려워하는 K사 검문소 요원/E072 두려워하는 K사 검문소 요원 - 07 회피.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 07 회피.png",
               "w": 406,
               "h": 447,
               "filename": "K Corp. Checkpoint Security Evade.png",
@@ -5862,7 +5862,7 @@
             },
             {
               "pose": "피격",
-              "path": "E072 두려워하는 K사 검문소 요원/E072 두려워하는 K사 검문소 요원 - 10 피격.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 10 피격.png",
               "w": 306,
               "h": 503,
               "filename": "K Corp. Checkpoint Security Hurt.png",
@@ -5872,7 +5872,7 @@
             },
             {
               "pose": "사망",
-              "path": "E072 두려워하는 K사 검문소 요원/E072 두려워하는 K사 검문소 요원 - 12 사망.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 12 사망.png",
               "w": 391,
               "h": 173,
               "filename": "K Corp. Checkpoint Security Dead.png",
@@ -5988,7 +5988,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E074 든든한 K사 검문소 요원/E074 든든한 K사 검문소 요원 - 01 대기.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 01 대기.png",
               "w": 549,
               "h": 885,
               "filename": "Stern K Corp. Checkpoint Security Idle Sprite.png",
@@ -5998,7 +5998,7 @@
             },
             {
               "pose": "이동",
-              "path": "E074 든든한 K사 검문소 요원/E074 든든한 K사 검문소 요원 - 03 이동.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 03 이동.png",
               "w": 479,
               "h": 403,
               "filename": "K Corp. Shield Checkpoint Security Move.png",
@@ -6008,7 +6008,7 @@
             },
             {
               "pose": "방어",
-              "path": "E074 든든한 K사 검문소 요원/E074 든든한 K사 검문소 요원 - 06 방어.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 06 방어.png",
               "w": 306,
               "h": 432,
               "filename": "K Corp. Shield Checkpoint Security Guard.png",
@@ -6018,7 +6018,7 @@
             },
             {
               "pose": "회피",
-              "path": "E074 든든한 K사 검문소 요원/E074 든든한 K사 검문소 요원 - 07 회피.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 07 회피.png",
               "w": 358,
               "h": 448,
               "filename": "K Corp. Shield Checkpoint Security Evade.png",
@@ -6028,7 +6028,7 @@
             },
             {
               "pose": "피격",
-              "path": "E074 든든한 K사 검문소 요원/E074 든든한 K사 검문소 요원 - 10 피격.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 10 피격.png",
               "w": 361,
               "h": 438,
               "filename": "K Corp. Shield Checkpoint Security Hurt.png",
@@ -6038,7 +6038,7 @@
             },
             {
               "pose": "사망",
-              "path": "E074 든든한 K사 검문소 요원/E074 든든한 K사 검문소 요원 - 12 사망.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 12 사망.png",
               "w": 404,
               "h": 156,
               "filename": "K Corp. Shield Checkpoint Security Dead.png",
@@ -6143,7 +6143,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E076 떨고있는 K사 검문소 요원/E076 떨고있는 K사 검문소 요원 - 01 대기.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 01 대기.png",
               "w": 691,
               "h": 880,
               "filename": "Calm K Corp. Checkpoint Security Idle Sprite.png",
@@ -6153,7 +6153,7 @@
             },
             {
               "pose": "이동",
-              "path": "E076 떨고있는 K사 검문소 요원/E076 떨고있는 K사 검문소 요원 - 03 이동.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 03 이동.png",
               "w": 550,
               "h": 409,
               "filename": "K Corp. Checkpoint Security Move.png",
@@ -6163,7 +6163,7 @@
             },
             {
               "pose": "방어",
-              "path": "E076 떨고있는 K사 검문소 요원/E076 떨고있는 K사 검문소 요원 - 06 방어.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 06 방어.png",
               "w": 275,
               "h": 432,
               "filename": "K Corp. Checkpoint Security Guard.png",
@@ -6173,7 +6173,7 @@
             },
             {
               "pose": "회피",
-              "path": "E076 떨고있는 K사 검문소 요원/E076 떨고있는 K사 검문소 요원 - 07 회피.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 07 회피.png",
               "w": 406,
               "h": 447,
               "filename": "K Corp. Checkpoint Security Evade.png",
@@ -6183,7 +6183,7 @@
             },
             {
               "pose": "피격",
-              "path": "E076 떨고있는 K사 검문소 요원/E076 떨고있는 K사 검문소 요원 - 10 피격.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 10 피격.png",
               "w": 306,
               "h": 503,
               "filename": "K Corp. Checkpoint Security Hurt.png",
@@ -6193,7 +6193,7 @@
             },
             {
               "pose": "사망",
-              "path": "E076 떨고있는 K사 검문소 요원/E076 떨고있는 K사 검문소 요원 - 12 사망.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 12 사망.png",
               "w": 391,
               "h": 173,
               "filename": "K Corp. Checkpoint Security Dead.png",
@@ -6299,7 +6299,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E078 로보토미 E.G.O∷출렁임/E078 로보토미 E.G.O∷출렁임 - 01 대기.png",
+              "path": "E068 되살아난 로보토미 E.G.O∷출렁임/E068 되살아난 로보토미 E.G.O∷출렁임 - 01 대기.png",
               "w": 896,
               "h": 890,
               "filename": "Lobotomy E.G.O Sloshing Idle Sprite.png",
@@ -6309,7 +6309,7 @@
             },
             {
               "pose": "이동",
-              "path": "E078 로보토미 E.G.O∷출렁임/E078 로보토미 E.G.O∷출렁임 - 03 이동.png",
+              "path": "E068 되살아난 로보토미 E.G.O∷출렁임/E068 되살아난 로보토미 E.G.O∷출렁임 - 03 이동.png",
               "w": 544,
               "h": 411,
               "filename": "Lobotomy E.G.O Sloshing Moving Sprite.png",
@@ -6319,7 +6319,7 @@
             },
             {
               "pose": "방어",
-              "path": "E078 로보토미 E.G.O∷출렁임/E078 로보토미 E.G.O∷출렁임 - 06 방어.png",
+              "path": "E068 되살아난 로보토미 E.G.O∷출렁임/E068 되살아난 로보토미 E.G.O∷출렁임 - 06 방어.png",
               "w": 348,
               "h": 433,
               "filename": "Lobotomy E.G.O Sloshing Guard Sprite.png",
@@ -6329,7 +6329,7 @@
             },
             {
               "pose": "피격",
-              "path": "E078 로보토미 E.G.O∷출렁임/E078 로보토미 E.G.O∷출렁임 - 10 피격.png",
+              "path": "E068 되살아난 로보토미 E.G.O∷출렁임/E068 되살아난 로보토미 E.G.O∷출렁임 - 10 피격.png",
               "w": 477,
               "h": 454,
               "filename": "Lobotomy E.G.O Sloshing Hurt Sprite.png",
@@ -6339,7 +6339,7 @@
             },
             {
               "pose": "사망",
-              "path": "E078 로보토미 E.G.O∷출렁임/E078 로보토미 E.G.O∷출렁임 - 12 사망.png",
+              "path": "E068 되살아난 로보토미 E.G.O∷출렁임/E068 되살아난 로보토미 E.G.O∷출렁임 - 12 사망.png",
               "w": 332,
               "h": 213,
               "filename": "Lobotomy E.G.O Sloshing Dead Sprite.png",
@@ -6373,7 +6373,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E079 로보토미 E.G.O∷홍적/E079 로보토미 E.G.O∷홍적 - 01 대기.png",
+              "path": "E069 되살아난 로보토미 E.G.O∷홍적/E069 되살아난 로보토미 E.G.O∷홍적 - 01 대기.png",
               "w": 482,
               "h": 849,
               "filename": "Lobotomy E.G.O Red Sheet Idle Sprite.png",
@@ -6383,7 +6383,7 @@
             },
             {
               "pose": "이동",
-              "path": "E079 로보토미 E.G.O∷홍적/E079 로보토미 E.G.O∷홍적 - 03 이동.png",
+              "path": "E069 되살아난 로보토미 E.G.O∷홍적/E069 되살아난 로보토미 E.G.O∷홍적 - 03 이동.png",
               "w": 434,
               "h": 318,
               "filename": "Lobotomy E.G.O Red Sheet Moving Sprite.png",
@@ -6393,7 +6393,7 @@
             },
             {
               "pose": "방어",
-              "path": "E079 로보토미 E.G.O∷홍적/E079 로보토미 E.G.O∷홍적 - 06 방어.png",
+              "path": "E069 되살아난 로보토미 E.G.O∷홍적/E069 되살아난 로보토미 E.G.O∷홍적 - 06 방어.png",
               "w": 270,
               "h": 503,
               "filename": "Lobotomy E.G.O Red Sheet Guard Sprite.png",
@@ -6403,7 +6403,7 @@
             },
             {
               "pose": "피격",
-              "path": "E079 로보토미 E.G.O∷홍적/E079 로보토미 E.G.O∷홍적 - 10 피격.png",
+              "path": "E069 되살아난 로보토미 E.G.O∷홍적/E069 되살아난 로보토미 E.G.O∷홍적 - 10 피격.png",
               "w": 328,
               "h": 378,
               "filename": "Lobotomy E.G.O Red Sheet Hurt Sprite.png",
@@ -6413,7 +6413,7 @@
             },
             {
               "pose": "사망",
-              "path": "E079 로보토미 E.G.O∷홍적/E079 로보토미 E.G.O∷홍적 - 12 사망.png",
+              "path": "E069 되살아난 로보토미 E.G.O∷홍적/E069 되살아난 로보토미 E.G.O∷홍적 - 12 사망.png",
               "w": 302,
               "h": 222,
               "filename": "Lobotomy E.G.O Red Sheet Dead Sprite.png",
@@ -6445,7 +6445,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E080 로보토미 E.G.O∷홍적 - 마리르/E080 로보토미 E.G.O∷홍적 - 마리르 - 01 대기.png",
+              "path": "E070 되살아난 로보토미 E.G.O∷홍적 - 마리르/E070 되살아난 로보토미 E.G.O∷홍적 - 마리르 - 01 대기.png",
               "w": 866,
               "h": 913,
               "filename": "Lobotomy E.G.O Red Sheet - Marile Idle Sprite.png",
@@ -6455,7 +6455,7 @@
             },
             {
               "pose": "이동",
-              "path": "E080 로보토미 E.G.O∷홍적 - 마리르/E080 로보토미 E.G.O∷홍적 - 마리르 - 03 이동.png",
+              "path": "E070 되살아난 로보토미 E.G.O∷홍적 - 마리르/E070 되살아난 로보토미 E.G.O∷홍적 - 마리르 - 03 이동.png",
               "w": 446,
               "h": 377,
               "filename": "Lobotomy E.G.O Red Sheet - Marile Moving Sprite.png",
@@ -6465,7 +6465,7 @@
             },
             {
               "pose": "방어",
-              "path": "E080 로보토미 E.G.O∷홍적 - 마리르/E080 로보토미 E.G.O∷홍적 - 마리르 - 06 방어.png",
+              "path": "E070 되살아난 로보토미 E.G.O∷홍적 - 마리르/E070 되살아난 로보토미 E.G.O∷홍적 - 마리르 - 06 방어.png",
               "w": 396,
               "h": 479,
               "filename": "Lobotomy E.G.O Red Sheet - Marile Guard Sprite.png",
@@ -6475,7 +6475,7 @@
             },
             {
               "pose": "피격",
-              "path": "E080 로보토미 E.G.O∷홍적 - 마리르/E080 로보토미 E.G.O∷홍적 - 마리르 - 10 피격.png",
+              "path": "E070 되살아난 로보토미 E.G.O∷홍적 - 마리르/E070 되살아난 로보토미 E.G.O∷홍적 - 마리르 - 10 피격.png",
               "w": 537,
               "h": 433,
               "filename": "Lobotomy E.G.O Red Sheet - Marile Hurt Sprite.png",
@@ -6485,7 +6485,7 @@
             },
             {
               "pose": "사망",
-              "path": "E080 로보토미 E.G.O∷홍적 - 마리르/E080 로보토미 E.G.O∷홍적 - 마리르 - 12 사망.png",
+              "path": "E070 되살아난 로보토미 E.G.O∷홍적 - 마리르/E070 되살아난 로보토미 E.G.O∷홍적 - 마리르 - 12 사망.png",
               "w": 325,
               "h": 243,
               "filename": "Lobotomy E.G.O Red Sheet - Marile Dead Sprite.png",
@@ -6667,7 +6667,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E083 르루주 점원[햇살]/E083 르루주 점원[햇살] - 01 대기.png",
+              "path": "E082 르루주 점원/E082 르루주 점원 - 01 대기.png",
               "w": 604,
               "h": 930,
               "filename": "Le Rouge Sales Associate Mimosa Idle Sprite.png",
@@ -6677,7 +6677,7 @@
             },
             {
               "pose": "이동",
-              "path": "E083 르루주 점원[햇살]/E083 르루주 점원[햇살] - 03 이동.png",
+              "path": "E082 르루주 점원/E082 르루주 점원 - 03 이동.png",
               "w": 402,
               "h": 338,
               "filename": "Le Rouge Sales Associate Mimosa Moving Sprite.png",
@@ -6687,7 +6687,7 @@
             },
             {
               "pose": "수비",
-              "path": "E083 르루주 점원[햇살]/E083 르루주 점원[햇살] - 09 수비.png",
+              "path": "E082 르루주 점원/E082 르루주 점원 - 09 수비.png",
               "w": 279,
               "h": 433,
               "filename": "Le Rouge Sales Associate Mimosa Defense Sprite.png",
@@ -6697,7 +6697,7 @@
             },
             {
               "pose": "피격",
-              "path": "E083 르루주 점원[햇살]/E083 르루주 점원[햇살] - 10 피격.png",
+              "path": "E082 르루주 점원/E082 르루주 점원 - 10 피격.png",
               "w": 237,
               "h": 451,
               "filename": "Le Rouge Sales Associate Mimosa Hurt Sprite.png",
@@ -6707,7 +6707,7 @@
             },
             {
               "pose": "사망",
-              "path": "E083 르루주 점원[햇살]/E083 르루주 점원[햇살] - 12 사망.png",
+              "path": "E082 르루주 점원/E082 르루주 점원 - 12 사망.png",
               "w": 211,
               "h": 268,
               "filename": "Le Rouge Sales Associate Mimosa Dead Sprite.png",
@@ -6886,7 +6886,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E087 말없는 K사 검문소 요원/E087 말없는 K사 검문소 요원 - 01 대기.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 01 대기.png",
               "w": 691,
               "h": 880,
               "filename": "Calm K Corp. Checkpoint Security Idle Sprite.png",
@@ -6896,7 +6896,7 @@
             },
             {
               "pose": "이동",
-              "path": "E087 말없는 K사 검문소 요원/E087 말없는 K사 검문소 요원 - 03 이동.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 03 이동.png",
               "w": 550,
               "h": 409,
               "filename": "K Corp. Checkpoint Security Move.png",
@@ -6906,7 +6906,7 @@
             },
             {
               "pose": "방어",
-              "path": "E087 말없는 K사 검문소 요원/E087 말없는 K사 검문소 요원 - 06 방어.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 06 방어.png",
               "w": 275,
               "h": 432,
               "filename": "K Corp. Checkpoint Security Guard.png",
@@ -6916,7 +6916,7 @@
             },
             {
               "pose": "회피",
-              "path": "E087 말없는 K사 검문소 요원/E087 말없는 K사 검문소 요원 - 07 회피.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 07 회피.png",
               "w": 406,
               "h": 447,
               "filename": "K Corp. Checkpoint Security Evade.png",
@@ -6926,7 +6926,7 @@
             },
             {
               "pose": "피격",
-              "path": "E087 말없는 K사 검문소 요원/E087 말없는 K사 검문소 요원 - 10 피격.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 10 피격.png",
               "w": 306,
               "h": 503,
               "filename": "K Corp. Checkpoint Security Hurt.png",
@@ -6936,7 +6936,7 @@
             },
             {
               "pose": "사망",
-              "path": "E087 말없는 K사 검문소 요원/E087 말없는 K사 검문소 요원 - 12 사망.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 12 사망.png",
               "w": 391,
               "h": 173,
               "filename": "K Corp. Checkpoint Security Dead.png",
@@ -7266,7 +7266,7 @@
             },
             {
               "pose": "사망",
-              "path": "E091 모질어진 패잔병/E091 모질어진 패잔병 - 12 사망.png",
+              "path": "E010 강해진 패잔병/E010 강해진 패잔병 - 12 사망.png",
               "w": 331,
               "h": 195,
               "filename": "Hardened Veteran Dead Sprite.png",
@@ -7783,7 +7783,7 @@
             },
             {
               "pose": "사망",
-              "path": "E097 묵직한 데드레빗츠 단원/E097 묵직한 데드레빗츠 단원 - 12 사망.png",
+              "path": "E088 매서운 데드레빗츠 단원/E088 매서운 데드레빗츠 단원 - 12 사망.png",
               "w": 308,
               "h": 217,
               "filename": "Hefty Dead Rabbits Henchman Dead Sprite.png",
@@ -7899,7 +7899,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E099 받드는 N사 이단 심문관/E099 받드는 N사 이단 심문관 - 01 대기.png",
+              "path": "E075 따르는 N사 이단 심문관/E075 따르는 N사 이단 심문관 - 01 대기.png",
               "w": 648,
               "h": 915,
               "filename": "Servile N Corp. Inquisitor Idle Sprite.png",
@@ -7909,7 +7909,7 @@
             },
             {
               "pose": "이동",
-              "path": "E099 받드는 N사 이단 심문관/E099 받드는 N사 이단 심문관 - 03 이동.png",
+              "path": "E075 따르는 N사 이단 심문관/E075 따르는 N사 이단 심문관 - 03 이동.png",
               "w": 478,
               "h": 387,
               "filename": "Servile N Corp. Inquisitor Moving Sprite.png",
@@ -7919,7 +7919,7 @@
             },
             {
               "pose": "방어",
-              "path": "E099 받드는 N사 이단 심문관/E099 받드는 N사 이단 심문관 - 06 방어.png",
+              "path": "E075 따르는 N사 이단 심문관/E075 따르는 N사 이단 심문관 - 06 방어.png",
               "w": 336,
               "h": 500,
               "filename": "Servile N Corp. Inquisitor Guard Sprite.png",
@@ -7929,7 +7929,7 @@
             },
             {
               "pose": "피격",
-              "path": "E099 받드는 N사 이단 심문관/E099 받드는 N사 이단 심문관 - 10 피격.png",
+              "path": "E075 따르는 N사 이단 심문관/E075 따르는 N사 이단 심문관 - 10 피격.png",
               "w": 430,
               "h": 449,
               "filename": "Servile N Corp. Inquisitor Hurt Sprite.png",
@@ -7939,7 +7939,7 @@
             },
             {
               "pose": "사망",
-              "path": "E099 받드는 N사 이단 심문관/E099 받드는 N사 이단 심문관 - 12 사망.png",
+              "path": "E075 따르는 N사 이단 심문관/E075 따르는 N사 이단 심문관 - 12 사망.png",
               "w": 381,
               "h": 270,
               "filename": "Servile N Corp. Inquisitor Dead Sprite.png",
@@ -8421,7 +8421,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E105 불안한 K사 1등급 직원/E105 불안한 K사 1등급 직원 - 01 대기.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 장병기 - 01 대기.png",
               "w": 817,
               "h": 883,
               "filename": "Unnerved K Corp. Class 1 Staff Idle Sprite.png",
@@ -8431,7 +8431,7 @@
             },
             {
               "pose": "이동",
-              "path": "E105 불안한 K사 1등급 직원/E105 불안한 K사 1등급 직원 - 03 이동.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 장병기 - 03 이동.png",
               "w": 700,
               "h": 405,
               "filename": "K Corp. Class 1 Staff (Polearm) Move.png",
@@ -8441,7 +8441,7 @@
             },
             {
               "pose": "방어",
-              "path": "E105 불안한 K사 1등급 직원/E105 불안한 K사 1등급 직원 - 06 방어.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 장병기 - 06 방어.png",
               "w": 332,
               "h": 432,
               "filename": "K Corp. Class 1 Staff (Polearm) Guard.png",
@@ -8451,7 +8451,7 @@
             },
             {
               "pose": "회피",
-              "path": "E105 불안한 K사 1등급 직원/E105 불안한 K사 1등급 직원 - 07 회피.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 장병기 - 07 회피.png",
               "w": 448,
               "h": 447,
               "filename": "K Corp. Class 1 Staff (Polearm) Evade.png",
@@ -8461,7 +8461,7 @@
             },
             {
               "pose": "피격",
-              "path": "E105 불안한 K사 1등급 직원/E105 불안한 K사 1등급 직원 - 10 피격.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 장병기 - 10 피격.png",
               "w": 330,
               "h": 551,
               "filename": "K Corp. Class 1 Staff (Polearm) Hurt.png",
@@ -8471,7 +8471,7 @@
             },
             {
               "pose": "사망",
-              "path": "E105 불안한 K사 1등급 직원/E105 불안한 K사 1등급 직원 - 12 사망.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 장병기 - 12 사망.png",
               "w": 382,
               "h": 159,
               "filename": "K Corp. Class 1 Staff (Polearm) Dead.png",
@@ -8647,7 +8647,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E108 섬기는 N사 이단 심문관/E108 섬기는 N사 이단 심문관 - 01 대기.png",
+              "path": "E075 따르는 N사 이단 심문관/E075 따르는 N사 이단 심문관 - 01 대기.png",
               "w": 648,
               "h": 915,
               "filename": "Servile N Corp. Inquisitor Idle Sprite.png",
@@ -8657,7 +8657,7 @@
             },
             {
               "pose": "이동",
-              "path": "E108 섬기는 N사 이단 심문관/E108 섬기는 N사 이단 심문관 - 03 이동.png",
+              "path": "E075 따르는 N사 이단 심문관/E075 따르는 N사 이단 심문관 - 03 이동.png",
               "w": 478,
               "h": 387,
               "filename": "Servile N Corp. Inquisitor Moving Sprite.png",
@@ -8667,7 +8667,7 @@
             },
             {
               "pose": "방어",
-              "path": "E108 섬기는 N사 이단 심문관/E108 섬기는 N사 이단 심문관 - 06 방어.png",
+              "path": "E075 따르는 N사 이단 심문관/E075 따르는 N사 이단 심문관 - 06 방어.png",
               "w": 336,
               "h": 500,
               "filename": "Servile N Corp. Inquisitor Guard Sprite.png",
@@ -8677,7 +8677,7 @@
             },
             {
               "pose": "피격",
-              "path": "E108 섬기는 N사 이단 심문관/E108 섬기는 N사 이단 심문관 - 10 피격.png",
+              "path": "E075 따르는 N사 이단 심문관/E075 따르는 N사 이단 심문관 - 10 피격.png",
               "w": 430,
               "h": 449,
               "filename": "Servile N Corp. Inquisitor Hurt Sprite.png",
@@ -8687,7 +8687,7 @@
             },
             {
               "pose": "사망",
-              "path": "E108 섬기는 N사 이단 심문관/E108 섬기는 N사 이단 심문관 - 12 사망.png",
+              "path": "E075 따르는 N사 이단 심문관/E075 따르는 N사 이단 심문관 - 12 사망.png",
               "w": 381,
               "h": 270,
               "filename": "Servile N Corp. Inquisitor Dead Sprite.png",
@@ -8924,7 +8924,7 @@
             },
             {
               "pose": "사망",
-              "path": "E111 숙달된 에드가 가문 버틀러/E111 숙달된 에드가 가문 버틀러 - 12 사망.png",
+              "path": "E021 교묘한 에드가 가문 버틀러/E021 교묘한 에드가 가문 버틀러 - 12 사망.png",
               "w": 295,
               "h": 119,
               "filename": "Edgar Family Butler Male Dead Sprite.png",
@@ -9077,7 +9077,7 @@
             },
             {
               "pose": "사망",
-              "path": "E113 실성한 멋장이 혈귀/E113 실성한 멋장이 혈귀 - 12 사망.png",
+              "path": "E098 미쳐버린 멋장이 혈귀/E098 미쳐버린 멋장이 혈귀 - 12 사망.png",
               "w": 234,
               "h": 442,
               "filename": "Insane Fashionista Bloodfiend Dead Sprite.png",
@@ -9110,7 +9110,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E114 심문에 능한 N사 이단 심문관/E114 심문에 능한 N사 이단 심문관 - 01 대기.png",
+              "path": "E016 고문하는 N사 이단 심문관/E016 고문하는 N사 이단 심문관 - 01 대기.png",
               "w": 912,
               "h": 961,
               "filename": "Scourging N Corp. Inquisitor Idle Sprite.png",
@@ -9120,7 +9120,7 @@
             },
             {
               "pose": "이동",
-              "path": "E114 심문에 능한 N사 이단 심문관/E114 심문에 능한 N사 이단 심문관 - 03 이동.png",
+              "path": "E016 고문하는 N사 이단 심문관/E016 고문하는 N사 이단 심문관 - 03 이동.png",
               "w": 567,
               "h": 460,
               "filename": "Scourging N Corp. Inquisitor Moving Sprite.png",
@@ -9130,7 +9130,7 @@
             },
             {
               "pose": "방어",
-              "path": "E114 심문에 능한 N사 이단 심문관/E114 심문에 능한 N사 이단 심문관 - 06 방어.png",
+              "path": "E016 고문하는 N사 이단 심문관/E016 고문하는 N사 이단 심문관 - 06 방어.png",
               "w": 404,
               "h": 587,
               "filename": "Scourging N Corp. Inquisitor Guard Sprite.png",
@@ -9140,7 +9140,7 @@
             },
             {
               "pose": "피격",
-              "path": "E114 심문에 능한 N사 이단 심문관/E114 심문에 능한 N사 이단 심문관 - 10 피격.png",
+              "path": "E016 고문하는 N사 이단 심문관/E016 고문하는 N사 이단 심문관 - 10 피격.png",
               "w": 527,
               "h": 542,
               "filename": "Scourging N Corp. Inquisitor Hurt Sprite.png",
@@ -9150,7 +9150,7 @@
             },
             {
               "pose": "사망",
-              "path": "E114 심문에 능한 N사 이단 심문관/E114 심문에 능한 N사 이단 심문관 - 12 사망.png",
+              "path": "E016 고문하는 N사 이단 심문관/E016 고문하는 N사 이단 심문관 - 12 사망.png",
               "w": 405,
               "h": 311,
               "filename": "Scourging N Corp. Inquisitor Dead Sprite.png",
@@ -9304,7 +9304,7 @@
             },
             {
               "pose": "사망",
-              "path": "E116 심취한 약지 연구원？/E116 심취한 약지 연구원？ - 12 사망.png",
+              "path": "E019 광적인 약지 연구원？/E019 광적인 약지 연구원？ - 12 사망.png",
               "w": 296,
               "h": 242,
               "filename": "Researcher of the Ring? Dead Sprite.png",
@@ -9963,7 +9963,7 @@
             },
             {
               "pose": "사망",
-              "path": "E124 야비한 패잔병/E124 야비한 패잔병 - 12 사망.png",
+              "path": "E040 날이 선 패잔병/E040 날이 선 패잔병 - 12 사망.png",
               "w": 301,
               "h": 220,
               "filename": "Scruffy Veteran Dead Sprite.png",
@@ -10281,7 +10281,7 @@
             },
             {
               "pose": "사망",
-              "path": "E128 어지러운 K사 검문소 요원/E128 어지러운 K사 검문소 요원 - 12 사망.png",
+              "path": "E123 앞이 캄캄한 K사 검문소 요원/E123 앞이 캄캄한 K사 검문소 요원 - 12 사망.png",
               "w": 362,
               "h": 161,
               "filename": "Hazed K Corp. Checkpoint Security Dead Sprite.png",
@@ -10682,7 +10682,7 @@
             },
             {
               "pose": "사망",
-              "path": "E133 예리한 데드레빗츠 단원/E133 예리한 데드레빗츠 단원 - 12 사망.png",
+              "path": "E051 느릿한 데드레빗츠 단원/E051 느릿한 데드레빗츠 단원 - 12 사망.png",
               "w": 312,
               "h": 217,
               "filename": "Slow Dead Rabbits Henchman Dead Sprite.png",
@@ -10999,7 +10999,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E138 완고한 외우피 해결사/E138 완고한 외우피 해결사 - 01 대기.png",
+              "path": "E116 심취한 약지 연구원？/E116 심취한 약지 연구원？ - 01 대기.png",
               "w": 416,
               "h": 1392,
               "filename": "Enamored Researcher of the Ring? Idle Sprite.png",
@@ -11009,7 +11009,7 @@
             },
             {
               "pose": "이동",
-              "path": "E138 완고한 외우피 해결사/E138 완고한 외우피 해결사 - 03 이동.png",
+              "path": "E116 심취한 약지 연구원？/E116 심취한 약지 연구원？ - 03 이동.png",
               "w": 607,
               "h": 435,
               "filename": "Enamored Researcher of the Ring? Moving Sprite.png",
@@ -11019,7 +11019,7 @@
             },
             {
               "pose": "방어·회피",
-              "path": "E138 완고한 외우피 해결사/E138 완고한 외우피 해결사 - 08 방어·회피.png",
+              "path": "E116 심취한 약지 연구원？/E116 심취한 약지 연구원？ - 08 방어·회피.png",
               "w": 365,
               "h": 599,
               "filename": "Enamored Researcher of the Ring? Guard and Evade Sprite.png",
@@ -11029,7 +11029,7 @@
             },
             {
               "pose": "피격",
-              "path": "E138 완고한 외우피 해결사/E138 완고한 외우피 해결사 - 10 피격.png",
+              "path": "E116 심취한 약지 연구원？/E116 심취한 약지 연구원？ - 10 피격.png",
               "w": 493,
               "h": 513,
               "filename": "Enamored Researcher of the Ring? Hurt Sprite.png",
@@ -11039,7 +11039,7 @@
             },
             {
               "pose": "사망",
-              "path": "E138 완고한 외우피 해결사/E138 완고한 외우피 해결사 - 12 사망.png",
+              "path": "E019 광적인 약지 연구원？/E019 광적인 약지 연구원？ - 12 사망.png",
               "w": 296,
               "h": 242,
               "filename": "Researcher of the Ring? Dead Sprite.png",
@@ -11287,7 +11287,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E142 우직한 K사 검문소 요원/E142 우직한 K사 검문소 요원 - 01 대기.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 01 대기.png",
               "w": 549,
               "h": 885,
               "filename": "Stern K Corp. Checkpoint Security Idle Sprite.png",
@@ -11297,7 +11297,7 @@
             },
             {
               "pose": "이동",
-              "path": "E142 우직한 K사 검문소 요원/E142 우직한 K사 검문소 요원 - 03 이동.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 03 이동.png",
               "w": 479,
               "h": 403,
               "filename": "K Corp. Shield Checkpoint Security Move.png",
@@ -11307,7 +11307,7 @@
             },
             {
               "pose": "방어",
-              "path": "E142 우직한 K사 검문소 요원/E142 우직한 K사 검문소 요원 - 06 방어.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 06 방어.png",
               "w": 306,
               "h": 432,
               "filename": "K Corp. Shield Checkpoint Security Guard.png",
@@ -11317,7 +11317,7 @@
             },
             {
               "pose": "회피",
-              "path": "E142 우직한 K사 검문소 요원/E142 우직한 K사 검문소 요원 - 07 회피.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 07 회피.png",
               "w": 358,
               "h": 448,
               "filename": "K Corp. Shield Checkpoint Security Evade.png",
@@ -11327,7 +11327,7 @@
             },
             {
               "pose": "피격",
-              "path": "E142 우직한 K사 검문소 요원/E142 우직한 K사 검문소 요원 - 10 피격.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 10 피격.png",
               "w": 361,
               "h": 438,
               "filename": "K Corp. Shield Checkpoint Security Hurt.png",
@@ -11337,7 +11337,7 @@
             },
             {
               "pose": "사망",
-              "path": "E142 우직한 K사 검문소 요원/E142 우직한 K사 검문소 요원 - 12 사망.png",
+              "path": "E024 굳어있는 K사 검문소 요원/E024 굳어있는 K사 검문소 요원 - 12 사망.png",
               "w": 404,
               "h": 156,
               "filename": "K Corp. Shield Checkpoint Security Dead.png",
@@ -11474,7 +11474,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E145 위협받는 K사 1등급 직원/E145 위협받는 K사 1등급 직원 - 01 대기.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 도끼 - 01 대기.png",
               "w": 586,
               "h": 880,
               "filename": "Threatened K Corp. Class 1 Staff Idle Sprite.png",
@@ -11484,7 +11484,7 @@
             },
             {
               "pose": "이동",
-              "path": "E145 위협받는 K사 1등급 직원/E145 위협받는 K사 1등급 직원 - 03 이동.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 도끼 - 03 이동.png",
               "w": 411,
               "h": 405,
               "filename": "K Corp. Class 1 Staff (Axe) Move.png",
@@ -11494,7 +11494,7 @@
             },
             {
               "pose": "방어",
-              "path": "E145 위협받는 K사 1등급 직원/E145 위협받는 K사 1등급 직원 - 06 방어.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 도끼 - 06 방어.png",
               "w": 275,
               "h": 432,
               "filename": "K Corp. Class 1 Staff (Axe) Guard.png",
@@ -11504,7 +11504,7 @@
             },
             {
               "pose": "회피",
-              "path": "E145 위협받는 K사 1등급 직원/E145 위협받는 K사 1등급 직원 - 07 회피.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 도끼 - 07 회피.png",
               "w": 329,
               "h": 447,
               "filename": "K Corp. Class 1 Staff (Axe) Evade.png",
@@ -11514,7 +11514,7 @@
             },
             {
               "pose": "피격",
-              "path": "E145 위협받는 K사 1등급 직원/E145 위협받는 K사 1등급 직원 - 10 피격.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 도끼 - 10 피격.png",
               "w": 305,
               "h": 458,
               "filename": "K Corp. Class 1 Staff (Axe) Hurt.png",
@@ -11524,7 +11524,7 @@
             },
             {
               "pose": "사망",
-              "path": "E145 위협받는 K사 1등급 직원/E145 위협받는 K사 1등급 직원 - 12 사망.png",
+              "path": "E064 되살아난 K사 1등급 직원/E064 되살아난 K사 1등급 직원 - 도끼 - 12 사망.png",
               "w": 384,
               "h": 170,
               "filename": "K Corp. Class 1 Staff (Axe) Dead.png",
@@ -11712,7 +11712,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E148 으뜸 기쁨의 N사 이단 심문관/E148 으뜸 기쁨의 N사 이단 심문관 - 01 대기.png",
+              "path": "E071 두려움 없는 N사 이단 심문관/E071 두려움 없는 N사 이단 심문관 - 01 대기.png",
               "w": 1501,
               "h": 1117,
               "filename": "Obsessive N Corp. Inquisitor Idle Sprite.png",
@@ -11722,7 +11722,7 @@
             },
             {
               "pose": "이동",
-              "path": "E148 으뜸 기쁨의 N사 이단 심문관/E148 으뜸 기쁨의 N사 이단 심문관 - 03 이동.png",
+              "path": "E071 두려움 없는 N사 이단 심문관/E071 두려움 없는 N사 이단 심문관 - 03 이동.png",
               "w": 836,
               "h": 573,
               "filename": "Obsessive N Corp. Inquisitor Moving Sprite.png",
@@ -11732,7 +11732,7 @@
             },
             {
               "pose": "방어",
-              "path": "E148 으뜸 기쁨의 N사 이단 심문관/E148 으뜸 기쁨의 N사 이단 심문관 - 06 방어.png",
+              "path": "E071 두려움 없는 N사 이단 심문관/E071 두려움 없는 N사 이단 심문관 - 06 방어.png",
               "w": 512,
               "h": 627,
               "filename": "Obsessive N Corp. Inquisitor Guard Sprite.png",
@@ -11742,7 +11742,7 @@
             },
             {
               "pose": "피격",
-              "path": "E148 으뜸 기쁨의 N사 이단 심문관/E148 으뜸 기쁨의 N사 이단 심문관 - 10 피격.png",
+              "path": "E071 두려움 없는 N사 이단 심문관/E071 두려움 없는 N사 이단 심문관 - 10 피격.png",
               "w": 543,
               "h": 659,
               "filename": "Obsessive N Corp. Inquisitor Hurt Sprite.png",
@@ -11752,7 +11752,7 @@
             },
             {
               "pose": "사망",
-              "path": "E148 으뜸 기쁨의 N사 이단 심문관/E148 으뜸 기쁨의 N사 이단 심문관 - 12 사망.png",
+              "path": "E071 두려움 없는 N사 이단 심문관/E071 두려움 없는 N사 이단 심문관 - 12 사망.png",
               "w": 598,
               "h": 444,
               "filename": "Obsessive N Corp. Inquisitor Dead Sprite.png",
@@ -12146,7 +12146,7 @@
             },
             {
               "pose": "사망",
-              "path": "E153 입이 험한 패잔병/E153 입이 험한 패잔병 - 12 사망.png",
+              "path": "E040 날이 선 패잔병/E040 날이 선 패잔병 - 12 사망.png",
               "w": 301,
               "h": 220,
               "filename": "Scruffy Veteran Dead Sprite.png",
@@ -12537,7 +12537,7 @@
             },
             {
               "pose": "사망",
-              "path": "E158 재빠른 에드가 가문 버틀러/E158 재빠른 에드가 가문 버틀러 - 12 사망.png",
+              "path": "E039 날렵한 에드가 가문 버틀러/E039 날렵한 에드가 가문 버틀러 - 12 사망.png",
               "w": 357,
               "h": 199,
               "filename": "Edgar Family Butler Female Dead Sprite.png",
@@ -13160,7 +13160,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E167 집착하는 N사 이단 심문관/E167 집착하는 N사 이단 심문관 - 01 대기.png",
+              "path": "E071 두려움 없는 N사 이단 심문관/E071 두려움 없는 N사 이단 심문관 - 01 대기.png",
               "w": 1501,
               "h": 1117,
               "filename": "Obsessive N Corp. Inquisitor Idle Sprite.png",
@@ -13170,7 +13170,7 @@
             },
             {
               "pose": "이동",
-              "path": "E167 집착하는 N사 이단 심문관/E167 집착하는 N사 이단 심문관 - 03 이동.png",
+              "path": "E071 두려움 없는 N사 이단 심문관/E071 두려움 없는 N사 이단 심문관 - 03 이동.png",
               "w": 836,
               "h": 573,
               "filename": "Obsessive N Corp. Inquisitor Moving Sprite.png",
@@ -13180,7 +13180,7 @@
             },
             {
               "pose": "방어",
-              "path": "E167 집착하는 N사 이단 심문관/E167 집착하는 N사 이단 심문관 - 06 방어.png",
+              "path": "E071 두려움 없는 N사 이단 심문관/E071 두려움 없는 N사 이단 심문관 - 06 방어.png",
               "w": 512,
               "h": 627,
               "filename": "Obsessive N Corp. Inquisitor Guard Sprite.png",
@@ -13190,7 +13190,7 @@
             },
             {
               "pose": "피격",
-              "path": "E167 집착하는 N사 이단 심문관/E167 집착하는 N사 이단 심문관 - 10 피격.png",
+              "path": "E071 두려움 없는 N사 이단 심문관/E071 두려움 없는 N사 이단 심문관 - 10 피격.png",
               "w": 543,
               "h": 659,
               "filename": "Obsessive N Corp. Inquisitor Hurt Sprite.png",
@@ -13200,7 +13200,7 @@
             },
             {
               "pose": "사망",
-              "path": "E167 집착하는 N사 이단 심문관/E167 집착하는 N사 이단 심문관 - 12 사망.png",
+              "path": "E071 두려움 없는 N사 이단 심문관/E071 두려움 없는 N사 이단 심문관 - 12 사망.png",
               "w": 598,
               "h": 444,
               "filename": "Obsessive N Corp. Inquisitor Dead Sprite.png",
@@ -13283,7 +13283,7 @@
             },
             {
               "pose": "사망",
-              "path": "E168 짙어진 패잔병/E168 짙어진 패잔병 - 12 사망.png",
+              "path": "E010 강해진 패잔병/E010 강해진 패잔병 - 12 사망.png",
               "w": 331,
               "h": 195,
               "filename": "Hardened Veteran Dead Sprite.png",
@@ -13646,7 +13646,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E173 창백한 푸른 인어/E173 창백한 푸른 인어 - 01 대기.png",
+              "path": "E171 창백하고도 푸른 인어/E171 창백하고도 푸른 인어 - 01 대기.png",
               "w": 1146,
               "h": 796,
               "filename": "Pallid Blue Mermaid Idle Sprite.png",
@@ -13656,7 +13656,7 @@
             },
             {
               "pose": "이동",
-              "path": "E173 창백한 푸른 인어/E173 창백한 푸른 인어 - 03 이동.png",
+              "path": "E171 창백하고도 푸른 인어/E171 창백하고도 푸른 인어 - 03 이동.png",
               "w": 956,
               "h": 448,
               "filename": "Pallid Blue Mermaid Moving Sprite.png",
@@ -13666,7 +13666,7 @@
             },
             {
               "pose": "방어",
-              "path": "E173 창백한 푸른 인어/E173 창백한 푸른 인어 - 06 방어.png",
+              "path": "E171 창백하고도 푸른 인어/E171 창백하고도 푸른 인어 - 06 방어.png",
               "w": 684,
               "h": 428,
               "filename": "Pallid Blue Mermaid Guard Sprite.png",
@@ -13676,7 +13676,7 @@
             },
             {
               "pose": "회피",
-              "path": "E173 창백한 푸른 인어/E173 창백한 푸른 인어 - 07 회피.png",
+              "path": "E171 창백하고도 푸른 인어/E171 창백하고도 푸른 인어 - 07 회피.png",
               "w": 635,
               "h": 589,
               "filename": "Pallid Blue Mermaid Evade Sprite.png",
@@ -13686,7 +13686,7 @@
             },
             {
               "pose": "피격",
-              "path": "E173 창백한 푸른 인어/E173 창백한 푸른 인어 - 10 피격.png",
+              "path": "E171 창백하고도 푸른 인어/E171 창백하고도 푸른 인어 - 10 피격.png",
               "w": 736,
               "h": 462,
               "filename": "Pallid Blue Mermaid Hurt Sprite.png",
@@ -13696,7 +13696,7 @@
             },
             {
               "pose": "사망",
-              "path": "E173 창백한 푸른 인어/E173 창백한 푸른 인어 - 12 사망.png",
+              "path": "E171 창백하고도 푸른 인어/E171 창백하고도 푸른 인어 - 12 사망.png",
               "w": 743,
               "h": 422,
               "filename": "Pallid Blue Mermaid Dead Sprite.png",
@@ -14225,7 +14225,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E180 철저한 외우피 해결사/E180 철저한 외우피 해결사 - 01 대기.png",
+              "path": "E019 광적인 약지 연구원？/E019 광적인 약지 연구원？ - 01 대기.png",
               "w": 416,
               "h": 1392,
               "filename": "Mad Researcher of the Ring? Idle Sprite.png",
@@ -14235,7 +14235,7 @@
             },
             {
               "pose": "이동",
-              "path": "E180 철저한 외우피 해결사/E180 철저한 외우피 해결사 - 03 이동.png",
+              "path": "E019 광적인 약지 연구원？/E019 광적인 약지 연구원？ - 03 이동.png",
               "w": 607,
               "h": 435,
               "filename": "Mad Researcher of the Ring? Moving Sprite.png",
@@ -14245,7 +14245,7 @@
             },
             {
               "pose": "방어·회피",
-              "path": "E180 철저한 외우피 해결사/E180 철저한 외우피 해결사 - 08 방어·회피.png",
+              "path": "E019 광적인 약지 연구원？/E019 광적인 약지 연구원？ - 08 방어·회피.png",
               "w": 365,
               "h": 599,
               "filename": "Mad Researcher of the Ring? Guard and Evade Sprite.png",
@@ -14255,7 +14255,7 @@
             },
             {
               "pose": "피격",
-              "path": "E180 철저한 외우피 해결사/E180 철저한 외우피 해결사 - 10 피격.png",
+              "path": "E019 광적인 약지 연구원？/E019 광적인 약지 연구원？ - 10 피격.png",
               "w": 493,
               "h": 513,
               "filename": "Mad Researcher of the Ring? Hurt Sprite.png",
@@ -14265,7 +14265,7 @@
             },
             {
               "pose": "사망",
-              "path": "E180 철저한 외우피 해결사/E180 철저한 외우피 해결사 - 12 사망.png",
+              "path": "E019 광적인 약지 연구원？/E019 광적인 약지 연구원？ - 12 사망.png",
               "w": 296,
               "h": 242,
               "filename": "Researcher of the Ring? Dead Sprite.png",
@@ -14463,7 +14463,7 @@
           "images": [
             {
               "pose": "대기",
-              "path": "E183 침착한 K사 검문소 요원/E183 침착한 K사 검문소 요원 - 01 대기.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 01 대기.png",
               "w": 691,
               "h": 880,
               "filename": "Calm K Corp. Checkpoint Security Idle Sprite.png",
@@ -14473,7 +14473,7 @@
             },
             {
               "pose": "이동",
-              "path": "E183 침착한 K사 검문소 요원/E183 침착한 K사 검문소 요원 - 03 이동.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 03 이동.png",
               "w": 550,
               "h": 409,
               "filename": "K Corp. Checkpoint Security Move.png",
@@ -14483,7 +14483,7 @@
             },
             {
               "pose": "방어",
-              "path": "E183 침착한 K사 검문소 요원/E183 침착한 K사 검문소 요원 - 06 방어.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 06 방어.png",
               "w": 275,
               "h": 432,
               "filename": "K Corp. Checkpoint Security Guard.png",
@@ -14493,7 +14493,7 @@
             },
             {
               "pose": "회피",
-              "path": "E183 침착한 K사 검문소 요원/E183 침착한 K사 검문소 요원 - 07 회피.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 07 회피.png",
               "w": 406,
               "h": 447,
               "filename": "K Corp. Checkpoint Security Evade.png",
@@ -14503,7 +14503,7 @@
             },
             {
               "pose": "피격",
-              "path": "E183 침착한 K사 검문소 요원/E183 침착한 K사 검문소 요원 - 10 피격.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 10 피격.png",
               "w": 306,
               "h": 503,
               "filename": "K Corp. Checkpoint Security Hurt.png",
@@ -14513,7 +14513,7 @@
             },
             {
               "pose": "사망",
-              "path": "E183 침착한 K사 검문소 요원/E183 침착한 K사 검문소 요원 - 12 사망.png",
+              "path": "E067 되살아난 K사 검문소 요원/E067 되살아난 K사 검문소 요원 - 진압봉 - 12 사망.png",
               "w": 391,
               "h": 173,
               "filename": "K Corp. Checkpoint Security Dead.png",
@@ -15132,7 +15132,7 @@
             },
             {
               "pose": "사망",
-              "path": "E192 허름한 패잔병/E192 허름한 패잔병 - 12 사망.png",
+              "path": "E040 날이 선 패잔병/E040 날이 선 패잔병 - 12 사망.png",
               "w": 301,
               "h": 220,
               "filename": "Scruffy Veteran Dead Sprite.png",
@@ -15432,7 +15432,7 @@
             },
             {
               "pose": "사망",
-              "path": "E196 회개 못한 유령 역할 혈귀/E196 회개 못한 유령 역할 혈귀 - 12 사망.png",
+              "path": "E025 기도하는 유령 역할 혈귀/E025 기도하는 유령 역할 혈귀 - 12 사망.png",
               "w": 266,
               "h": 223,
               "filename": "\"Ghost\" Bloodfiend of Prayers Dead Sprite.png",

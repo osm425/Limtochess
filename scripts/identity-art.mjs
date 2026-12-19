@@ -1,5 +1,5 @@
-import {copyFileSync,existsSync,mkdirSync,readdirSync} from 'node:fs'
-import {join,relative,sep,extname} from 'node:path'
+import {existsSync,readdirSync} from 'node:fs'
+import {join,sep} from 'node:path'
 
 const artDir='Limbus Company - 인격 일러스트 199종'
 const slots=new Map([
@@ -28,13 +28,12 @@ function attackSlot(id,label){
   if(alt>=0)return 'skill'+(alt+1)
 }
 
-// 원본 PNG와 GIF는 JS에 넣지 않는다. 개발 중에는 원본을 직접 읽고 배포 시 사용하는 그림만 복사한다.
-export function identityArt(){
+export function identityArt(url){
   const files=new Map()
   const urls={}
   return {
     name:'identity-art',
-    configResolved({root,command,base}){
+    configResolved({root,base}){
       const folder=join(root,artDir)
       if(!existsSync(folder))return
       const candidates=new Map()
@@ -61,21 +60,16 @@ export function identityArt(){
         files.set(key,join(folder,path))
       }
       for(const [key,path] of candidates)files.set(key,join(folder,path))
-      for(const [key,file] of files){
-        urls[key]=command==='build'?base+'identity-art/'+key+extname(file):
-          // Vite는 decodeURI로 경로를 읽어 이스케이프된 쉼표를 되돌리지 않는다.
-          base+relative(root,file).split(sep).map(encodeURIComponent).join('/').replaceAll('%2C',',')
+      // 쐐기 사무소 두 인격은 전후 원화를 공유한다. 카드와 전투 SD는 별개다.
+      for(const stage of ['before','after']){
+        const shared=files.get('10316_'+stage)
+        if(shared&&!files.has('11017_'+stage))files.set('11017_'+stage,shared)
       }
+      for(const [key,file] of files)urls[key]=url(root,base,file)
     },
     resolveId(id){if(id==='virtual:identity-art')return '\0'+id},
     load(id){
       if(id==='\0virtual:identity-art')return 'export default '+JSON.stringify(urls)
-    },
-    writeBundle({dir}){
-      if(!files.size)return
-      const dest=join(dir,'identity-art')
-      mkdirSync(dest,{recursive:true})
-      for(const [key,file] of files)copyFileSync(file,join(dest,key+extname(file)))
     }
   }
 }

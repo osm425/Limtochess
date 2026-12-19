@@ -1,3 +1,6 @@
+import {ruleText} from './core/effects'
+import {defense,stacks,statusName} from './core/status'
+import {effects,type Passive} from './core/data'
 import {field,lineUp} from './field'
 import type {Beat} from './core/battle'
 import { artwork } from './illustrations'
@@ -5,7 +8,7 @@ import { ego, enemy, identity, maxHp, range, sins, type Skill, type Ego } from '
 import { available, canPay, risk } from './core/ego'
 import { chance } from './core/fighter'
 import { floors, names, attacks, types, rates, type Stage } from './core/content'
-import { current, deployed, equipped, fee, income, level, shopTier, unavailable, type Game } from './core/game'
+import { current, deployed, equipped, fee, income, level, reserveCount, reserveLimit, shopTier, unavailable, type Game } from './core/game'
 import { living, type Battle, type Fighter } from './core/battle'
 import { icon as ic } from './icons'
 
@@ -16,8 +19,24 @@ const tag=(name:string)=>`<span class="tag">${name}</span>`
 function stock(v:number[],compact=false,budget?:number[]){
   return `<span class="stock ${compact?'compact':''}">${v.map((n,i)=>budget&&!n?'':`<span class="sin s${i} ${budget&&budget[i]!<n?'short':''}" title="${sins[i]}"><i></i>${sins[i]} <b>${budget?budget[i]+'/':''}${n}</b></span>`).join('')}</span>`
 }
+function detailsFor(ids:number[]=[]){
+  return ids.map(id=>`<div class="ruleLine">${ruleText(effects[id]!)}</div>`).join('')
+}
+function passiveList(list:Passive[],tier=4){
+  return list.filter(p=>tier>=p.low&&tier<=p.high).map(p=>
+    `<details class="passiveInfo"><summary>${p.support?'서포트':'패시브'} · ${p.name} ${p.condition||''}</summary>${detailsFor(p.effects)||'자동 판정 미연결'}</details>`).join('')
+}
+function statusList(u:Fighter){
+  const entries=(['now','next'] as const).flatMap(when=>Object.entries(u.state[when]).map(([key,s])=>
+    `<span>${when==='next'?'다음 턴 · ':''}${statusName(key,s)} <b>${stacks(s)}</b></span>`))
+  return entries.length?`<h3>상태 효과 · 위력 × 횟수</h3><div class="stackList">${entries.join('')}</div>`:''
+}
+function extraSkills(list:Record<string,Skill>={}){
+  const skills=Object.values(list)
+  return skills.length?`<details><summary>조건부 스킬 (${skills.length})</summary>${skills.map(skillLine).join('')}</details>`:''
+}
 function skillLine(s:Skill){
-  return `<div class="skillLine"><span class="s${s.sin}">${sins[s.sin]??'무속성'}</span>　${s.name} · ${s.kind}　${s.base} (${s.coins.map(n=>n>=0?'+'+n:n).join(', ')})　위력 ${range(s).join('~')} · 가중치 ${s.weight}</div>`
+  return `<div class="skillLine"><span class="s${s.sin}">${sins[s.sin]??'무속성'}</span>　${s.name} · ${s.kind}　${s.base} (${s.coins.map(n=>n>=0?'+'+n:n).join(', ')})　위력 ${range(s).join('~')} · 가중치 ${s.weight}${detailsFor(s.effects)}</div>`
 }
 export function stockInfo(g:Game,b?:Battle){
   return `<h2>죄악 자원</h2>${stock(b?.energy??g.energy)}
@@ -72,19 +91,21 @@ const sync=(n:number)=>`<span class="sync">${'◆'.repeat(n)}<span>${'◇'.repea
 export function inventory(g:Game,owner:number){
   const m=g.team[owner]!
   const total=g.team.reduce((n,x)=>n+x.bag.length,0)
-  return `<h2>${names[owner]} · 인격 관리</h2><p>장착  ${m.active?1:0} / 1　 예비  ${m.bag.length-(m.active?1:0)} / 4</p>
+  const reserves=reserveCount(m)
+  return `<h2>${names[owner]} · 인격 관리</h2><p>장착  ${equipped(m)?1:0} / 1　 예비  ${reserves} / ${reserveLimit}</p>
+  ${reserves>reserveLimit?'<p class="danger">예비 인격이 상한을 초과했어. 예비 칸을 비우면 새 인격을 구입할 수 있어.</p>':''}
   ${m.bag.map(id=>{
     const on=m.active===id.id,p=identity(id.id)
     return `<div class="item identityItem">${button('gallery:'+id.id,artwork(id.id,id.sync,'card'),'artInspect')}<div><b>${p.name} ${sync(id.sync)}</b><p>HP ${maxHp(level(g),id.id)} · 정신력 ${id.sp} · 속도 ${p.speed[id.sync-1]!.join('~')}</p>
-    <details><summary>스킬과 내성</summary>${p.steps[id.sync-1]!.map(s=>s?skillLine(s):'').join('')}<p>${attacks.map((a,i)=>a+' ×'+p.resist[i]).join('　')}</p></details></div>
+    <details><summary>스킬과 패시브, 내성</summary>${passiveList(p.passives,id.sync)}${p.steps[id.sync-1]!.map(s=>s?skillLine(s):'').join('')}${extraSkills(p.extra[id.sync-1])}<p>${attacks.map((a,i)=>a+' ×'+p.resist[i]).join('　')}</p></details></div>
     <div class="identityActions">
-      ${button('equip:'+(on?0:id.id),on?'해제':'장착',on?'':'accent',on&&m.bag.length===5)}
+      ${button('equip:'+(on?0:id.id),on?'해제':'장착',on?'':'accent',on&&reserves>=reserveLimit)}
       ${button('sell:'+id.id,'판매 '+gold(p.cost*id.sync),'',total===1)}
     </div></div>`
   }).join('')||'<p>상점에서 이 수감자의 인격을 구입하면 자동으로 출전해.</p>'}
   <h3>보유 E.G.O · 등급별 1개 장착</h3>
   ${m.owned.map(ego).map(e=>`<div class="item"><div><b>${e.tier} · ${e.name}</b>${stock(e.cost,false,g.energy)}
-    <details><summary>각성 SP −${e.sp} ${e.corrode?' · 침식 SP −'+e.rage:''}</summary>${skillLine(e.awake)}${e.corrode?skillLine(e.corrode):''}</details></div>
+    <details><summary>각성 SP −${e.sp} ${e.corrode?' · 침식 SP −'+e.rage:''}</summary>${skillLine(e.awake)}${passiveList(e.passives)}${e.corrode?skillLine(e.corrode):''}</details></div>
     ${button('setEgo:'+e.id,m.selected.includes(e.id)?'장착 중':'교체','',m.selected.includes(e.id))}</div>`).join('')}
   <p>같은 인격을 구입하면 동기화가 1단계 올라가. 3단계부터 3스킬을 사용할 수 있어. 마지막 남은 전체 인격은 판매할 수 없어.</p>`
 }
@@ -95,8 +116,8 @@ export function prep(g:Game){
     <div class="shortTabs"><button data-do="tab:0">출전 편성</button><button data-do="tab:1">보급 상점</button></div>
     <div class="panel crewPanel"><div class="row"><h3>출전 편성　${count} / 12</h3><small>수감자를 선택해 장착 · 해제 · 판매</small></div>
     <div class="grid team">${g.team.map((m,i)=>{
-      const id=equipped(m)
-      return button('member:'+i,`${id?artwork(id.id,id.sync):'<span class="artframe tile" aria-hidden="true"></span>'}<span><b>${names[i]}${m.bag.length>Number(!!id)?' +'+(m.bag.length-Number(!!id)):''}</b><small>${id?identity(id.id).name:'미출전'}</small>${id?sync(id.sync)+' SP '+id.sp:'—'}</span>`,'member '+(id?'':'inactive'))
+      const id=equipped(m),reserves=reserveCount(m)
+      return button('member:'+i,`${id?artwork(id.id,id.sync):'<span class="artframe tile" aria-hidden="true"></span>'}<span><b>${names[i]}${reserves?' +'+reserves:''}</b><small>${id?identity(id.id).name:'미출전'}</small>${id?sync(id.sync)+' SP '+id.sp:'—'}</span>`,'member '+(id?'':'inactive'))
     }).join('')}</div></div>
     <div class="panel shopPanel"><div class="row shopbar"><h3>보급 상점　Lv. ${shopTier(g)+1}</h3>
       ${button('odds','확률','text')}<div class="grow"></div>
@@ -124,7 +145,7 @@ export function preview(g:Game,i:number){
   if(o.kind==='ego'){
     const e=ego(o.id),prior=m.selected.map(ego).find(item=>item.tier===e.tier)
     body=`<h2>${e.name} · ${e.tier}</h2>
-      <p>각성 SP −${e.sp} · 보유 / 필요 자원</p>${stock(e.cost,false,g.energy)}${skillLine(e.awake)}
+      <p>각성 SP −${e.sp} · 보유 / 필요 자원</p>${stock(e.cost,false,g.energy)}${skillLine(e.awake)}${passiveList(e.passives)}
       ${e.corrode?`<p>침식 SP −${e.rage} · 안정 오버클록 SP −${e.overSp}</p>${stock(e.overCost,false,g.energy)}${skillLine(e.corrode)}`:''}
       <p>${prior?prior.name+' 대신 장착해. 기존 E.G.O는 보관돼.':'구입하면 바로 장착해.'}</p>`
   }else{
@@ -132,7 +153,7 @@ export function preview(g:Game,i:number){
     const sync=Math.min(4,before+1)
     body=`${artwork(p.id,sync,'full')}<h2>${p.name}</h2><p>${p.tags}　·　${sync}동기화 기준</p>
     <p>HP ${maxHp(level(g),p.id)}　속도 ${p.speed[sync-1]!.join('~')}　방어 Lv. ${level(g)+p.defense}</p>
-    ${p.steps[sync-1]!.map(x=>x?skillLine(x):'').join('')}
+    ${passiveList(p.passives,sync)}${p.steps[sync-1]!.map(x=>x?skillLine(x):'').join('')}${extraSkills(p.extra[sync-1])}
     <p>${attacks.map((a,j)=>a+' ×'+p.resist[j]).join('　')}</p>`
   }
   return `<p>${names[o.owner]}　/　${o.kind==='ego'?'E.G.O':'인격'}</p>${body}
@@ -142,11 +163,15 @@ export function odds(g:Game){
   return '<h2>인격 등장 확률</h2><p>칸마다 E.G.O를 15%로 먼저 추첨하고, 인격이 나오면 아래 코스트 확률을 적용해. 구매한 E.G.O는 같은 등급의 기존 장비를 교체해.</p>'+rates[shopTier(g)]!.map((n,i)=>`<p>${i+1}코스트　 ${n}%</p>`).join('')+'<p>상점은 10레벨마다 성장해. 4동기화된 인격은 추첨에서 제외돼. 잠그면 다음 구역에서도 판매 목록이 유지돼.</p>'
 }
 export const fighterInfo=(u:Fighter)=>`${u.profile?artwork(u.profile,u.sync,'full'):''}<h2>${u.name}</h2><b>${u.label}</b>
-  <p>Lv. ${u.level} · HP ${u.hp} / ${u.max} · 속도 ${u.speed} · 슬롯 ${u.slots} · 방어 Lv. ${u.level+u.defense}</p>
+  <p>Lv. ${u.level} · HP ${u.hp} / ${u.max} · 속도 ${u.speed} · 슬롯 ${u.slots} · 방어 Lv. ${u.level+defense(u)}</p>
   <p>정신력 ${u.mind==='있음'?u.sp:u.mind}　앞면 ${Math.round(chance(u)*100)}%　패닉 ${u.panic}</p>
   <p>${attacks.map((a,i)=>a+' ×'+u.resist[i]).join('　')}</p>
   <p>${sins.map((a,i)=>a+' ×'+u.sins[i]).join('　')}</p>
-  ${u.skills.map(skillLine).join('')}${u.guard?skillLine(u.guard):''}
+  ${statusList(u)}
+  ${u.state.staggerDamage?`<p>흐트러짐 손상 +${u.state.staggerDamage}</p>`:''}
+  ${passiveList(u.live??[],u.sync||4)}
+  ${passiveList([...new Set(u.support?.map(e=>e.passive))])}
+  ${u.skills.map(skillLine).join('')}${u.guard?skillLine(u.guard):''}${extraSkills(u.extra)}
   ${u.rules.length?'<h3>정신력 변동</h3>'+u.rules.map(r=>`<div>${r.event}　${r.value>0?'+':''}${r.value} ${r.extra?' · 추가 합당 '+r.extra+'%':''}</div>`).join(''):''}`
 export function egoMenu(b:Battle){
   function row(u:Fighter,e:Ego){
@@ -154,7 +179,7 @@ export function egoMenu(b:Battle){
     const stable=canPay(b,e.overCost)
     const why=b.used.includes(e.id)?'사용함':!canPay(b,e.cost)?'자원 부족':'행동 불가'
     return `<div class="spell"><div class="row"><b>${u.name}　·　${e.name}</b>${tag(e.tier)}<small>SP ${u.sp}</small></div>
-      ${stock(e.cost,false,b.energy)}${skillLine(e.awake)}
+      ${stock(e.cost,false,b.energy)}${skillLine(e.awake)}${passiveList(e.passives)}
       ${e.corrode?`<details><summary>침식 위험 ${Math.round(100*risk(u.sp-e.sp))}%　·　오버클록 정보</summary>
         ${skillLine(e.corrode)}<p>${e.corrode.target} · 침식 SP −${e.rage}</p>
         안정 비용 ${stock(e.overCost,false,b.energy)}<p>불안정 상태에서는 통상 자원으로 침식 스킬을 사용해. 피아식별 불가 시 아군도 대상이 될 수 있어.</p></details>`:''}
@@ -186,7 +211,7 @@ export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:numb
     m.left.name+'　'+(m.guard?'수비':m.ally&&m.foe?'→←':m.ally?'→':'←')+'　'+m.right.name:b.logs[0]
   return `<section class="combat">
     <div class="combatBar">
-      <div class="roundNo"><small>TURN</small> ${pad(b.turn)}</div>
+      <div class="roundNo"><small>TURN</small> ${pad(b.turn)}${b.blood!==undefined?`<small>혈찬 ${b.blood}</small>`:''}</div>
       <div class="battleTitle"><b>${types[stage.kind]}</b><small>${status}　|　수감자 ${living(b.allies).length}　적 ${living(b.foes).length}</small></div>
       <div class="grow"></div>
       ${button('pause',paused?ic('play')+' 재개':ic('pause')+' 정지')}${button('speed',speed+'×')}${button('log',ic('log')+' 기록')}

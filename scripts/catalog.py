@@ -4,6 +4,7 @@ import math
 from html import escape
 import re
 from collections import defaultdict
+import keywords as kw
 from workbook import ROOT, files, sheets
 
 SIN = ['분노','색욕','나태','탐식','우울','오만','질투']
@@ -30,18 +31,39 @@ def skill(name, element, kind, base, coins, mod, weight, free=False):
 def ident(row, price, owner):
     key=int(row[5]['M'])
     stages=[{} for _ in range(4)]
+    extra=[{} for _ in range(4)]
+    follow={'빛바랜 믿음','눈물로 벼려낸 검으로','아르카나 티어 앤 피어스','퍼니싱 버니싱 피니싱','멈추지 않는 이야기','로직 아틀리에제 고속분쇄탄'}
     sanity=[]
+    passives=[]
+    lines=defaultdict(list)
+    active=None
+    for v in row.values():
+        b=v.get('B','')
+        if b in ('전투 패시브','서포트 패시브') and 'G'in v and 'D'in v:
+            passives.append(kw.passive(v['C'],v['G'],v['E'],v['D'],b=='서포트 패시브'))
+        if v.get('E')=='구성':
+            active=int(b[3])-1 if b.startswith('스킬 ') else 3 if b=='수비' else v.get('C') if b=='추가' and v.get('C') in follow else None
+        elif active is not None and str(v.get('E','')).startswith(('코인 ','공통')) and 'F'in v:
+            coin=(digits(v['E']) or [0])[0]
+            effect=kw.compile_text(v['F'],coin,source=str(key)+' '+str(active+1 if isinstance(active,int) else active))
+            for stage in kw.tiers(v['D']):
+                lines[stage-1,active].extend(effect)
     for v in row.values():
         label=v.get('B','')
         if label=='정신력':
             note=v.get('F','')
             sanity.append(dict(event=v['C'],value=numeric(v['E']),extra=20 if '20%' in note else 10 if '10%' in note else 0))
+        if label=='추가' and v.get('C') in follow and 'M'in v:
+            name=v['C']
+            sk=skill(name,v['D'],v['E'],v['F'],[v['G']]*v['H'],v['K']-65,v['L'],name in ('퍼니싱 버니싱 피니싱','멈추지 않는 이야기'))
+            for step in kw.tiers(v['M']):
+                extra[step-1][name]={**sk,'effects':lines[step-1,name]}
         if 'M' not in v or not (label.startswith('스킬 ') or label=='수비'):
             continue
         ix=int(label[3])-1 if label!='수비' else 3
         sk=skill(v['C'],v['D'],v['E'],v['F'],[v['G']]*v['H'],v['K']-65,v['L'])
         for step in range(TIER.index(v['M'][0]),TIER.index(v['M'][-1])+1):
-            stages[step].setdefault(ix,sk)
+            stages[step].setdefault(ix,{**sk,'effects':lines[step,ix]})
     for ix,t in enumerate(stages):
         if not all(i in t for i in ([0,1] if ix<2 else [0,1,2])):
             raise ValueError((key,ix,t.keys()))
@@ -52,28 +74,47 @@ def ident(row, price, owner):
     return dict(id=key,owner=owner,name=row[3]['B'],cost=price[key],tags=row[6]['C'],
                 hp=hp,defense=row[5]['I']-65,breaks=digits(row[7]['E']),
                 speed=[digits(v) for v in [*map(row[8].get,'EGI'),row[5]['K']]],
-                resist=vector(row[6],'IKM'),sanity=sanity,
+                resist=vector(row[6],'IKM'),sanity=sanity,passives=passives,extra=extra,
                 steps=[[s.get(i) for i in range(4)] for s in stages])
 
 def ego(row,owner):
+    passives=[]
+    effects=defaultdict(list)
+    current=None
+    for v in row.values():
+        label=v.get('B','')
+        if label.startswith(('Ⅰ','Ⅱ','Ⅲ')) and 'Ⅳ' in label and len(label.split())>1 and isinstance(v.get('E'),str):
+            passives.append(kw.passive(label.split(None,1)[1],v['E']))
+        if label in ('각성','침식') and 'D'in v and 'L'not in v:
+            current=label if 4 in kw.tiers(v['D']) else None
+        elif current and label.startswith(('공통','코인 ')):
+            effects[current].extend(kw.compile_text(v.get('E',''),(digits(label) or [0])[0],source=str(row[5]['M'])+' '+current))
     def mode(kind):
         v=next((v for v in row.values() if v.get('B')==kind and 'L' in v and 'Ⅳ'in v['D']),None)
         if v is None:return None
         target=next((v['C'] for v in row.values() if v.get('B')=='Ⅳ '+kind+' 대상'),'')
         return {**skill(v['C'],v['E'],v['F'],v['G'],[v['H']]*v['I'],v['L'],v['M'],'합 불가' in target),
-                'target':target}
+                'target':target,'effects':effects[kind]}
     key=int(row[5]['M'])
     over=row[9].get('C')=='안정 오버클록 계산'
     return dict(id=key,owner=owner,name=row[3]['B'],tier=row[5]['C'],starter=row[5]['E']=='기본 지급',
                 cost=vector(row[8],'DEFGHIJ'),sp=numeric(row[8]['L']),rage=row[8]['M'] if over else 0,
                 overCost=vector(row[9],'DEFGHIJ') if over else [],overSp=row[9]['M'] if over else 0,
-                resist=vector(next(v for v in row.values() if v.get('B')=='죄악 내성'),'DEFGHIJ'),awake=mode('각성'),corrode=mode('침식'))
+                resist=vector(next(v for v in row.values() if v.get('B')=='죄악 내성'),'DEFGHIJ'),passives=passives,awake=mode('각성'),corrode=mode('침식'))
 
 def enemies(book):
     ss=defaultdict(list)
+    fx=defaultdict(list)
+    ps=defaultdict(list)
+    for i,v in book['스킬 효과'].items():
+        if i<6 or v.get('G')=='—':continue
+        fx[v['D'],v['F'],v['E']].extend(kw.compile_text(v['H'],(digits(v['G']) or [0])[0],source=v['D']+' '+v['E']))
+    for i,v in book['패시브'].items():
+        if i>=6:ps[v['D']].append(kw.passive(v['E'],v['F']))
     for i,v in book['스킬'].items():
         if i<6 or v.get('S')!='공격' or v.get('G') not in HIT:continue
         ss[v['D']].append(skill(v['E'],v['F'],v['G'],v['H'],[v[c] for c in 'IJKL' if c in v],v['R'],v['P'],v['T']!='—'))
+        ss[v['D']][-1]['effects']=fx[v['D'],v['V'],v['E']]
     profiles={}
     for i,v in book['정신력 검증'].items():
         if i>=6:profiles[v['D']]=(v['E'],v['F'])
@@ -88,7 +129,7 @@ def enemies(book):
                 raise ValueError(f'{code} 정신력 검증 시트와 스탯 불일치')
             enemies[code]=dict(id=code,name=r['C'],defense=r['H'],speed=digits(r['F']),
                 mind=mind,panic=panic,breaks=digits(r.get('J','')),slots=digits(r.get('N','')) or [1],
-                resist=[r.get(c,1) for c in 'OPQ'],sins=[r.get(c,1) for c in 'RSTUVWX'],skills=ss[code],hp=[])
+                resist=[r.get(c,1) for c in 'OPQ'],sins=[r.get(c,1) for c in 'RSTUVWX'],skills=ss[code],passives=ps[code],hp=[])
         enemies[code]['hp'].append([r['B'],r['E']])
     return list(enemies.values())
 
@@ -109,19 +150,40 @@ def build():
     for o,name in enumerate(names):
         if eg[o].name.split('_')[1]!=name or sum(e['starter']for e in egos if e['owner']==o)!=1:
             raise ValueError(name)
+    import sys
+    missing=[]
+    for kind,items in [('인격',identities),('E.G.O',egos),('적',enemies_data)]:
+        for obj in items:
+            for p in obj['passives']:
+                original=p.pop('sourceText')
+                if not p['effects']:
+                    missing.append([kind,obj['id'],obj['name'],'서포트' if p['support'] else '전투',p['name'],
+                                    p['low'],p['high'],p['condition'],original])
     # 화면에 표시되는 엑셀 텍스트가 HTML로 해석되지 않게 한다.
     def safe(value):
         if isinstance(value, str):return escape(value, quote=False)
         if isinstance(value, list):return [safe(v) for v in value]
         if isinstance(value, dict):return {k:safe(v) for k,v in value.items()}
         return value
-    result=safe(dict(names=names,identities=identities,egos=egos,enemies=enemies_data))
+    print('tracking only:',len(kw.tracking_only()),'matched lines:',sum(kw.compiled_count.values()),'effect rules:',len(kw.rules),'unparsed lines:',len(kw.skipped))
+    result=safe(dict(tracking=kw.tracking_only(),effects=kw.rules,names=names,identities=identities,egos=egos,enemies=enemies_data))
     output=ROOT/'src'/'core'/'catalog.json'
     content=json.dumps(result,ensure_ascii=False,separators=(',',':'))+'\n'
     if not output.exists() or output.read_text(encoding='utf8')!=content:
         temp=output.with_suffix('.json.tmp')
         temp.write_text(content,encoding='utf8')
         temp.replace(output)
+    if '--audit' in sys.argv:
+        audit=ROOT/'docs'/'effect-audit.tsv'
+        audit.parent.mkdir(exist_ok=True)
+        def cell(x):
+            x=x.replace('\t',' ').replace('\n',' ')
+            return "'"+x if x.startswith(('=','+','-','@')) else x
+        (audit.parent/'passive-audit.tsv').write_text(
+            '종류\tID\t이름\t구분\t패시브\t최저 단계\t최고 단계\t조건\t자동 규칙이 없는 패시브 원문\n'+
+            ''.join('\t'.join(cell(str(x)) for x in row)+'\n' for row in missing),encoding='utf-8-sig')
+        (audit.parent/'effect-stacks.txt').write_text('별도 고유 효과 없이 수치 부여·확인·소모만 처리하는 항목\n'+'\n'.join(kw.tracking_only())+'\n',encoding='utf-8')
+        audit.write_text('건수\t예시 출처\t자동 판정 미연결 문장\n'+''.join(f'{count}\t{cell(kw.origins[k])}\t{cell(k)}\n' for k,count in kw.skipped.most_common()),encoding='utf-8-sig')
     print('catalog:',len(identities),'identities,',len(egos),'E.G.O,',len(enemies_data),'enemy profiles')
 
 if __name__=='__main__':
