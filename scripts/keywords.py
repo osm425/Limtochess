@@ -1,6 +1,7 @@
 """Compile workbook lines to data-only battle rules. Unknown conditions must never run unconditionally."""
 from collections import Counter
 import re
+from passive_rules import PASSIVE_LINES
 from traits import extra_skill,extra_passive,UNIQUE,AMMO
 
 rules=[]
@@ -58,6 +59,7 @@ def compile_line(line,coin,passive):
     s=re.sub(r'\s+',' ',s).replace('다음턴','다음 턴')
     if not s or s.startswith(('파괴 불가 코인','도감에 별도','합 불가','코인 색상','피아식별불가')):return []
     if passive:
+        if s in PASSIVE_LINES:return PASSIVE_LINES[s]
         extra=extra_passive(s)
         if extra:return extra
     s=s.replace('이 슬롯이 도발치','도발치').replace('본인 현재 체력','본인 체력').replace('스킬 사용시','스킬 사용 시')
@@ -336,6 +338,9 @@ def compile_text(text,coin=0,passive=False,source=''):
     for raw in str(text).splitlines():
         line=raw.strip()
         if not line or line in ('-','—','사용 →','적중 →'):continue
+        if source=='10917 1' and '두 가위 부여' in line:continue  # 아군 지원 분기
+        if source=='재회[再会]' and line=='- 얽힘 획득 +1':continue  # 거미집 아군 사망 시 처리
+        if source.startswith('11016 ') and ('상한 10 소모하고 가중치' in line or '끊임없는 허기 모두 소모' in line):continue
         if not passive and line.startswith('사용 → 본인 생체 재료 횟수가 ≥ 10 →'):
             material=True
         elif not line.startswith('- '):material=False
@@ -374,7 +379,8 @@ def passive(name,text,cond='',sync='Ⅰ–Ⅳ',support=False):
 def tracking_only():
     # A named stack may be checked or spent by a skill without having its own trigger.
     direct=set(CORE+list(NUMBERS)+('진동 폭발|혈찬|무작위 상태|침잠쇄도|침잠 취약|파열 보호|보존|마비|속박|신속|취약|보호|보호막|광신|도발치|주시|저주|못|구더기|홍매화|부적|나비|흑염|저택의 메아리|차원 균열|충전 역장|장미 쐐기|K사 앰플|뱀 독|주살【독】|경청 형벌|체력 회복|체력 감소|정신력 회복|정신력 감소|흐트러짐 손상|흐트러짐 회복|받는 피해량').split('|'))
-    direct.update(set(UNIQUE)-{'끊임없는 허기','닳아버린 긍지'})
+    direct.update(UNIQUE+['꽃가위','햇살'])
+    direct.update(r['key'] for group in PASSIVE_LINES.values() for r in group if r['key'] not in ('약자','지끈거리는 기억','햇살'))
     direct.update(['출혈 부여 강화','르누아르 우스티드 원단','고독','검흔[잔상]','공진','뇌진탕','무두질된 죄수','집중 사격','인력 충원'])
     direct.update(['패닉 회복','최후의 소음','응급 회복','저주 부적 소멸','강화 가위날','죄악 자원'])
     keys={rule['key'] for rule in rules if rule['at']!='constant'}

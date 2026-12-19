@@ -3,9 +3,9 @@ import * as R from '../src/core/game'
 import { start, tick } from '../src/core/battle'
 
 // 다양한 경로에서 상태를 JSON으로 왕복한 뒤에도 보스 통과와 전멸 처리가 끝나는지 검사한다.
-test('경로 단축과 레벨 구매 조합별 진행 상태', () => {
-  for (const stride of [1, 2, 4]) {
-    for (const invest of [true, false]) {
+for (const stride of [1,2,4]){
+  for (const invest of [true,false]){
+    test(`경로 단축 ${stride}칸, 레벨 구매 ${invest?'사용':'미사용'} 진행 상태`,()=>{
       for (let seed = 0; seed < 10; seed++) {
         let g = R.newGame(seed)
         for (let round = 0; round < 124 && g.phase !== 'won' && g.phase !== 'lost'; round++) {
@@ -30,6 +30,6 @@ test('경로 단축과 레벨 구매 조합별 진행 상태', () => {
         expect(['won', 'lost']).toContain(g.phase)
         if (g.phase === 'won') expect(R.current(g).level).toBe(75)
       }
-    }
+    })
   }
-})
+}

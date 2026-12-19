@@ -5,7 +5,7 @@ import {field,lineUp} from './field'
 import type {Beat} from './core/battle'
 import { artwork } from './illustrations'
 import { ego, enemy, identity, maxHp, range, sins, type Skill, type Ego } from './core/data'
-import { available, canPay, risk } from './core/ego'
+import { available, canPay, risk, paymentFor } from './core/ego'
 import { chance } from './core/fighter'
 import { floors, names, attacks, types, rates, type Stage } from './core/content'
 import { current, deployed, equipped, fee, income, level, reserveCount, reserveLimit, shopTier, unavailable, type Game } from './core/game'
@@ -176,15 +176,16 @@ export const fighterInfo=(u:Fighter)=>`${u.profile?artwork(u.profile,u.sync,'ful
 export function egoMenu(b:Battle){
   function row(u:Fighter,e:Ego){
     const ready=available(b,u,e)
+    const cost=paymentFor(u,e)
     const stable=canPay(b,e.overCost)
-    const why=b.used.includes(e.id)?'사용함':!canPay(b,e.cost)?'자원 부족':'행동 불가'
+    const why=b.used.includes(e.id)?'사용함':!canPay(b,cost)?'자원 부족':'행동 불가'
     return `<div class="spell"><div class="row"><b>${u.name}　·　${e.name}</b>${tag(e.tier)}<small>SP ${u.sp}</small></div>
-      ${stock(e.cost,false,b.energy)}${skillLine(e.awake)}${passiveList(e.passives)}
+      ${cost!==e.cost?'<p>닳아버린 긍지 999 · 각성 및 침식 자원 면제</p>':''}${stock(cost,false,b.energy)}${skillLine(e.awake)}${passiveList(e.passives)}
       ${e.corrode?`<details><summary>침식 위험 ${Math.round(100*risk(u.sp-e.sp))}%　·　오버클록 정보</summary>
         ${skillLine(e.corrode)}<p>${e.corrode.target} · 침식 SP −${e.rage}</p>
         안정 비용 ${stock(e.overCost,false,b.energy)}<p>불안정 상태에서는 통상 자원으로 침식 스킬을 사용해. 피아식별 불가 시 아군도 대상이 될 수 있어.</p></details>`:''}
       <div class="spellActions">${button('cast:'+e.id,ready?'각성 · SP −'+e.sp:why,'accent',!ready)}
-      ${e.corrode?button('over:'+e.id,(stable?'안정':'불안정')+' 오버클록 · SP −'+(stable?e.overSp:e.rage),stable?'':'danger',!ready):''}</div></div>`
+      ${e.corrode?button('over:'+e.id,(stable?'안정':'불안정')+' 오버클록 · SP −'+(stable?e.overSp:e.rage),stable?'':'danger',!ready||!canPay(b,e.cost)):''}</div></div>`
   }
   const list=living(b.allies).flatMap(u=>u.egos.map(ego).map(e=>({u,e})))
   list.sort((a,z)=>Number(available(b,z.u,z.e))-Number(available(b,a.u,a.e)))

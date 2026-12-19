@@ -1,7 +1,8 @@
+import {specialCost,specialRounds} from './specialAmmo'
 import {effects} from './data'
 import type {Context} from './effects'
 import {adjust,living,type Battle,type Fighter} from './fighter'
-import {passiveValue,power as p,spend,grant as add,elemental,hurt,burst,count} from './status'
+import {passiveValue,power as p,spend,grant as add,elemental,hurt,burst,count,pay,bleed} from './status'
 import {uses,quota,heal} from './unique'
 
 const charge=['충전','표류 관성','맥동','생체 재료','보존']
@@ -93,6 +94,7 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
   if((at==='afterClash'||at==='hit'&&basic&&coin===1)&&p(u,'절망')&&quota(u,'절망'+at))
     add(v,'침잠',1+Math.floor(Math.max(0,-u.sp)/20),true,false,u)
   if(at==='hurt'){
+    if(p(u,'탈의실'))add(u,'맥동',quota(u,'탈의실',1,20),true)
     if(spend(u,'방출 전류')){
       add(v,'충전',1,true)
       if(c.incoming?.sin===4)add(u,'파열',1,true)
@@ -119,7 +121,42 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
     c.seen.add(-11);elemental(b,v,Math.min(10,p(v,'약속된 못')),2,u,'약속된 못')
   }
   if(!s)return
+  specialRounds(b,c,at,coin)
+  if(at==='coin'&&basic&&p(u,'절박한 허기')){
+    if(!pay(u,[10717,10816,11016].includes(u.profile??0)?'맥동':'충전',1,true)){
+      u.hp=Math.max(1,u.hp-Math.max(1,Math.floor(u.max*.01)))
+    }
+    mod('피해량',uses(s,['출혈','바늘못','라브젝트'])?10:5)
+  }
   if(at==='use'){
+    if(s.type>=0&&p(u,'박제 상태'))bleed(b,u)
+    if(basic&&p(u,'폭주'))add(u,'출혈',3,true)
+    if(u.profile===10415&&basic&&p(v,'잔영')){
+      mod('최종 위력',1)
+      if(quota(u,'잔영 얽힘'))add(u,'얽힘',1)
+    }
+    if(u.profile===10917&&idx===1)mod('피해량',Math.min(60,30*p(u,'꽃가위')))
+    if(u.profile===11016&&(idx===2||s.name.startsWith('라 보라시테'))&&p(u,'폭주')&&count(u,'맥동')>=10){
+      pay(u,'맥동',10,true);mod('공격 가중치',2);mod('코인값',1)
+    }
+    if(u.profile===11016&&(idx===2||s.name.startsWith('라 보라시테')||s.name.startsWith('라 카스트라'))){
+      if(b.predicting)b.shared=true
+      mod('피해량',50*Math.max(0,s.weight+(c.mods['공격 가중치']??0)-living(b.foes).length))
+    }
+    if(u.profile===10717&&idx===2){
+      c.spent['맥동']=pay(u,'맥동',20,true)
+      c.spent.nails=Math.min(30,p(u,'작고 뾰족한 못'))
+      mod('공격 가중치',Math.floor(c.spent.nails/15))
+    }
+    if(u.profile===10717&&s.name.startsWith('옆선 바깥')){
+      spend(u,'바늘이',99)
+      for(const a of [u,...living(b.allies).filter(x=>x!==u).sort((x,y)=>Number(y.tags.includes('르루주'))-Number(x.tags.includes('르루주'))).slice(0,2)])add(a,'관통 피해량 증가',1,false,true)
+    }
+    if(s.name==='황홀한 종말'){
+      const pool=living(b.foes)
+      mod('피해량',Math.max(0,s.weight-pool.length)*30)
+      mod('최종 위력',Math.min(6,Math.floor(pool.reduce((sum,x)=>sum+p(x,'잔향'),0)/5)))
+    }
     if(p(u,'붉은 요람')&&u.profile===11217&&/라 보라시테|라 카스트라시옹/.test(s.name))add(u,'맥동',5,true)
     if(p(u,'가속탄')&&idx===2&&passiveValue(u,'가속탄 강화')){mod('코인값',1);mod('피해량',25)}
     if(s.name==='로직 아틀리에제 고속분쇄탄')mod('피해량',Math.min(50,Math.max(0,u.speed-v.speed)*10))
@@ -161,6 +198,18 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
     }
   }
   if(at==='hit'){
+    if(basic&&p(u,'폭주'))add(u,'출혈',p(u,'폭주'))
+    if(u.profile===10717&&idx===2&&coin===3&&p(v,'바늘못')>=5){
+      spend(v,'바늘못',5);add(v,'출혈',5,false,false,u)
+      elemental(b,v,15,1,u,'바늘못')
+      add(v,'박제 상태',1,false,true,u)
+    }
+    if(u.profile===11016&&s.name.startsWith('라 카스트라')&&coin===4)add(v,'색욕 취약',Math.min(3,spend(v,'라브젝트',5)),false,true)
+    if(s.name==='황홀한 종말')elemental(b,v,p(v,'침잠'),4,u,'황홀한 종말')
+    if(u.profile===10717&&p(u,'바늘이')&&(idx===0||idx===1)){
+      if(coin===3)add(v,'바늘못',p(u,'바늘이'),false,false,u)
+      hurt(b,v,Math.max(1,Math.floor((c.damage??0)*.01*p(u,'바늘이')*(v.resist[1]??1))),u,'바늘')
+    }
     if(p(u,'붉은 요람')&&u.profile===10717&&s.name.includes('라 드망드')){
       add(u,'맥동',1,true);heal(u,Math.ceil(u.max*.05))
     }
@@ -181,6 +230,7 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
     }
   }
   if(at==='after'){
+    if(c.spent.nails)spend(u,'작고 뾰족한 못',c.spent.nails)
     if(v.enemy!==u.enemy)add(v,'침잠',p(u,'눈물로 벼려낸 검'),false,false,u)
     if((c.damage??0)>0){
       spend(u,'라만차 퍼레이드');spend(v,'라만차 퍼레이드')
@@ -192,7 +242,7 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
     }
     if(u.profile===10415&&idx===2&&p(u,'얽힘')&&(u.state.limit.web??0)<2){
       u.state.limit.web=(u.state.limit.web??0)+1
-      u.state.now['얽힘']!.power=u.state.limit.web+1
+      u.state.now['얽힘']!.power=Math.max(u.state.limit.webMin??0,u.state.limit.web+1)
     }
     if(u.profile===11107&&idx===2&&p(u,'마탄')===7)spend(u,'마탄',7)
     if(u.profile===11114&&idx===2&&p(u,'LCA 균열탄')<=2&&(u.state.limit.reload??0)<5){
@@ -206,6 +256,7 @@ function quotaHeal(c:Context,n:number){
   return amount
 }
 export function costBeforeCoin(b:Battle,c:Context,coin:number){
+  if(!specialCost(b,c,coin))return false
   c.prisoner=0
   c.dry=false
   for(const i of c.skill?.effects??[]){

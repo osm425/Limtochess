@@ -3,9 +3,10 @@ import { adjust, blocked, living, type Action, type Battle, type Cast, type Figh
 
 export const canPay=(b:Battle,cost:number[])=>cost.length===7&&cost.every((n,i)=>n<=b.energy[i]!)
 export const risk=(sp:number)=>sp<=-45?1:sp<=-34?.75:sp<=-23?.25:0
+export const paymentFor=(u:Fighter,e:Ego)=>e.id===20611&&(u.state.now['닳아버린 긍지']?.power??0)>=999&&u.state.ego.includes(20611)?emptyStock():e.cost
 export const available=(b:Battle,u:Fighter,e:Ego)=>
-  !u.enemy&&u.egos.includes(e.id)&&!blocked(u,b.turn)&&!b.used.includes(e.id)&&
-  canPay(b,e.cost)&&living(b.foes).length>0
+  !u.enemy&&!u.state.now['탈의실']&&u.egos.includes(e.id)&&!blocked(u,b.turn)&&!b.used.includes(e.id)&&
+  canPay(b,paymentFor(u,e))&&living(b.foes).length>0
 
 // 피아식별과 정렬은 예약할 때 결정한다. 모든 대상이 사라진 경우에만 재선정한다.
 function targets(b:Battle,c:Cast,count:number,manual?:Fighter){
@@ -39,6 +40,7 @@ function enqueue(b:Battle,u:Fighter,e:Ego,mode:Cast['mode'],cost:number[],sp:num
   const at=b.queue.findIndex(q=>!q.cast&&q.ally?.unit===u)
   if(at>=0){
     const prev=b.queue[at]!
+    action.firstSlot=prev.firstSlot;action.personalFirst=prev.personalFirst;action.lastSlot=prev.lastSlot
     if(prev.foe){prev.ally=undefined;prev.guard=false}
     else b.queue.splice(at,1)
   }
@@ -58,11 +60,12 @@ export function reserve(b:Battle,owner:number,id:number,target:number,over=false
   const u=b.allies.find(a=>a.owner===owner),e=ego(id),enemy=b.foes[target]
   if(!u||!available(b,u,e)||!enemy?.hp||over&&!e.corrode)return false
   if(over){
+    if(!canPay(b,e.cost))return false
     const stable=canPay(b,e.overCost)
     return enqueue(b,u,e,stable?'안정 오버클록':'불안정 오버클록',stable?e.overCost:e.cost,stable?e.overSp:e.rage,enemy)
   }
   const corrode=e.corrode&&b.rng()<risk(u.sp-e.sp)
-  return enqueue(b,u,e,corrode?'침식':'각성',e.cost,corrode?e.rage:e.sp,enemy)
+  return enqueue(b,u,e,corrode?'침식':'각성',paymentFor(u,e),corrode?e.rage:e.sp,enemy)
 }
 export function panicCast(b:Battle,u:Fighter,e:Ego){
   return enqueue(b,u,e,'침식',emptyStock(),0)

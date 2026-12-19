@@ -4,6 +4,7 @@ import {adjust,living,type Fighter,type Battle} from './fighter'
 import {passiveValue,power as p,grant as add,count,spend,hurt,side,elemental} from './status'
 
 export const caps:Record<string,number>={
+  산나비:20,죽은나비:20,'포자탄[기본]':10,'포자탄[산탄]':6,포자:15,'충성 페로몬':3,'붕괴 표식':1,
   '검흔[잔상]':100,'무두질된 죄수':6,공진:10,뇌진탕:2,'얽혀온 저주 부적':10,'다시 붙여진 저주 부적':15,시술:5,'경화 혈액':5,'황금 비법 소스':1,고양:5,끈질김:4,노쇠:1,연기:10,
   '작은 카르밀라':3,라브젝트:5,'깊은 상처':3,'한 모금':12,'진동 동화':1,'맞물리는 시간':3,
   'LCA 균열탄':16,'가속탄':10,'각력【묘】':3,'각력【오】':3,'검은 날개':12,'경멸의 시선':7,'경청의 시간':2,
@@ -13,7 +14,7 @@ export const caps:Record<string,number>={
   '르누아르 개버딘 원단 코트':100,리듬:5,'마름질 표식':4,마탄:7,'매지컬 아르카나':3,'미끼 요정':5,
   바늘못:10,'방어 태세':2,'보존 신역':5,부하:6,'불꽃나비의 관':30,사완:3,상처:2,새벽맞이:3,새벽불:30,
   스티치:3,시선:7,시엔징:5,'쐐기 - 돈키호테':8,'쐐기 - 싱클레어':8,'약속된 못':30,'얽혀버린 저주 부적':10,
-  얽힘:4,오혈루:10,올가미:3,'일렁임【혈귀】':50,잔영:1,잔향:30,적안:20,'전장 파악':5,전하침:5,
+  '네뷸라이저 α':5,'네뷸라이저 β':5,'아르뮈르 에비이예':100,'박제 상태':1,'작고 뾰족한 못':30,바늘이:3,꽃가위:2,취기:5,탈의실:2,새단장:1,폭주:3,얽힘:4,오혈루:10,올가미:3,'일렁임【혈귀】':50,잔영:1,잔향:30,적안:20,'전장 파악':5,전하침:5,
   '지령의 가호':9,'집중【저격】':4,'찢긴 상처':3,'찢긴 색채 [루주]':9,'찢어진 추억':7,참회:20,천구성도:20,
   추모주:4,'축제의 열기':10,카르마:100,'칼집 속 사람':40,'탄환 - 고독':6,'탄환 - 죄수':6,'태너리 규칙 위반':3,
   '피로 물든 손':30,'피어나는 가시':30,'핏빛 가위날':30,호위태세:2,호표탄:12,흑운도:1
@@ -35,16 +36,16 @@ export function quota(u:Fighter,key:string,n=1,limit=1){
 const stage=(u:Fighter,k:string)=>Math.min(2,Math.floor(p(u,k)/10))
 const gloom=(u:Fighter)=>u.mind==='있음'?(u.sp<=-45?2:u.sp<=-25?1:0):1
 export function offenseBonus(u:Fighter){
-  return p(u,'경화 혈액')-15*p(u,'노쇠')-Math.ceil(p(u,'무두질된 죄수')/3)+p(u,'리듬')+Math.floor(p(u,'꽃잎')/10)+Math.floor(p(u,'지령의 가호')/3)+3*Number(!!p(u,'두 가위'))+
+  return p(u,'바늘이')+p(u,'폭주')+2*Number(!!p(u,'절박한 허기'))+Math.floor(p(u,'아르뮈르 에비이예')/25)+p(u,'경화 혈액')-15*p(u,'노쇠')-Math.ceil(p(u,'무두질된 죄수')/3)+p(u,'리듬')+Math.floor(p(u,'꽃잎')/10)+Math.floor(p(u,'지령의 가호')/3)+3*Number(!!p(u,'두 가위'))+
     stage(u,'경혈')+stage(u,'핏빛 가위날')+stage(u,'피로 물든 손')
 }
 export function defenseBonus(u:Fighter){
-  return p(u,'경화 혈액')-15*p(u,'노쇠')-Math.ceil(p(u,'무두질된 죄수')/2)+Math.floor(p(u,coat)/25)-p(u,'리듬')+3*Number(!!p(u,'두 가위'))+2*Number(!!p(u,'해금 - II'))+
+  return p(u,'경화 혈액')-15*p(u,'노쇠')-Math.ceil(p(u,'무두질된 죄수')/2)+Math.floor((p(u,coat)+p(u,'아르뮈르 에비이예'))/25)-p(u,'리듬')+3*Number(!!p(u,'두 가위'))+2*Number(!!p(u,'해금 - II'))+
     Math.min(5,Math.floor(p(u,'피어나는 가시')/2))+Number(stage(u,'경혈')===2)-Number(stage(u,'핏빛 가위날')===1)+
     (u.hp<u.max/2?Math.floor(p(u,'닳아버린 마음')/3):0)-(p(u,'파쇄흔')&&u.mind==='있음'&&gloom(u)?1+gloom(u):0)
 }
 export function speedBonus(u:Fighter){
-  return Number(!!p(u,'타오름'))+stage(u,'경혈')-Number(!!p(u,'푸른 모래')&&!!gloom(u))+
+  return 2*Number(!!p(u,'아르뮈르 에비이예'))+Number(!!p(u,'폭주'))+Number(!!p(u,'새단장'))+Number(!!p(u,'타오름'))+stage(u,'경혈')-Number(!!p(u,'푸른 모래')&&!!gloom(u))+
     Number(carriers.some(k=>p(u,k)>=10))
 }
 export function clashPenalty(u:Fighter){
@@ -53,6 +54,8 @@ export function clashPenalty(u:Fighter){
 export function startUnique(b:Battle,u:Fighter){
   const n=(k:string)=>p(u,k)
   const self=(k:string,x:number,c=false)=>add(u,k,x,c)
+  if(n('탈의실'))self('도발치',10)
+  if(n('아르뮈르 에비이예'))adjust(u,8)
   if(n('시술')){
     u.state.baseMax||=u.max
     const max=Math.round(u.state.baseMax*(5-n('시술'))/5)
@@ -60,11 +63,15 @@ export function startUnique(b:Battle,u:Fighter){
     else{u.max=max;u.hp=Math.min(max,u.hp)}
   }
   if(n('붕괴 앰플'))hurt(b,u,Math.floor(u.max*.02*spend(u,'붕괴 앰플',99)),undefined,'붕괴 앰플')
+  if(n('고양')>=5&&passiveValue(u,'고양 취기 전환')){
+    spend(u,'고양',5);add(u,'취기',5)
+  }
   self('피해량 증가',n('고양'))
   self('신속',n('시술'))
   if(n('얽혀온 저주 부적')>=9)self('공격 위력 감소',2)
   if(n('다시 붙여진 저주 부적')>=9)self('속박',5)
   if(n('다시 붙여진 저주 부적')>=12)self('공격 위력 감소',5)
+  if(n('라브젝트')&&!living(u.enemy?b.allies:b.foes).some(x=>x.profile===11016))delete u.state.now['라브젝트']
   if(n('라브젝트'))self('출혈',1,true)
   if(n('전장 파악')&&u.stagger===b.turn&&(u.state.limit.recovered??0)<2){
     u.stagger=0;u.state.limit.recovered=(u.state.limit.recovered??0)+1
@@ -113,6 +120,14 @@ function fatigue(b:Battle,u:Fighter,rate:number){
 export function endUnique(b:Battle,u:Fighter){
   const n=(k:string)=>p(u,k)
   const next=(k:string,x:number,c=false)=>add(u,k,x,c,true)
+  spend(u,'붕괴 표식')
+  if(n('포자')){
+    add(u,'화상',Math.floor(n('포자')/5),true)
+    next('속박',1)
+  }
+  if(n('충성 페로몬'))next('보호',1)
+  if(n('충성 페로몬')>=2)next('신속',1)
+  if(n('충성 페로몬')>=3)next('합 위력 증가',1)
   fatigue(b,u,2)
   if(n('고독')&&gloom(u))add(u,'침잠',gloom(u)===2?3:2,true)
   if(n('시선')===7){delete u.state.now['시선'];next('경멸',1)}
@@ -159,9 +174,15 @@ export function endUnique(b:Battle,u:Fighter){
     if(n('램프')===8&&enemy){next('도발치',10);add(enemy,'현혹',3,false,true,u);delete u.state.now['램프']}
   }
   if(n(coat)&&n('보호막'))add(u,coat,10)
+  if(n(coat)>=100)next('아르뮈르 에비이예',spend(u,coat,100))
   if(n('매지컬 아르카나')===3&&u.sp>=-25)adjust(u,-25-u.sp)
   if(n('바늘'))add(u,'출혈',1)
-  if(n('바늘못')){add(u,'출혈',1);elemental(b,u,3,1,undefined,'바늘못')}
+  if(n('바늘못')){
+    add(u,'출혈',1);elemental(b,u,3,1,undefined,'바늘못')
+    if(living(u.enemy?b.allies:b.foes).some(x=>x.profile===11016))add(u,'라브젝트',1)
+  }
+  if(spend(u,'박제 상태')){next('출혈',2,true);next('최종 위력 감소',1);next('속박',2)}
+  delete u.state.now['절박한 허기']
   next('속박',n('분홍 리본'))
   if(n('불꽃나비의 관')>20)next('화상',Math.floor((n('불꽃나비의 관')-20)/2))
   if(n('불꽃나비의 관')===30)next('화상',2,true)
@@ -179,7 +200,7 @@ export function endUnique(b:Battle,u:Fighter){
   if(n('칼집 속 사람'))add(u,'칼집 속 사람',10)
   if(n('호위태세')){add(u,'호흡',3);add(u,'호흡',1,true);next('도발치',5)}
   if(n('해금 - II'))adjust(u,10)
-  spend(u,'경화막',3)
+  spend(u,'경화막',u.state.limit.lastEgo===20209?1:3)
   for(const k of ['무두질된 죄수','고독','뇌진탕','끈질김','깊은 상처','창백한 소음','각력【묘】','각력【오】','경청의 시간','과감한 터치','다가오는 파탄','미끼 요정','바늘','바늘못','방어 태세','버.표','보존 신역','사완','새벽맞이','시엔징','오혈루','올가미','전하침','찢긴 상처','찢긴 색채 [루주]','추모주','파쇄흔','푸른 모래','호위태세'])spend(u,k)
   for(const k of ['맥동','표류 관성','생체 재료','연기','T사의 시간 대여'])spend(u,k,1,true)
   for(const k of ['신역 보호','신역 약화','경멸의 시선','시선의 경멸','고전압 외피','과충전','광전','구름 장벽','두 가위','리듬','부하','분홍 리본','얽혀버린 저주 부적','일렁임【혈귀】','축제의 열기','타오름','파주','지키는 검','꿰뚫는 검'])delete u.state.now[k]
@@ -187,16 +208,26 @@ export function endUnique(b:Battle,u:Fighter){
 
 export function heal(u:Fighter,amount:number){
   if(!u.hp)return
+  const before=u.hp
+  amount*=1+passiveValue(u,'회복량 강화')/100
   u.hp=Math.min(u.max,u.hp+Math.floor(Math.max(0,1-p(u,'체력 회복 감소')*.1)*amount))
+  u.state.round.healed=(u.state.round.healed??0)+u.hp-before
 }
 export function beforeDamage(u:Fighter){
   if(p(u,'경화막')&&quota(u,'경화막'))add(u,'보호',spend(u,'경화막',Math.ceil(p(u,'경화막')/2)))
 }
 export function extraPercent(u:Fighter,v:Fighter,s:Skill){
-  let x=7*p(u,'경멸의 시선')+p(u,'리듬')*2+20*p(u,'시술')+p(u,'얽혀온 저주 부적')-10*p(v,'호위태세')
+  let x=7*p(u,'꽃가위')+(p(u,'폭주')?Math.min(15,p(u,'출혈')):0)+7*p(u,'경멸의 시선')+p(u,'리듬')*2+20*p(u,'시술')+p(u,'얽혀온 저주 부적')-10*p(v,'호위태세')
   if(!passiveValue(v,'연기 피해 전환'))x+=5*p(v,'연기')
   if(passiveValue(u,'연기 피해 전환'))x+=5*p(u,'연기')
+  if(p(v,'붕괴 표식')&&s.sin===3)x+=10
+  if(u.profile===10514&&u.sync>=2){
+    const i=u.skills.indexOf(s)
+    if(i>=0)x+=Math.floor(p(v,'포자')/5)*(u.sync===4?(i===1?15:10):i===0?0:i===1?7:5)
+  }
   if(p(v,'고독')&&s.sin===4)x+=10
+  x+=5*((u.state.round.art??0)+(v.state.round.art??0))
+  if(u.state.round.bloom)x+=50
   if(s.type===0)x+=Math.floor(p(v,'검흔[잔상]')/10)
   if(p(v,'미끼 요정'))x+=50
   if(p(v,'과충전'))x-=Math.min(25,10+5*p(v,'충전'))
@@ -228,12 +259,18 @@ export function onRupture(b:Battle,u:Fighter,v:Fighter,raw:number){
   }
   if(p(v,'주살【파】')){
     const full=(v.state.next['속박']?.power??0)>=3
+    const source=v.state.now['주살【파】']?.source
     spend(v,'주살【파】',full?2:1)
     if(!full)add(v,'속박',1,false,true,u)
-    if(!p(v,'주살【파】'))elemental(b,v,raw,3,u,'주살【파】')
+    if(!p(v,'주살【파】')){
+      elemental(b,v,raw,3,u,'주살【파】')
+      const caster=source?[...b.allies,...b.foes].find(a=>a.key===source):u
+      if(caster?.hp&&passiveValue(caster,'주살 붕괴 표식'))add(v,'붕괴 표식',1,false,false,caster)
+    }
   }
 }
 export function onDeath(b:Battle,u:Fighter){
+  if(p(u,'포자'))for(const a of living([...b.allies,...b.foes]))if(passiveValue(a,'포자 사망 페로몬'))add(a,'충성 페로몬',1)
   const mates=living(side(b,u))
   if(p(u,'시선')&&mates.length){
     const other=mates.sort((a,z)=>p(a,'시선')-p(z,'시선'))[0]!

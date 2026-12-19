@@ -7,7 +7,7 @@ export const egoPrice=(e:Ego)=>[2,3,4,5][tiers.indexOf(e.tier)]!
 export interface Effect {
   at:string;key:string;to:string;amount:number;coin?:number;count?:boolean;next?:boolean
   when?:string;formula?:string;resScale?:number;absolute?:boolean;kindId?:number;sinId?:number
-  turnLimit?:number;blood?:number;starving?:boolean;spotter?:boolean;randomStatus?:boolean;addRes?:number;maxRes?:boolean;burningOnKill?:boolean
+  mainOnly?:boolean;perTarget?:boolean;battleLimit?:number;unique?:boolean;turnLimit?:number;blood?:number;starving?:boolean;spotter?:boolean;randomStatus?:boolean;addRes?:number;maxRes?:boolean;burningOnKill?:boolean
   second?:string;selfSecond?:boolean;minSpent?:number;drain?:boolean;once?:string;chance?:number;cap?:number;percent?:boolean;variant?:string;mix?:boolean
   cond?:string;selfCond?:boolean;field?:string;op?:string;threshold?:number
   scale?:string;scaleField?:string;divisor?:number;selfScale?:boolean
@@ -38,7 +38,7 @@ export type Ego={
 export type EnemyProfile={
   passives:Passive[]
   id:string;name:string;defense:number;speed:number[];mind:string;panic:string;breaks:number[]
-  slots:number[];resist:number[];sins:number[];skills:Skill[];hp:number[][]
+  slots:number[];resist:number[];sins:number[];skills:Skill[];guard?:Skill|null;hp:number[][]
 }
 export const names=sheet.names
 export const profiles:Profile[]=sheet.identities

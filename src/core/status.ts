@@ -1,21 +1,28 @@
+import {recordBreak,observeDamage,preventDeath,recover} from './passiveEvents'
 import {caps,perRound,quota,startUnique,endUnique,offenseBonus,defenseBonus,clashPenalty,extraPercent,heal,onRupture,onDeath,onEcho} from './unique'
 import {adjust,living,morale,type Battle,type Fighter,type Stack} from './fighter'
 import {effects,sins,type Skill} from './data'
 
 const stacked=new Set(['화상','출혈','진동','파열','침잠','호흡','충전','맥동','보존','생체 재료','표류 관성','연기','T사의 시간 대여'])
-const perTurn=/위력 (증가|감소)$|레벨 (증가|감소)$|피해량 (증가|감소)$|취약$|보호$|내성 약화$|코인 (강화|약화)$|^(출혈 부여 강화|마비|속박|신속|보호막|도발치|광신|주시|시선|흑염|체력 회복 감소|정신력 회복 감소)$/
+const perTurn=/^(속도 상한 증가|정신력 회복 효율)$|위력 (증가|감소)$|레벨 (증가|감소)$|피해량 (증가|감소)$|취약$|보호$|내성 약화$|코인 (강화|약화)$|^(출혈 부여 강화|마비|속박|신속|보호막|도발치|광신|주시|시선|흑염|체력 회복 감소|정신력 회복 감소)$/
+// 턴 시작 시 활성 목록이 바뀌거나 E.G.O가 붙을 때만 상시 효과를 다시 합산한다.
 export function passiveValue(u:Fighter,key:string){
-  let amount=0
-  function add(id:number){
+  const old=u.constants
+  const size=u.live?.length??0,supportSize=u.support?.length??0
+  if(old&&old.live===u.live&&old.size===size&&old.support===u.support&&old.supportSize===supportSize)return old.values[key]??0
+  const values:Record<string,number>=Object.create(null)
+  const add=(id:number)=>{
     const r=effects[id]!
-    if(r.at==='constant'&&r.key===key)amount+=r.amount
+    if(r.at==='constant')values[r.key]=(values[r.key]??0)+r.amount
   }
   for(const p of u.live??[])p.effects.forEach(add)
   for(const e of u.support??[])add(e.id)
-  return amount
+  u.constants={live:u.live,size,support:u.support,supportSize,values}
+  return values[key]??0
 }
 export function pay(u:Fighter,k:string,n:number,asCount=false){
   const used=spend(u,k,n,asCount)
+  if(k==='맥동'&&asCount&&used&&passiveValue(u,'맥동 허기'))grant(u,'끊임없는 허기',used)
   if(k==='보존'&&asCount&&used){
     const step=passiveValue(u,'누적 원단 소모')
     if(step){
@@ -58,8 +65,12 @@ export const side=(b:Battle,u:Fighter)=>u.enemy?b.foes:b.allies
 export function spend(u:Fighter,k:string,n=1,asCount=false){
   const s=u.state.now[k]
   if(!s)return 0
+  if(k==='호흡'&&asCount&&s.count===1&&n>0&&u.hp&&passiveValue(u,'호흡 유지')){
+    u.hp=Math.max(1,u.hp-10)
+    return 0
+  }
   const field=asCount?'count':'power'
-  const floor=!asCount&&(k==='경혈'||k==='핏빛 가위날')?1:0
+  const floor=k==='얽힘'?(u.state.limit.webMin??0):!asCount&&(k==='경혈'||k==='핏빛 가위날')?1:0
   const used=Math.max(0,Math.min(n,s[field]-floor))
   s[field]-=used
   if(!s[field]&&!(['충전','맥동','보존','생체 재료','표류 관성'].includes(k)&&asCount&&s.power>1))delete u.state.now[k]
@@ -68,8 +79,17 @@ export function spend(u:Fighter,k:string,n=1,asCount=false){
 export function grant(u:Fighter,k:string,n:number,asCount=false,next=false,source?:Fighter){
   if(!u.hp||!n||!Number.isFinite(n))return
   if(n<0){spend(u,k,-n,asCount);return}
+  if(k==='충전'&&asCount&&passiveValue(u,'적안 참회 전환')){
+    const red=power(u,'적안')<=power(u,'참회')
+    grant(u,'적안',red?Math.ceil(n/2):Math.floor(n/2),false,next,source)
+    grant(u,'참회',red?Math.floor(n/2):Math.ceil(n/2),false,next,source)
+    return
+  }
+  if(!next&&/화상|출혈|파열|침잠|속박|마비|감소|약화|취약/.test(k))u.state.round.hadDebuff=1
+  if(k==='충전'&&asCount&&[10717,10816,11016].includes(u.profile??0))k='맥동'
   if(k==='충전'&&asCount&&n>0&&u.profile===10913){k='깊은 눈물';asCount=false}
   if(k==='상처'&&power(u,'깊은 상처')||k==='잔향'&&u.state.round.echoLocked||k==='경멸의 시선'&&power(u,'시선의 경멸'))return
+  if(!next&&k==='보호'&&u.speed===1)n+=passiveValue(u,'저속 보호')
   if(k==='연기'&&!next&&!asCount)n+=passiveValue(u,'추가 연기')
   if(!next&&perRound[k])n=quota(u,'획득 '+k,n,perRound[k])
   if(!n)return
@@ -84,7 +104,18 @@ export function grant(u:Fighter,k:string,n:number,asCount=false,next=false,sourc
   const capped=k==='맥동'&&power(u,'붉은 요람')&&u.profile===11217?25:k==='연기'?5:k==='광【光】'?3:['맥동','표류 관성','생체 재료'].includes(k)?20:k==='장미 쐐기'?4:k==='나비'?15:k==='충전'?20+passiveValue(u,'충전 횟수 최대치'):k==='보존'?20:99
   if(asCount)s.count=Math.min(capped,s.count+n)
   else s.power=Math.min(k==='보호막'?u.max:k==='장미 쐐기'?10:k==='뱀 독'||k==='경청 형벌'?2:k==='흑염'?7:k==='홍매화'?10:k==='나비'?15:k==='피어나는 가시'&&u.profile!==10911?10:caps[k]??99,s.power+n)
+  if(k==='얽힘')s.power=Math.min(4+(u.state.limit.webMin??0),prior+n)
   if(!next&&s.power>prior){
+    if(k==='탈의실'&&!prior){
+      u.state.limit.dressingShield=u.max
+      u.breaks=[];recover(u);u.speed=1
+      grant(u,'보호막',u.max)
+    }
+    if(k==='새단장'&&!prior&&!u.state.limit.renewed){
+      u.state.limit.renewed=1
+      const gain=Math.floor(u.max/4)
+      u.max+=gain;u.hp+=gain
+    }
     if(k==='한 모금'||k==='전장 파악')grant(u,'호흡',1,true)
     if(k==='작은 카르밀라')grant(u,'출혈',2)
     if(k==='광【光】'&&!prior)s.count=3
@@ -104,6 +135,7 @@ export function grant(u:Fighter,k:string,n:number,asCount=false,next=false,sourc
     s.power||=1
   }
   if(source)s.source=source.key
+  if(k==='호흡'&&!next&&passiveValue(u,'호흡 획득 추가'))s.count=Math.min(99,s.count+quota(u,'추가 호흡',1,2))
 }
 export function changeTremor(u:Fighter,form:string,mix=false){
   const s=u.state.now['진동']
@@ -132,7 +164,7 @@ export function clashPower(u:Fighter){
 }
 const kinds=['참격','관통','타격']
 export function skillPower(u:Fighter,s:Skill){
-  return Number(power(u,'연기')>=9)+(s.type===0?power(u,'흑운도'):s.type<0?power(u,'구름 장벽'):0)+delta(u,'기본 위력')+delta(u,'최종 위력')+delta(u,s.type<0?'수비 위력':'공격 위력')+
+  return -Number(!!power(u,'박제 상태'))+Number(power(u,'연기')>=9)+(s.type===0?power(u,'흑운도'):s.type<0?power(u,'구름 장벽'):0)+delta(u,'기본 위력')+delta(u,'최종 위력')+delta(u,s.type<0?'수비 위력':'공격 위력')+
     delta(u,kinds[s.type]+' 위력')+delta(u,sins[s.sin]+' 위력')
 }
 export function coinPower(u:Fighter,c:number){
@@ -150,23 +182,25 @@ export function multiplier(u:Fighter,v:Fighter,s:Skill){
 export function stagger(b:Battle,v:Fighter,n:number){
   const old=v.state.staggerDamage
   v.state.staggerDamage=Math.max(0,old+n)
-  if(v.breaks.some(p=>v.hp>v.max*p/100+old&&v.hp<=v.max*p/100+v.state.staggerDamage)){
+  if(!power(v,'폭주')&&v.breaks.some(p=>v.hp>v.max*p/100+old&&v.hp<=v.max*p/100+v.state.staggerDamage)){
     v.stagger=b.turn+1
   }
+  if(v.stagger===b.turn+1)recordBreak(b,v)
   if(v.stagger===b.turn+1&&hasForm(v,'균열')&&power(v,'진동')+count(v,'진동')>=20)v.state.staggerPlus=1
 }
 // 일반 타격, 상태 피해, 자해 모두 같은 사망 판정을 한 번만 거친다.
 export function hurt(b:Battle,v:Fighter,n:number,attacker?:Fighter,reason?:string){
   if(!v.hp||n<=0)return 0
   const before=v.hp
-  const safe=reason==='화상'&&passiveValue(v,'화상 사망 방지')>0
+  const safe=reason==='출혈'&&!!power(v,'폭주')||attacker===v&&!!passiveValue(v,'자해 사망 방지')||reason==='화상'&&passiveValue(v,'화상 사망 방지')>0
+  if(reason==='출혈'&&power(v,'폭주'))n=Math.floor(n/2)
   const absorbed=spend(v,'보호막',Math.round(n))
   if(absorbed&&reason==='출혈'&&power(v,'일렁임【혈귀】'))changeBlood(b,absorbed)
   if(absorbed&&power(v,'고전압 외피'))spend(v,'고전압 외피',Math.max(0,power(v,'고전압 외피')-Math.ceil(power(v,'보호막')/5)))
   if(absorbed&&attacker&&power(v,'르누아르 개버딘 원단 코트'))grant(v,'르누아르 개버딘 원단 코트',quota(v,'코트 피격',5,10))
   const shieldLeft=Math.ceil(power(v,'보호막')/barrierSize(v))
   if(absorbed&&power(v,'충전 역장')>shieldLeft)spend(v,'충전 역장',power(v,'충전 역장')-shieldLeft)
-  const amount=Math.min(safe?before-1:before,Math.max(0,Math.round(n)-absorbed))
+  const amount=preventDeath(b,v,Math.min(safe?before-1:before,Math.max(0,Math.round(n)-absorbed)))
   if(amount===before&&power(v,'끈질김')&&!power(v,'체력 회복 감소')&&(reason||n<=v.max)&&b.rng()<.8){
     spend(v,'끈질김',4);v.stagger=0;heal(v,60)
     b.logs.unshift(v.name+' · 끈질김 발동')
@@ -174,16 +208,30 @@ export function hurt(b:Battle,v:Fighter,n:number,attacker?:Fighter,reason?:strin
   }
   v.hp-=amount
   v.state.damage+=amount
+  if(amount||absorbed)observeDamage(b,v,amount,absorbed,attacker,reason)
   if(attacker&&attacker.enemy!==v.enemy)attacker.state.dealt+=amount
   if(reason&&amount)b.logs.unshift(`${v.name} · ${reason} −${amount}${v.hp?'':' 전투 불능'}`)
   if(v.hp){
-    if(!safe&&v.breaks.some(p=>before>v.max*p/100+v.state.staggerDamage&&v.hp<=v.max*p/100+v.state.staggerDamage)){
+    if(!safe&&!power(v,'폭주')&&v.breaks.some(p=>before>v.max*p/100+v.state.staggerDamage&&v.hp<=v.max*p/100+v.state.staggerDamage)){
       v.stagger=b.turn+1
       stagger(b,v,0)
     }
   }else{
+    if(attacker===v)v.state.round.selfDeath=1
     v.state.dead=b.turn
     onDeath(b,v)
+    if(reason==='화상'||reason==='출혈'||reason==='파열'){
+      for(const a of living([...b.allies,...b.foes])){
+        if(reason==='화상'){
+          if(a.enemy!==v.enemy&&passiveValue(a,'화상 사망 보너스')&&quota(a,'화상 처치',1,3))
+            grant(a,['참격','관통','타격'][Math.floor(b.rng()*3)]+' 피해량 증가',1,false,true)
+        }else if(passiveValue(a,'상태 사망 사냥')&&quota(a,'사냥의 시간')){
+          const pool=living(a.enemy?b.allies:b.foes)
+          if(pool.length)grant(pool[Math.floor(b.rng()*pool.length)]!,'올가미',2,false,false,a)
+          grant(a,'신속',1,false,true)
+        }
+      }
+    }
     changeBlood(b,passiveValue(v,'사망 시 혈찬'))
     if(attacker&&attacker.enemy!==v.enemy){
       morale(attacker,'처치',v)
@@ -195,7 +243,7 @@ export function hurt(b:Battle,v:Fighter,n:number,attacker?:Fighter,reason?:strin
   return amount
 }
 export function elemental(b:Battle,v:Fighter,n:number,sin:number,source:Fighter|undefined,k:string){
-  return hurt(b,v,Math.floor(n*(v.sins[sin]??1)),source,k)
+  return hurt(b,v,Math.floor(n*(v.sins[sin]??1)*(k.startsWith('주살【')&&power(v,'붕괴 표식')?1.1:1)),source,k)
 }
 function source(b:Battle,v:Fighter,k:string){
   const id=v.state.now[k]?.source
@@ -204,6 +252,7 @@ function source(b:Battle,v:Fighter,k:string){
 export function changeBlood(b:Battle,n:number){
   if(b.blood===undefined||!n)return 0
   if(b.predicting)b.shared=true
+  if(n>0&&living([...b.allies,...b.foes]).some(x=>x.state.round.extraBlood))n=Math.floor(n*1.5)
   const before=b.blood
   b.blood=Math.min(999,Math.max(0,b.blood+n))
   return b.blood-before
@@ -213,6 +262,7 @@ export function bleed(b:Battle,u:Fighter){
   if(!power(u,'출혈'))return
   const amount=hurt(b,u,Math.floor(power(u,'출혈')*(100+10*power(u,'과감한 터치')+passiveValue(u,'출혈 피해 보정'))/100),source(b,u,'출혈'),'출혈')
   changeBlood(b,amount)
+  if(passiveValue(u,'출혈 맥동'))grant(u,'맥동',quota(u,'출혈 맥동',1,10),true)
   if(power(u,'장미 쐐기')){
     u.state.roseDamage+=amount
     grant(u,'장미 쐐기',Math.floor(u.state.roseDamage/10))
@@ -240,12 +290,14 @@ export function onHit(b:Battle,u:Fighter,v:Fighter,crit=false){
   }
   if(power(v,'파열')){
     const raw=power(v,'파열')
+    if(passiveValue(u,'파열 발동 공격 레벨'))grant(u,'공격 레벨 증가',quota(u,'파열 발동',1,3),false,true)
     hurt(b,v,Math.max(0,Math.floor(raw*(power(v,'뇌진탕')?1.2:1)*(100+(power(v,'파주')?10:0)+passiveValue(v,'파열 피해 보정'))/100)-power(v,'파열 보호')),u,'파열')
     if(v.hp)onRupture(b,u,v,raw)
     const venom=v.state.now['주살【독】']
     if(crit&&venom?.source===u.key){
       spend(v,'주살【독】')
       if(v.state.venomHits++<3)grant(v,b.rng()<.5?'공격 레벨 감소':'방어 레벨 감소',1)
+      if(!power(v,'주살【독】')&&passiveValue(u,'주살 소진 보상'))grant(u,'관통 피해량 증가',quota(u,'주살 소진',1,2),false,true)
       if(!power(v,'주살【독】'))elemental(b,v,raw,3,u,'주살【독】')
     }
     spend(v,'파열',1,true)
@@ -260,7 +312,8 @@ export function onHit(b:Battle,u:Fighter,v:Fighter,crit=false){
         elemental(b,v,power(v,'침잠'),4,u,'잔향')
       }
     }
-    if(v.mind==='있음')adjust(v,-amount)
+    if(amount&&v.enemy)for(const x of living(b.allies))if(passiveValue(x,'침잠 꽃잎'))grant(x,'꽃잎',1)
+    if(v.mind==='있음'&&!(v.sp===-15&&passiveValue(v,'정신력 하한')))adjust(v,-amount)
     else elemental(b,v,amount,4,u,'침잠')
     spend(v,'침잠',1,true)
   }
@@ -282,9 +335,20 @@ export function burst(b:Battle,u:Fighter,v:Fighter){
   u.state.limit.lastBurst=b.turn
   const times=hasForm(v,'영속')?1+Number(b.rng()<Math.min(.5,p/100))+Number(b.rng()<Math.min(.5,c/100)):1
   for(let i=0;i<times&&v.hp&&power(v,'진동');i++){
+    if(passiveValue(u,'진동 폭발 약화')&&quota(u,'진동 폭발 약화',1,3)){
+      grant(v,'공격 레벨 감소',1,false,true);grant(v,'방어 레벨 감소',2,false,true)
+    }
+    for(const a of living(side(b,u)))if(passiveValue(a,'폭발 취약')&&quota(a,'폭발 취약'+v.key))grant(v,'취약',1)
+    for(const x of living(b.allies))if(passiveValue(x,'폭발 꽃잎'))grant(x,'꽃잎',2)
     onEcho(b,u,v)
     if(power(v,'깊은 상처')&&quota(v,'깊은 상처',1,2))grant(v,'출혈',1,true)
     const amount=Math.floor(p*(power(v,'뇌진탕')?1.2:1)*(100+3*power(u,'공진')+(power(v,'신역 약화')?10:0)+passiveValue(v,'진동 폭발 피해 보정')+passiveValue(u,'진동 폭발 강화'))/100)
+    u.state.round.bursts=(u.state.round.bursts??0)+1
+    for(const [key,next] of [['폭발 방어 감소',false],['폭발 예약 방어 감소',true]] as const){
+      const cap=passiveValue(u,key)
+      if(cap)grant(v,'방어 레벨 감소',quota(u,key+v.key,Math.floor(amount/4),cap),false,next)
+    }
+    if(passiveValue(u,'폭발 나태 피해'))elemental(b,v,Math.min(20,Math.floor(amount*.3)),2,u,'폭발 나태 피해')
     stagger(b,v,amount)
     hurt(b,v,3*power(u,'공진'),u,'공진')
     b.logs.unshift(v.name+' · 진동 폭발 · 흐트러짐 손상 +'+amount)
@@ -305,8 +369,12 @@ export function burst(b:Battle,u:Fighter,v:Fighter){
 }
 
 export function beginStatuses(b:Battle,u:Fighter){
+  if(u.speed)u.state.limit.prevSpeed=u.speed
   u.state.previousDamage=u.state.damage
-  u.state.round={}
+  const art=passiveValue(u,'처치 피해 증폭')?u.state.round.kills??0:0
+  u.state.round={art}
+  if((u.state.limit.bloom??-1)>=b.turn)u.state.round.bloom=1
+  if(u.state.limit.awaitRecovery&&u.stagger<b.turn)recover(u)
   u.state.damage=0;u.state.dealt=0;u.state.roseHits=0;u.state.venomHits=0
   if(u.stagger!==b.turn)u.state.staggerPlus=0
   const {next}=u.state
@@ -339,6 +407,12 @@ export function endStatuses(b:Battle){
   }
   for(const u of units){
     endUnique(b,u)
+    if(power(u,'탈의실')){
+      spend(u,'탈의실')
+      if(power(u,'탈의실'))grant(u,'보호막',Math.min(power(u,'보호막'),u.state.limit.dressingShield??0),false,true)
+      else grant(u,'새단장',1,false,true)
+    }
+    if(power(u,'폭주')&&spend(u,'폭주')&&!power(u,'폭주')&&passiveValue(u,'폭주 종료 회복'))heal(u,pay(u,'맥동',99,true)*2)
     if(power(u,'저주')){
       const debuff=['공격 위력 감소','수비 위력 감소','공격 레벨 감소','방어 레벨 감소'][Math.floor(b.rng()*4)]!
       grant(u,debuff,debuff.includes('레벨')?2:1,false,true)

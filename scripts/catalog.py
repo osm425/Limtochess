@@ -32,7 +32,7 @@ def ident(row, price, owner):
     key=int(row[5]['M'])
     stages=[{} for _ in range(4)]
     extra=[{} for _ in range(4)]
-    follow={'빛바랜 믿음','눈물로 벼려낸 검으로','아르카나 티어 앤 피어스','퍼니싱 버니싱 피니싱','멈추지 않는 이야기','로직 아틀리에제 고속분쇄탄'}
+    follow={'옆선 바깥에 박음선 두 줄 보이면 더블니들. 탈락!','황홀한 종말','라 보라시테(la voracité)','라 카스트라시옹(la castration)','패턴 따기','오려내기','필연쇄[必然殺]','빛바랜 믿음','눈물로 벼려낸 검으로','아르카나 티어 앤 피어스','퍼니싱 버니싱 피니싱','멈추지 않는 이야기','로직 아틀리에제 고속분쇄탄'}
     sanity=[]
     passives=[]
     lines=defaultdict(list)
@@ -55,7 +55,7 @@ def ident(row, price, owner):
             sanity.append(dict(event=v['C'],value=numeric(v['E']),extra=20 if '20%' in note else 10 if '10%' in note else 0))
         if label=='추가' and v.get('C') in follow and 'M'in v:
             name=v['C']
-            sk=skill(name,v['D'],v['E'],v['F'],[v['G']]*v['H'],v['K']-65,v['L'],name in ('퍼니싱 버니싱 피니싱','멈추지 않는 이야기'))
+            sk=skill(name,v['D'],v['E'],v['F'],[v['G']]*v['H'],v['K']-65,v['L'],name in ('황홀한 종말','패턴 따기','오려내기','필연쇄[必然殺]','퍼니싱 버니싱 피니싱','멈추지 않는 이야기'))
             for step in kw.tiers(v['M']):
                 extra[step-1][name]={**sk,'effects':lines[step-1,name]}
         if 'M' not in v or not (label.startswith('스킬 ') or label=='수비'):
@@ -103,6 +103,7 @@ def ego(row,owner):
                 resist=vector(next(v for v in row.values() if v.get('B')=='죄악 내성'),'DEFGHIJ'),passives=passives,awake=mode('각성'),corrode=mode('침식'))
 
 def enemies(book):
+    guards={}
     ss=defaultdict(list)
     fx=defaultdict(list)
     ps=defaultdict(list)
@@ -112,6 +113,8 @@ def enemies(book):
     for i,v in book['패시브'].items():
         if i>=6:ps[v['D']].append(kw.passive(v['E'],v['F']))
     for i,v in book['스킬'].items():
+        if i>=6 and v.get('S')=='방어' and v.get('G') in ('방어','회피') and 'I'in v and all(isinstance(v.get(c),int) for c in ['H','I','R','P']):
+            guards[v['D']]={**skill(v['E'],v['F'],v['G'],v['H'],[v[c] for c in 'IJKL' if isinstance(v.get(c),int)],v['R'],v['P']), 'effects':fx[v['D'],v['V'],v['E']]}
         if i<6 or v.get('S')!='공격' or v.get('G') not in HIT:continue
         ss[v['D']].append(skill(v['E'],v['F'],v['G'],v['H'],[v[c] for c in 'IJKL' if c in v],v['R'],v['P'],v['T']!='—'))
         ss[v['D']][-1]['effects']=fx[v['D'],v['V'],v['E']]
@@ -129,7 +132,7 @@ def enemies(book):
                 raise ValueError(f'{code} 정신력 검증 시트와 스탯 불일치')
             enemies[code]=dict(id=code,name=r['C'],defense=r['H'],speed=digits(r['F']),
                 mind=mind,panic=panic,breaks=digits(r.get('J','')),slots=digits(r.get('N','')) or [1],
-                resist=[r.get(c,1) for c in 'OPQ'],sins=[r.get(c,1) for c in 'RSTUVWX'],skills=ss[code],passives=ps[code],hp=[])
+                resist=[r.get(c,1) for c in 'OPQ'],sins=[r.get(c,1) for c in 'RSTUVWX'],skills=ss[code],guard=guards.get(code),passives=ps[code],hp=[])
         enemies[code]['hp'].append([r['B'],r['E']])
     return list(enemies.values())
 
