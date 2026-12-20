@@ -14,11 +14,12 @@ import {animateField} from './field'
 import {fitSprite} from './art/spriteSize'
 import './combat.css'
 import { paint } from './scene'
+import {readSlot,resumable,saveKey,titleScreen} from './title'
+import './title.css'
 
 const app=document.querySelector<HTMLElement>('#game')!
 const dialog=document.querySelector('dialog')!
 const notice=document.querySelector<HTMLElement>('#notice')!
-const key='ue.run.2'
 let noticeTimer=0
 function toast(message:string){
   notice.textContent=message
@@ -26,23 +27,17 @@ function toast(message:string){
   noticeTimer=window.setTimeout(()=>{notice.textContent=''},2400)
 }
 function fresh(){return run.newGame(crypto.getRandomValues(new Uint32Array(1))[0]!)}
-function load():run.Game{
-  try{
-    const v=JSON.parse(localStorage.getItem(key)??'null')
-    if(v?.version===2&&Array.isArray(v.team)&&v.team.length===12&&v.stages?.length)return v
-  }catch{toast('저장 기록을 열지 못했어. 새 탐사를 시작해.')}
-  return fresh()
-}
 function save(){
-  try{localStorage.setItem(key,JSON.stringify(g))}catch{toast('자동 저장을 사용할 수 없어. 이 탭을 유지해 줘.')}
+  if(!g)return
+  try{localStorage.setItem(saveKey,JSON.stringify(g))}catch{toast('자동 저장을 사용할 수 없어. 이 탭을 유지해 줘.')}
 }
 
 let tab=0
-let g=load(),selected=g.next,owner=0,painted=-1
+let g:run.Game|undefined,selected=0,owner=0,painted=-1
 let battle:Battle|undefined,paused=false,speed=1,targeting=-1,over=false
 let timeline:BattleClock|undefined
 let stageView:HTMLElement|null=null
-function resume(){
+function resume(g:run.Game){
   battle=start(g);timeline=new BattleClock(g,battle,motionDuration);paused=false;targeting=-1
 }
 function show(body:string){
@@ -94,7 +89,18 @@ document.addEventListener('error',e=>{
     if(img.getAttribute('src')!==fallback)img.src=fallback
   }else recoverImage(img)
 },true)
+function showTitle(){
+  dialog.close()
+  if(timeline)prepareMotions()
+  battle=undefined;timeline=undefined;stageView=null;g=undefined
+  if(painted!==0){paint(0);painted=0}
+  app.className='titleScreen'
+  delete app.dataset.tab
+  app.innerHTML=titleScreen(readSlot())
+  window.scrollTo(0,0)
+}
 function draw(){
+  if(!g)return
   const scene=g.floor+(g.phase==='battle'?10:0)
   if(painted!==scene){paint(g.floor,g.phase==='battle');painted=scene}
   app.dataset.tab=String(tab)
@@ -114,26 +120,50 @@ function draw(){
   const node=track?.querySelector<HTMLElement>('.selected')
   if(track&&node)track.scrollLeft=Math.max(0,node.offsetLeft-track.clientWidth*0.3)
 }
-function reset(){
-  g=fresh();battle=undefined;selected=0;speed=1;targeting=-1;paused=false
+function openRun(game:run.Game){
+  dialog.close()
+  g=game;selected=g.next;tab=0;owner=0;speed=1;targeting=-1;paused=false;over=false
+  battle=undefined
+  if(g.phase==='battle')resume(g)
+  draw()
+  window.scrollTo(0,0)
+}
+function confirmRestart(){
+  show('<h2>처음부터 시작할까?</h2><p>새 탐사를 시작하면 기존 저장 기록을 덮어써. 이전 탐사로 돌아갈 수 없어.</p><div class="row">'+button('close','취소')+button('new','처음부터 하기','primary')+'</div>')
 }
 function interact(action:string){
   const [cmd,arg]=action.split(':'),i=Number(arg)
+  if(cmd==='close'){dialog.close();return}
+  if(cmd==='title'){showTitle();return}
+  if(cmd==='continue'){
+    const saved=resumable(readSlot())
+    if(!saved){showTitle();return}
+    try{openRun(saved)}
+    catch{showTitle();toast('저장한 탐사를 불러오지 못했어.')}
+    return
+  }
+  if(cmd==='begin'||cmd==='new'){
+    if(cmd==='begin'){
+      const slot=readSlot()
+      if(resumable(slot)||slot.state==='invalid'){confirmRestart();return}
+    }
+    openRun(fresh());save();return
+  }
+  if(!g)return
   const before=g.phase, b=battle
   switch(cmd){
     case 'help':
       show(`<h2>탐사 안내</h2><p>전방 4칸 중 한 곳을 골라 전투 준비를 누르면 경로가 확정돼. 지나간 구역은 돌아갈 수 없고 각 층 끝의 보스를 처치해야 해.</p>
         <p>같은 인격을 사면 자동 동기화돼. 신규 인격은 수감자를 눌러 장착해 줘. 레벨은 전원 공통이야.</p>
         <p>금색 화살표가 마주치는 곳에서 합이 진행돼. 점선은 일방 공격이야. 발밑 막대는 체력, 노란 눈금은 흐트러짐 구간, 파란 선은 정신력이야. 하단 초상화를 눌러도 상세 정보를 볼 수 있어.</p>
-        <p>전투는 자동으로 진행돼. 아군이 스킬을 사용하면 해당 죄악 자원을 얻어. E.G.O에서 자원과 정신력 소모를 확인하고 적을 지정해. 유닛을 누르면 정보가 열리고 전투가 멈춰.</p>
+        <p>전투는 자동으로 진행돼. 스페이스 키로 일시정지하거나 재개하고, 숫자 키 1, 2, 4로 배속을 바꿀 수 있어. 아군이 스킬을 사용하면 해당 죄악 자원을 얻어. E.G.O에서 자원과 정신력 소모를 확인하고 적을 지정해. 유닛을 누르면 정보가 열리고 전투가 멈춰.</p>
         <p>사망한 인격은 전투가 끝나면 파손돼. 전멸해도 남은 인격으로 재도전할 수 있어. 철수는 코인을 내고 이번 전투를 되돌려.</p>
-        <p>현재 브라우저에 자동 저장돼. 전투 중 새로고침하면 이번 전투 시작 시점부터 다시 진행해.</p>`)
+        <p>Esc 키로 탐사 메뉴를 열 수 있어. 이미 열린 창이 있으면 그 창만 닫혀.</p>
+        <p>현재 브라우저에 자동 저장돼. 새로고침하면 타이틀 화면으로 돌아가. 전투 중이었으면 이어서 하기로 이번 전투 시작 시점부터 다시 진행해.</p>`)
       return
     case 'gallery':openGallery(i);return
-    case 'menu':show(`<h2>탐사 메뉴</h2><p>${g.floor+1}층　·　공통 레벨 ${run.level(g)}　·　${g.streak}연승</p>${button('gallery:'+galleryId,'인격 일러스트','accent')} ${button('restart','새 탐사 시작')}`);return
-    case 'restart':show('<h2>탐사를 다시 시작할까?</h2><p>기존 탐사 기록이 사라져.</p>'+button('new','새 탐사 시작','primary'));return
-    case 'new':reset();break
-    case 'close':dialog.close();return
+    case 'menu':show(`<h2>탐사 메뉴</h2><p>${g.floor+1}층　·　공통 레벨 ${run.level(g)}　·　${g.streak}연승</p>${button('gallery:'+galleryId,'인격 일러스트','accent')} ${button('title','타이틀 화면')} ${button('restart','새 탐사 시작')}`);return
+    case 'restart':confirmRestart();return
     case 'detail':show(briefing(g.stages[g.phase==='route'?selected:g.index]!));return
     case 'pick':selected=i;draw();return
     case 'tab':tab=i;draw();return
@@ -163,7 +193,7 @@ function interact(action:string){
     case 'launch':case 'alt':
       if(run.current(g).foes.length){
         run.launch(g)
-        if(g.phase==='battle')resume()
+        if(g.phase==='battle')resume(g)
       }else run.resolveVisit(g,cmd==='alt')
       break
     case 'advance':
@@ -172,7 +202,9 @@ function interact(action:string){
       if(g.phase==='route'||g.phase==='prep')battle=undefined
       break
     case 'pause':paused=!paused;break
-    case 'speed':speed=speed===4?1:speed*2;break
+    case 'speed':
+      speed=i===1||i===2||i===4?i:speed===4?1:speed*2
+      break
     case 'retreat':show(`<h2>전투에서 철수할까?</h2><p>${run.fee(g)}코인을 내고 전투 직전으로 되돌아가. 적과 아군의 상태가 모두 복구돼.</p>${button('withdraw','철수 확정','primary')}`);return
     case 'withdraw':run.retreat(g);battle=undefined;targeting=-1;break
     case 'log':if(b)show('<h2>전투 기록</h2>'+b.logs.map(t=>'<p>'+t+'</p>').join(''));return
@@ -208,6 +240,23 @@ function interact(action:string){
   if(g.phase!==before)window.scrollTo(0,0)
   save();draw()
 }
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+  if(e.key==='Escape'&&(g||dialog.open)){
+    // 브라우저의 기본 Esc 동작이 방금 연 메뉴를 닫지 않도록 한다.
+    e.preventDefault()
+    if(!e.repeat)interact(dialog.open?'close':'menu')
+    return
+  }
+  if(g?.phase!=='battle'||dialog.open)return
+  const pause=e.code==='Space'||e.key===' '
+  // 숫자열과 숫자패드의 숫자 입력을 동일하게 처리하고 Num Lock이 꺼진 방향키는 유지한다.
+  if(!pause&&e.key!=='1'&&e.key!=='2'&&e.key!=='4')return
+  if(e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.matches('input,textarea,select')))return
+  // 길게 눌러도 스크롤과 기본 버튼 동작은 막고, 처음 눌렀을 때만 전환한다.
+  e.preventDefault()
+  if(!e.repeat)interact(pause?'pause':'speed:'+e.key)
+})
 document.addEventListener('click',e=>{
   const el=(e.target as Element).closest<HTMLButtonElement>('button[data-do]')
   if(el&&!el.disabled)interact(el.dataset.do!)
@@ -222,7 +271,7 @@ let last=performance.now()
 function frame(now:number){
   const elapsed=Math.max(0,Math.min(100,now-last))
   last=now
-  if(g.phase==='battle'&&battle&&timeline&&!pressing&&!paused&&!dialog.open&&!document.hidden){
+  if(g?.phase==='battle'&&battle&&timeline&&!pressing&&!paused&&!dialog.open&&!document.hidden){
     const changed=timeline.advance(elapsed*speed*(targeting>=0?0.25:1))
     if(changed){
       if((g as run.Game).phase!=='battle'){save();targeting=-1}
@@ -232,7 +281,12 @@ function frame(now:number){
   }
   requestAnimationFrame(frame)
 }
-if(g.phase==='battle')resume()
-save();draw();requestAnimationFrame(frame)
+// 새 창, 새로고침, 브라우저의 뒤로 가기 캐시 복원 모두 타이틀에서 시작한다.
+window.addEventListener('pageshow',e=>{if(e.persisted)showTitle()})
+window.addEventListener('storage',e=>{
+  if(!g&&(e.key===saveKey||e.key===null))showTitle()
+})
+showTitle()
+requestAnimationFrame(frame)
 restoreArt().then(()=>{draw();if(dialog.open&&dialog.querySelector('.gallery'))openGallery(galleryId)})
   .catch(()=>toast('브라우저에 등록한 일러스트를 불러올 수 없어.'))
