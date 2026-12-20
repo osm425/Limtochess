@@ -79,7 +79,13 @@ test('파괴 불가로 남은 2번 코인은 속도 조건을 충족하면 한 �
   a.speed=10
   const red=identity(10111).steps[3]![0]!.effects!.find(i=>effects[i]!.key==='red'&&effects[i]!.coin===2)!
   ally.skill={...s,effects:[...s.effects!,red]}
-  expect(act().flatMap(x=>x.phase==='strike'?[[x.winner.unit.key,x.coin.index,x.coin.reuse,x.coin.cracked]]:[]))
+  const strikes=act().filter(x=>x.phase==='strike')
+  for(const hit of strikes.slice(1)){
+    expect(hit.coin.faces).toHaveLength(s.coins.length)
+    expect(hit.coin.faces[0]).toBe('skipped')
+    expect(hit.coin.faces[1]).toBe(hit.coin.head)
+  }
+  expect(strikes.map(x=>[x.winner.unit.key,x.coin.index,x.coin.reuse,x.coin.cracked]))
     .toEqual([[v.key,1,0,false],[a.key,2,0,true],[a.key,2,1,true]])
   expect(b.logs.filter(l=>l.includes('2코인 재사용'))).toHaveLength(1)
 })

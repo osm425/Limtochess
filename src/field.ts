@@ -2,7 +2,7 @@ import {stacks,statusName} from './core/status'
 import {activeMotion,counterMotion,paintMotion} from './art/attacks'
 import {artwork} from './illustrations'
 import {enemySprite} from './art/enemies'
-import {icon} from './icons'
+import {coinRow,icon} from './icons'
 import {available} from './core/ego'
 import {ego, range, type Skill} from './core/data'
 import type {Battle, Beat, Fighter, Exchange} from './core/battle'
@@ -44,9 +44,6 @@ function intentions(b:Battle,spots:Spot[]){
   return `<svg class="paths" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">${paths.reverse().join('')}</svg>`
 }
 
-function coins(skill:Skill,remaining:number){
-  return skill.coins.map((_,i)=>`<i class="${i>=remaining?'lost':''}"></i>`).join('')
-}
 function skillBanner(p:Exchange,m?:Beat,place=''){
   const clash=m?.phase==='clash'?m:undefined
   const strike=m?.phase==='strike'?m:undefined
@@ -60,13 +57,18 @@ function skillBanner(p:Exchange,m?:Beat,place=''){
   else if(strike)title=strike.winner.unit.enemy?'합 패배':'합 승리'
   else title='합'
   function skill(u:Fighter,s:Skill|undefined,right:boolean){
-    const hit=strike&&!strike.waiting&&strike.winner.unit===u?strike.coin:undefined
-    const detail=hit?`<span class="coinHit${hit.red?' redCoin':''}">${hit.index}코인 · ${hit.head?'앞면':'뒷면'}${hit.reuse?' ↻'+hit.reuse:''}${hit.critical?' ✦':''}</span>`:''
+    const hit=strike?.winner.unit===u?strike.coin:undefined
+    const faces=clash?(right?clash.rightFaces:clash.leftFaces)
+      :m?.phase==='rush'&&p.ally&&p.foe&&!p.guard?s?.coins.map(()=>'pending' as const)
+      :m?.phase==='windup'&&m.winner.unit===u?m.faces:hit?.faces
+    // 이번 합에서 사라진 마지막 코인만 판정 결과 위에 파괴 표시를 겹친다.
+    const brokenIndex=clash?(right?clash.rightCoins:clash.leftCoins):undefined
+    const label=hit?`${hit.index}코인${hit.reuse?' ↻'+hit.reuse:''}${hit.critical?' ✦':''}`:u.name
+    const detail=faces?`<span class="coinHit${hit?.red?' redCoin':''}">${coinRow(faces,brokenIndex)}<span>${label}</span></span>`:''
     const power=hit?String(hit.power):!s?'':clash?right?clash.ev:clash.av:strike?'':range(s).join('–')
-    const remaining=clash?(right?clash.rightCoins:clash.leftCoins):s?.coins.length??0
     const won=clash?(right?clash.ev>clash.av:clash.av>clash.ev):strike?.winner.unit===u
     return `<div class="skillWing ${right?'wingRight':''} ${won?'won':''}">
-      <div><small>${detail||u.name} ${s&&!strike?coins(s,remaining):''}</small>
+      <div><small>${detail||u.name} ${s&&!faces&&!strike?'<i class="combatCoin"></i>'.repeat(s.coins.length):''}</small>
       <b class="s${s?.sin}">${(!right&&p.ego)||s?.name||'공격 대상'}</b></div>
       <strong>${power|| (won?'✦':'')}</strong></div>`
   }

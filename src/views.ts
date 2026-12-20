@@ -10,7 +10,7 @@ import { chance } from './core/fighter'
 import { floors, names, attacks, types, rates, type Stage } from './core/content'
 import { current, deployed, equipped, fee, income, level, reserveCount, reserveLimit, shopTier, unavailable, type Game } from './core/game'
 import { living, type Battle, type Fighter } from './core/battle'
-import { icon as ic } from './icons'
+import { coinFace, coinRow, icon as ic } from './icons'
 
 export const pad=(n:number)=>String(n).padStart(2,'0')
 const gold=(n:number)=>`<span class="gold">${ic('coin')} ${n}</span>`
@@ -42,6 +42,9 @@ export function stockInfo(g:Game,b?:Battle){
   return `<h2>죄악 자원</h2>${stock(b?.energy??g.energy)}
   <p>아군이 일반 스킬을 사용할 때 해당 죄악 자원 1개를 얻어. 합에서 패배해도 획득하고, 무속성과 E.G.O는 제외돼.</p>
   <p>승리하면 남은 자원을 다음 전투로 가져가. 철수 또는 전멸 시 전투 직전 수량으로 돌아가.</p>
+  <p>합·공격 코인　${coinFace(true)} 앞면　${coinFace(false)} 뒷면<br>
+    합을 할 때마다 남은 코인을 다시 굴려. 빨간 빗금은 이번 합에서 깨진 코인이야.<br>
+    점선은 판정 전, 빗금은 생략된 코인이야. 재사용하면 같은 칸에 새 결과가 표시돼.</p>
   <p>정신력은 −45부터 +45까지 변하고, 앞면 확률은 50% + 정신력이야. −45로 턴을 시작하면 침식 또는 패닉이 발생해.</p>`
 }
 export function header(g:Game,b?:Battle){
@@ -219,9 +222,9 @@ export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:numb
   const status=paused?'일시정지':b.step==='start'?'합 배정':b.step==='end'?'턴 종료':m?.phase==='clash'?'합 진행':'행동 중'
   const hit=m?.phase==='strike'?m.coin:undefined
   const roll=m?.phase==='strike'&&hit?[
-    m.winner.unit.name,m.winner.skill.name,hit.index+'코인',
+    coinRow(hit.faces)+' '+hit.index+'코인',m.winner.unit.name,m.winner.skill.name,
     hit.cracked?'파괴 불가 · 파손':hit.red?'파괴 불가':'',
-    hit.reuse?'재사용 '+hit.reuse+'회':'',hit.head?'앞면':'뒷면',
+    hit.reuse?'재사용 '+hit.reuse+'회':'',
     hit.critical?'크리티컬':'','위력 '+hit.power,
     '피해 '+Object.values(b.last?.damage??{}).reduce((n,x)=>n+x,0)
   ].filter(Boolean).join(' · '):undefined

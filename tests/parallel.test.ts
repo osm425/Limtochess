@@ -44,6 +44,8 @@ test('동시 합은 자원을 한 번씩 얻고 짧은 합은 대기하며 두 �
   expect(clock.beats.map(m=>m.phase)).toEqual(['clash','clash'])
   const html=arena(g,b,false,1,-1,clock.beats)
   expect(html.match(/crossing rolling/g)).toHaveLength(2)
+  expect(html.match(/class="coinRow"/g)).toHaveLength(4)
+  expect(html.match(/합 패배로 파괴/g)).toHaveLength(2)
   expect(html.match(/onStage/g)).toHaveLength(2)
   clock.advance(100)
   expect(clock.beats[0]).toMatchObject({round:1,waiting:true})
@@ -129,6 +131,10 @@ test('1코인과 3코인의 동시 합은 짧은 공격이 끝난 뒤 타격과 
     expect(one!.hp).toBe(doneHp)
     expect(b.last?.damage[one!.key]===undefined).toBe(n>1)
     expect(beats[1]).toMatchObject({phase:'strike',coin:{index:n}})
+    const html=arena(g,b,false,1,-1,beats)
+    const lanes=html.split('class="coinRow"').slice(1).map(x=>x.split('</span>')[0]!)
+    expect(lanes.map(row=>row.match(/class="combatCoin /g)?.length)).toEqual([1,3])
+    expect(html.match(/aria-label="판정 전"/g)??[]).toHaveLength(3-n)
     expect(three!.hp).toBeLessThan(prev);prev=three!.hp
   }
   expect(n).toBe(3)

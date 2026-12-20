@@ -29,6 +29,30 @@ test('합을 한 번씩 판정하고 마지막 타격 시점까지 대상 체력
   expect(r.hp).toBe(hp-b.last!.damage[r.key]!)
   expect(action.next().done).toBe(true)
 })
+test('합마다 양쪽 실제 코인 결과를 표시하고 이번에 깨진 코인과 이전에 깨진 코인을 구분한다',()=>{
+  const {g,b}=setup()
+  const l=b.allies[0]!,r=b.foes[0]!
+  b.queue=[{ally:{unit:l,skill:{...l.skills[0]!,effects:[],base:42,coins:[2,-1]}},
+    foe:{unit:r,skill:{...r.skills[0]!,effects:[],base:1,coins:[0,0]}},target:l,guard:false}]
+  const action=playAction(g,b)
+  const rush=action.next().value
+  if(!rush)throw Error('접근 연출 누락')
+  expect(arena(g,b,false,1,-1,rush).match(/aria-label="판정 전"/g)).toHaveLength(4)
+  const rolls=[0,.99,.99,0, .99,0,.99]
+  b.rng=Object.assign(()=>rolls.shift()!,{clone:()=>b.rng})
+  const first=action.next().value,second=action.next().value
+  if(first?.phase!=='clash'||second?.phase!=='clash')throw Error('합 연출 누락')
+  expect(first.leftFaces).toEqual([true,false])
+  expect(first.rightFaces).toEqual([false,true])
+  expect(second.leftFaces).toEqual([false,true])
+  expect(second.rightFaces).toEqual([false,'skipped'])
+  expect(first.av-second.av).toBe(3)
+  const labels=(beat:typeof first)=>[...arena(g,b,false,1,-1,beat).matchAll(/class="combatCoin coinFace[^"]*" role="img" aria-label="([^"]+)"/g)].map(m=>m[1])
+  expect(labels(first)).toEqual(['앞면','뒷면','뒷면','앞면 · 합 패배로 파괴'])
+  expect(labels(second)).toEqual(['뒷면','앞면','뒷면 · 합 패배로 파괴','판정 생략'])
+  expect(rolls).toHaveLength(0)
+})
+
 test('전장에 배치한 전투원의 동작은 프레임 간격이 달라도 같은 결과로 끝난다',()=>{
   for(const dt of [16,65,371]){
     const {g,b,clock}=setup()
@@ -105,7 +129,7 @@ test('첫 타에 적을 처치하면 뒤 코인의 상태 소모와 모션을 �
   unit.state.now['마비']={power:3,count:1}
   const hits=[...playAction(g,b)].filter(x=>x.phase==='strike')
   expect(hits).toHaveLength(1)
-  expect(hits[0]).toMatchObject({coin:{index:1,final:true}})
+  expect(hits[0]).toMatchObject({coin:{index:1,final:true,faces:[expect.any(Boolean),'skipped','skipped']}})
   expect(unit.state.now['마비']?.power).toBe(2)
 })
 
@@ -117,11 +141,28 @@ test('앞면의 음수 위력도 누적하고 다음 타격 직전 정신력으�
   b.queue=[{ally:{unit,skill},target,guard:false}]
   b.rng=Object.assign(()=>.5,{clone:()=>b.rng})
   const seq=playAction(g,b)
-  seq.next();seq.next()
-  unit.sp=30
-  expect(seq.next().value).toMatchObject({coin:{index:1,head:true,power:23}})
-  unit.sp=-30
-  expect(seq.next().value).toMatchObject({coin:{index:2,head:false,power:23}})
-  unit.sp=30
-  expect(seq.next().value).toMatchObject({coin:{index:3,head:true,power:19}})
+  seq.next()
+  const windup=seq.next().value
+  expect(windup).toMatchObject({phase:'windup',faces:['pending','pending','pending']})
+  if(!windup)throw Error('공격 준비 누락')
+  expect(arena(g,b,false,1,-1,windup).match(/aria-label="판정 전"/g)).toHaveLength(3)
+  for(const [index,head,labels] of [
+    [1,true,['앞면','판정 전','판정 전']],
+    [2,false,['앞면','뒷면','판정 전']],
+    [3,true,['앞면','뒷면','앞면']]
+  ] as const){
+    unit.sp=head?30:-30
+    const hit=seq.next().value
+    expect(hit).toMatchObject({coin:{index,head,power:index===3?19:23}})
+    if(!hit||hit.phase!=='strike')throw Error('공격 코인 판정 누락')
+    const html=arena(g,b,false,1,-1,hit)
+    for(const area of ['coinHit','actionLog']){
+      const row=html.split('class="'+area)[1]!.split('</div>')[0]!
+      expect(row).toContain(`<i class="combatCoin coinFace${head?'':' hollow'}"`)
+      expect([...row.matchAll(/aria-label="([^"]+)"/g)].map(x=>x[1])).toEqual(labels)
+      expect(row.replace(/<[^>]+>/g,'')).not.toMatch(/앞면|뒷면/)
+      expect(row).toContain(index+'코인')
+    }
+  }
+  expect(windup).toMatchObject({faces:['pending','pending','pending']})
 })

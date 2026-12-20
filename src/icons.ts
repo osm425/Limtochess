@@ -1,3 +1,5 @@
+import type {CoinState} from './core/battle'
+
 const icons:Record<string,string>={
   normal:'M3 3l4 1 12 13-2 2L4 7zM14 20l6-6m-2 4 3 3M21 3l-4 1-4 4 3 3 4-4zM8 13l-4 4 3 3 4-4M4 14l6 6m-4-2-3 3',
   elite:'M3 4l4 4 5-6 5 6 4-4-2 13-7 5-7-5zM7 12l3 2m7-2-3 2m-2 2v2',
@@ -19,6 +21,15 @@ const icons:Record<string,string>={
   play:'M6 4v16l14-8z',map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
   brand:'M12 0l2 8 8-4-5 8 5 8-8-4-2 8-2-8-8 4 5-8-5-8 8 4zM12 8l2 4-2 4-2-4z',
 }
+export function coinFace(head:boolean,broken=false){
+  return `<i class="combatCoin coinFace${head?'':' hollow'}${broken?' broken':''}" role="img" aria-label="${head?'앞면':'뒷면'}${broken?' · 합 패배로 파괴':''}"></i>`
+}
+
+export function coinRow(faces:readonly CoinState[],brokenIndex?:number){
+  return `<span class="coinRow">${faces.map((face,i)=>typeof face==='boolean'?coinFace(face,i===brokenIndex):
+    `<i class="combatCoin coinFace ${face}" role="img" aria-label="${face==='pending'?'판정 전':'판정 생략'}"></i>`).join('')}</span>`
+}
+
 export function icon(name:string){
   return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`
 }
