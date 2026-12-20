@@ -89,8 +89,10 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
 .loss{position:absolute;bottom:75%;left:52%;z-index:70;pointer-events:none;font:italic 900 clamp(23px,4.6cqh,60px)/1 Georgia,serif;color:#fff1b0;text-shadow:1px 2px #ae270b,0 0 6px #581300;-webkit-text-stroke:.5px #742d10;opacity:clamp(0,calc(3 - 3*var(--drift)),1);transform:translate(-50%,calc(-10cqh*var(--drift)))}
 .loss small{display:block;font:700 clamp(10px,1.5cqh,16px) sans-serif;color:#ffcf7c;white-space:nowrap}
 .actionLog{position:absolute;bottom:var(--rail);width:100%;padding:.55vh 5vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;text-shadow:0 1px 4px #000;color:#ffe0a8;background:linear-gradient(90deg,transparent,#080d16cd 33%,#080d16cd 67%,transparent);font-size:clamp(12px,1.85vh,18px);pointer-events:none}
-.consoleRail{bottom:0;height:var(--rail);justify-content:space-between;border-top:1px solid #af814d;background:linear-gradient(#1e2228,#0c0d12 20%,#080a10)}
-.consoleRail .primary{min-width:12vw;min-height:46px;gap:6px}
+.consoleRail{display:grid;grid-template-columns:14% 1fr 14%;bottom:0;height:var(--rail);justify-content:space-between;border-top:1px solid #af814d;background:linear-gradient(#1e2228,#0c0d12 20%,#080a10)}
+.consoleRail>button{justify-self:start;white-space:nowrap}
+.consoleRail .primary{justify-self:end;min-width:12vw;min-height:40px}
+.lineUp button>.icon{position:absolute;right:1px;top:1px;width:clamp(11px,1.4vw,19px);height:auto;fill:#ffe2a1;color:#ffca5b;filter:drop-shadow(0 1px 2px #000);transform:skewX(9deg)}
 .lineUp{display:flex;gap:clamp(2px,.4vw,10px);align-items:center;justify-content:center;height:100%;flex:1;min-width:0;padding-inline:8px}
 .lineUp button{position:relative;min-width:0;min-height:0;flex:0 1 min(5vw,8.5vh);height:79%;padding:0;border:0;background:#9d7b50;border-radius:0;transform:skewX(-9deg);overflow:hidden}
 .lineUp .profile{width:calc(100% - 3px);height:calc(100% - 3px);border:0;border-radius:0;background:#12131b}
@@ -133,7 +135,7 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
   .field .skillWing strong{font-size:17px}
   .actor{min-width:9cqw}
   body:has(main.battle){--hud:70px;--rail:86px}
-  .consoleRail{flex-wrap:wrap;justify-content:space-between;align-content:center;gap:4px}
+  .consoleRail{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:4px}
   .lineUp{order:-1;flex-basis:100%;height:44px}
   .lineUp button{flex-basis:8vw}
   .battle .meters{padding:0}

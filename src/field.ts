@@ -3,7 +3,8 @@ import {activeMotion,counterMotion,paintMotion} from './art/attacks'
 import {artwork} from './illustrations'
 import {enemySprite} from './art/enemies'
 import {icon} from './icons'
-import {range, type Skill} from './core/data'
+import {available} from './core/ego'
+import {ego, range, type Skill} from './core/data'
 import type {Battle, Beat, Fighter, Exchange} from './core/battle'
 
 const unitHeight=18
@@ -152,8 +153,13 @@ export function field(b:Battle,targeting:number,beats:Beat[]){
     </div>`
 }
 export function lineUp(b:Battle,beats:Beat[]){
-  return `<div class="lineUp">${b.allies.map(u=>`<button data-do="unit:${u.key}" aria-label="${u.name} 상세" class="${!u.hp?'out':beats.some(m=>u===m.left||u===m.right)?'onStage':''}">
-    ${artwork(u.profile!,u.sync,'profile')}<i style="width:${100*u.hp/u.max}%"></i></button>`).join('')}</div>`
+  return `<div class="lineUp">${b.allies.map(u=>{
+    const ready=u.egos.some(id=>available(b,u,ego(id)))
+    const label=u.name+' · 상태 및 E.G.O'+(ready?' 사용 가능':'')
+    return `<button data-do="sinner:${u.key}" aria-label="${label}" title="${label}" class="${!u.hp?'out':beats.some(m=>u===m.left||u===m.right)?'onStage':''}">
+      ${artwork(u.profile!,u.sync,'profile')}${ready?icon('spark'):''}<i style="width:${100*u.hp/u.max}%"></i></button>`
+  }).join('')}</div>`
+
 }
 
 // 애니메이션은 게임 시계의 진행률만 사용한다. 부딪힌 순간은 다음 판정의 시작이다.

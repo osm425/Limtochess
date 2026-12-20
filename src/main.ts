@@ -6,7 +6,7 @@ import { reserve, start, type Battle } from './core/battle'
 import { names } from './core/content'
 import { ego, identity } from './core/data'
 import { canPay } from './core/ego'
-import { preview, egoMenu, stockInfo, arena, briefing, button, fighterInfo, header, inventory, odds, prep, result, route } from './views'
+import { preview, sinnerPanel, stockInfo, arena, briefing, button, fighterInfo, header, inventory, odds, prep, result, route } from './views'
 import { icon } from './icons'
 import {motionDuration,prepareMotions} from './art/attacks'
 import {BattleClock} from './core/clock'
@@ -156,7 +156,7 @@ function interact(action:string){
       show(`<h2>탐사 안내</h2><p>전방 4칸 중 한 곳을 골라 전투 준비를 누르면 경로가 확정돼. 지나간 구역은 돌아갈 수 없고 각 층 끝의 보스를 처치해야 해.</p>
         <p>같은 인격을 사면 자동 동기화돼. 신규 인격은 수감자를 눌러 장착해 줘. 레벨은 전원 공통이야.</p>
         <p>금색 화살표가 마주치는 곳에서 합이 진행돼. 점선은 일방 공격이야. 발밑 막대는 체력, 노란 눈금은 흐트러짐 구간, 파란 선은 정신력이야. 하단 초상화를 눌러도 상세 정보를 볼 수 있어.</p>
-        <p>전투는 자동으로 진행돼. 스페이스 키로 일시정지하거나 재개하고, 숫자 키 1, 2, 4로 배속을 바꿀 수 있어. 아군이 스킬을 사용하면 해당 죄악 자원을 얻어. E.G.O에서 자원과 정신력 소모를 확인하고 적을 지정해. 유닛을 누르면 정보가 열리고 전투가 멈춰.</p>
+        <p>전투는 자동으로 진행돼. 스페이스 키로 일시정지하거나 재개하고, 숫자 키 1, 2, 4로 배속을 바꿀 수 있어. 아군이 스킬을 사용하면 해당 죄악 자원을 얻어. 하단 초상화를 누르면 전투가 멈추고 해당 수감자의 상태와 E.G.O가 보여. 금색 별은 사용 가능한 E.G.O가 있다는 표시야. 각성이나 오버클록을 고른 뒤 적을 지정해. 전장 위 유닛을 누르면 상세 정보를 볼 수 있어.</p>
         <p>사망한 인격은 전투가 끝나면 파손돼. 전멸해도 남은 인격으로 재도전할 수 있어. 철수는 코인을 내고 이번 전투를 되돌려.</p>
         <p>Esc 키로 탐사 메뉴를 열 수 있어. 이미 열린 창이 있으면 그 창만 닫혀.</p>
         <p>현재 브라우저에 자동 저장돼. 새로고침하면 타이틀 화면으로 돌아가. 전투 중이었으면 이어서 하기로 이번 전투 시작 시점부터 다시 진행해.</p>`)
@@ -208,22 +208,27 @@ function interact(action:string){
     case 'retreat':show(`<h2>전투에서 철수할까?</h2><p>${run.fee(g)}코인을 내고 전투 직전으로 되돌아가. 적과 아군의 상태가 모두 복구돼.</p>${button('withdraw','철수 확정','primary')}`);return
     case 'withdraw':run.retreat(g);battle=undefined;targeting=-1;break
     case 'log':if(b)show('<h2>전투 기록</h2>'+b.logs.map(t=>'<p>'+t+'</p>').join(''));return
-    case 'ego':
-      if(targeting>=0){targeting=-1;break}
+    case 'cancelTarget':targeting=-1;over=false;break
+    case 'sinner':{
       if(!b)return
-      show(egoMenu(b));return
+      const u=b.allies.find(x=>x.key===arg)
+      if(u)show(sinnerPanel(b,u))
+      return
+    }
     case 'cast':case 'over':{
       if(!b)return
-      over=cmd==='over'
+      const isOver=cmd==='over'
       const e=ego(i)
-      if((over&&!canPay(b,e.overCost))||(!over&&e.awake.target.includes('피아식별불가  ·'))){
-        show('<h2>자동 대상 지정</h2><p>피아식별이 불가능하면 아군이 공격받을 수 있어. 예약 순간에 대상이 정해져.</p>'+button('auto:'+i,'예약 확정','primary'))
+      if((isOver&&!canPay(b,e.overCost))||(!isOver&&e.awake.target.includes('피아식별불가  ·'))){
+        show('<h2>자동 대상 지정</h2><p>피아식별이 불가능하면 아군이 공격받을 수 있어. 예약 순간에 대상이 정해져.</p>'+button((isOver?'autoOver:':'auto:')+i,'예약 확정','primary'))
         return
       }
-      targeting=i;break
+      over=isOver;targeting=i;break
     }
-    case 'auto':
-      if(b)reserve(b,ego(i).owner,i,b.foes.findIndex(u=>u.hp>0),over)
+    case 'auto':case 'autoOver':
+      if(b&&reserve(b,ego(i).owner,i,b.foes.findIndex(u=>u.hp>0),cmd==='autoOver')){
+        targeting=-1;toast(b.logs[0]!)
+      }else toast('지금은 예약할 수 없어.')
       break
     case 'unit':{
       if(!b)return
@@ -275,7 +280,7 @@ function frame(now:number){
     const changed=timeline.advance(elapsed*speed*(targeting>=0?0.25:1))
     if(changed){
       if((g as run.Game).phase!=='battle'){save();targeting=-1}
-      else if(targeting>=0&&!battle.allies.some(u=>u.hp&&u.egos.includes(targeting)))targeting=-1
+      else if(targeting>=0&&(!battle.foes.some(u=>u.hp)||!battle.allies.some(u=>u.hp&&u.egos.includes(targeting))))targeting=-1
       draw()
     }else if(stageView)animateField(stageView,timeline.progress,timeline.beats)
   }

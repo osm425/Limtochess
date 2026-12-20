@@ -173,23 +173,33 @@ export const fighterInfo=(u:Fighter)=>`${u.profile?artwork(u.profile,u.sync,'ful
   ${passiveList([...new Set(u.support?.map(e=>e.passive))])}
   ${u.skills.map(skillLine).join('')}${u.guard?skillLine(u.guard):''}${extraSkills(u.extra)}
   ${u.rules.length?'<h3>정신력 변동</h3>'+u.rules.map(r=>`<div>${r.event}　${r.value>0?'+':''}${r.value} ${r.extra?' · 추가 합당 '+r.extra+'%':''}</div>`).join(''):''}`
-export function egoMenu(b:Battle){
-  function row(u:Fighter,e:Ego){
+export function sinnerPanel(b:Battle,u:Fighter){
+  function row(e:Ego){
     const ready=available(b,u,e)
     const cost=paymentFor(u,e)
     const stable=canPay(b,e.overCost)
-    const why=b.used.includes(e.id)?'사용함':!canPay(b,cost)?'자원 부족':'행동 불가'
-    return `<div class="spell"><div class="row"><b>${u.name}　·　${e.name}</b>${tag(e.tier)}<small>SP ${u.sp}</small></div>
-      ${cost!==e.cost?'<p>닳아버린 긍지 999 · 각성 및 침식 자원 면제</p>':''}${stock(cost,false,b.energy)}${skillLine(e.awake)}${passiveList(e.passives)}
-      ${e.corrode?`<details><summary>침식 위험 ${Math.round(100*risk(u.sp-e.sp))}%　·　오버클록 정보</summary>
-        ${skillLine(e.corrode)}<p>${e.corrode.target} · 침식 SP −${e.rage}</p>
-        안정 비용 ${stock(e.overCost,false,b.energy)}<p>불안정 상태에서는 통상 자원으로 침식 스킬을 사용해. 피아식별 불가 시 아군도 대상이 될 수 있어.</p></details>`:''}
+    const why=!u.hp?'사망':b.used.includes(e.id)?'이번 턴 사용함':!canPay(b,cost)?'자원 부족':'행동 불가'
+    const danger=e.corrode?Math.round(100*risk(u.sp-e.sp)):0
+    return `<div class="spell"><div class="row">${tag(e.tier)}<b>${e.name}</b>${danger?`<small class="danger">침식 위험 ${danger}%</small>`:''}</div>
+      ${cost!==e.cost?'<small>닳아버린 긍지 999 · 각성 및 침식 자원 면제</small>':stock(cost,false,b.energy)}
       <div class="spellActions">${button('cast:'+e.id,ready?'각성 · SP −'+e.sp:why,'accent',!ready)}
-      ${e.corrode?button('over:'+e.id,(stable?'안정':'불안정')+' 오버클록 · SP −'+(stable?e.overSp:e.rage),stable?'':'danger',!ready||!canPay(b,e.cost)):''}</div></div>`
+      ${e.corrode?button('over:'+e.id,(stable?'안정':'불안정')+' 오버클록 · SP −'+(stable?e.overSp:e.rage),stable?'':'danger',!ready||!canPay(b,e.cost)):''}</div>
+      <details><summary>스킬 및 효과</summary><h3>각성 · SP −${e.sp}</h3>${skillLine(e.awake)}${passiveList(e.passives)}
+        ${e.corrode?`<h3>침식 · SP −${e.rage}</h3>${skillLine(e.corrode)}<p>${e.corrode.target}</p>
+        안정 오버클록 비용 ${stock(e.overCost,false,b.energy)}<p>불안정 상태에서는 통상 자원으로 침식 스킬을 사용해. 피아식별 불가 시 아군도 대상이 될 수 있어.</p>`:''}</details>
+    </div>`
   }
-  const list=living(b.allies).flatMap(u=>u.egos.map(ego).map(e=>({u,e})))
-  list.sort((a,z)=>Number(available(b,z.u,z.e))-Number(available(b,a.u,a.e)))
-  return `<h2>E.G.O 선택</h2><p>보유 / 필요 자원　·　각 E.G.O는 한 턴에 한 번만 예약할 수 있어.</p>${list.map(({u,e})=>row(u,e)).join('')}`
+  const list=u.egos.map(ego)
+  list.sort((a,z)=>Number(available(b,u,z))-Number(available(b,u,a)))
+  return `<div class="sinnerSummary">
+    ${artwork(u.profile!,u.sync,'profile')}
+    <div><h2>${u.name}</h2><small>${u.label}</small></div>
+    ${button('unit:'+u.key,'상세 정보')}
+  </div>
+  <div class="sinnerStats"><span>체력 <b>${u.hp} / ${u.max}</b></span><span>정신력 <b>${u.sp}</b></span><span>속도 <b>${u.speed}</b></span></div>
+  <h3 class="egoHeading">E.G.O ${list.length?'<small>보유 / 필요 자원 · 각 스킬은 턴당 1회</small>':''}</h3>
+  ${list.map(row).join('')||'<p>장착한 E.G.O가 없어.</p>'}
+  ${statusList(u)}`
 }
 function clashSummary(beats:Beat[]){
   const count=beats.length
@@ -205,7 +215,6 @@ function clashSummary(beats:Beat[]){
 }
 export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:number,active:Beat|Beat[]=[]){
   const beats=Array.isArray(active)?active:[active],m=beats[0]
-  const ready=living(b.allies).flatMap(u=>u.egos.map(ego).filter(e=>available(b,u,e))).length
   const stage=current(g)
   const status=paused?'일시정지':b.step==='start'?'합 배정':b.step==='end'?'턴 종료':m?.phase==='clash'?'합 진행':'행동 중'
   const hit=m?.phase==='strike'?m.coin:undefined
@@ -230,7 +239,7 @@ export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:numb
     <div class="consoleRail">
       ${button('retreat','철수 '+gold(fee(g)),'',g.coins<fee(g))}
       ${lineUp(b,beats)}
-      ${button('ego',targeting>=0?'선택 취소':ic('spark')+' E.G.O　'+ready,'primary',!living(b.foes).length)}
+      ${targeting>=0?button('cancelTarget','선택 취소','primary'):''}
     </div>
   </section>`
 }

@@ -246,10 +246,20 @@ td,th{border-bottom:1px solid var(--line);padding:8px 3px}
 .item>div{min-width:0}
 .skillLine{font-size:.85rem;color:#c8d3d9;line-height:1.65;margin:4px 0}
 summary{cursor:pointer;color:var(--gold);font-size:.9rem}
+.sinnerSummary,.sinnerStats,.egoHeading{display:flex;align-items:center;gap:12px}
+.sinnerSummary .profile{width:58px;height:58px}
+.sinnerSummary h2{margin:0}
+.sinnerSummary button{flex:none;margin-left:auto;padding:6px 10px}
+.sinnerStats{justify-content:space-around;background:#090f15;padding:10px 4px;margin:14px 0;font-size:.86rem;color:var(--muted);gap:4px}
+.sinnerStats b{color:var(--blue);margin-left:3px}
+.egoHeading{color:var(--gold);margin:16px 0 8px}
+.egoHeading small{font-weight:400;letter-spacing:0}
+.spell>details{margin-top:10px}
+.spell>details>summary{font-size:.8rem;color:var(--muted)}
 .spell{border-top:1px solid var(--line);padding:12px 0}
 .spell .row b{margin-right:auto}
 .spellActions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
-.spellActions button{flex:1;white-space:nowrap}
+.spellActions button{flex:1;white-space:nowrap;padding-inline:8px}
 #notice:not(:empty){max-width:90%;white-space:normal}
 @media(max-width:1320px){
  .compact .sin{padding:3px 2px}
