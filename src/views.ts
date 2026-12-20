@@ -208,8 +208,16 @@ export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:numb
   const ready=living(b.allies).flatMap(u=>u.egos.map(ego).filter(e=>available(b,u,e))).length
   const stage=current(g)
   const status=paused?'일시정지':b.step==='start'?'합 배정':b.step==='end'?'턴 종료':m?.phase==='clash'?'합 진행':'행동 중'
-  const log=beats.length>1?clashSummary(beats):m&&m.phase!=='strike'?
-    m.left.name+'　'+(m.guard?'수비':m.ally&&m.foe?'→←':m.ally?'→':'←')+'　'+m.right.name:b.logs[0]
+  const hit=m?.phase==='strike'?m.coin:undefined
+  const roll=m?.phase==='strike'&&hit?[
+    m.winner.unit.name,m.winner.skill.name,hit.index+'코인',
+    hit.cracked?'파괴 불가 · 파손':hit.red?'파괴 불가':'',
+    hit.reuse?'재사용 '+hit.reuse+'회':'',hit.head?'앞면':'뒷면',
+    hit.critical?'크리티컬':'','위력 '+hit.power,
+    '피해 '+Object.values(b.last?.damage??{}).reduce((n,x)=>n+x,0)
+  ].filter(Boolean).join(' · '):undefined
+  const log=beats.length>1?clashSummary(beats):roll??(m&&m.phase!=='strike'?
+    m.left.name+'　'+(m.guard?'수비':m.ally&&m.foe?'→←':m.ally?'→':'←')+'　'+m.right.name:b.logs[0])
   return `<section class="combat">
     <div class="combatBar">
       <div class="roundNo"><small>TURN</small> ${pad(b.turn)}${b.blood!==undefined?`<small>혈찬 ${b.blood}</small>`:''}</div>

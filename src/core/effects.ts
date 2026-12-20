@@ -1,6 +1,6 @@
 import {formationSupport,beforeUse} from './followUps'
 import {heal,quota} from './unique'
-import {specialEffect,infliction} from './passiveEvents'
+import {specialEffect,infliction,grantPoise,gainThorns} from './passiveEvents'
 import {meets,multiplierFor,charging} from './conditions'
 import {applyImmediate,inflictBonus,initializeRounds,skillTriggers,specialFormation} from './skillTriggers'
 import {effects,tracking,ego,sins,type Effect,type Passive,type Skill} from './data'
@@ -9,6 +9,7 @@ import {burst,changeBlood,changeTremor,count,deluge,endStatuses,grant,hasForm,hu
 
 export type Context={
   user:Fighter;target:Fighter;skill?:Skill;incoming?:Skill;prisoner?:number;dry?:boolean;hitShield?:boolean;mods:Record<string,number>;spent:Record<string,number>
+  marked?:boolean;head?:boolean;newBreaks?:Fighter[];cracked?:boolean;reused?:boolean;red?:boolean;redCoins?:Set<number>;repeat?:string;plan?:Effect[]
   firstSlot?:boolean;lastSlot?:boolean;personalFirst?:boolean;advantage?:number;mainDamage?:number
   allHeads?:boolean;landed?:number;criticalHit?:boolean;rounds?:number;replaceRupture?:boolean;ego?:boolean;opposingEgo?:boolean
   seen:Set<number>;damage?:number;opponent?:Record<string,number>;won?:boolean;additional?:boolean
@@ -75,6 +76,14 @@ function recipients(b:Battle,u:Fighter,v:Fighter,r:Effect){
     const row=group.filter(x=>power(x,'충전'))
     return row.length?[row[Math.floor(b.rng()*row.length)]!]:[]
   }
+  if(r.sort==='firstCharged')return group.filter(x=>['충전','보존','맥동','표류 관성','생체 재료'].some(k=>power(x,k)||count(x,k))).slice(0,1)
+  if(r.sort==='firstAmmo')return group.filter(x=>x.state.limit.initialAmmo).slice(0,1)
+  if(r.sort==='taunt')return group.filter(x=>power(x,'도발치')).sort((x,y)=>power(y,'도발치')-power(x,'도발치')).slice(0,1)
+  if(r.sort==='loss')return group.filter(x=>x.state.round.hpLoss).sort((x,y)=>y.state.round.hpLoss!-x.state.round.hpLoss!).slice(0,1)
+  if(r.sort==='overPanic')return group.filter(x=>x.sp> -40).sort((x,y)=>x.sp-y.sp).slice(0,1)
+  if(r.sort==='fixer')return group.sort((x,y)=>Number(y.label.includes('해결사'))-Number(x.label.includes('해결사'))||x.speed-y.speed).slice(0,1)
+  if(r.sort==='thumb')return group.sort((x,y)=>Number(y.tags.includes('엄지'))-Number(x.tags.includes('엄지'))||y.speed-x.speed).slice(0,1)
+  if(r.sort==='bleed')return group.sort((x,y)=>power(y,'출혈')-power(x,'출혈')).slice(0,1)
   if(r.sort==='lowPoise')return group.filter(x=>power(x,'호흡')).sort((a,z)=>power(a,'호흡')-power(z,'호흡')).slice(0,1)
   if(r.sort==='guard')return group.filter(x=>b.queue.some(q=>q.ally?.unit===x&&q.guard))
   if(r.sort==='sane')return group.filter(x=>x.panicTurn!==b.turn).sort((a,z)=>a.sp-z.sp).slice(0,1)
@@ -100,6 +109,7 @@ function run(b:Battle,ctx:Context,at:string,coin:number,ids:number[],passive?:Pa
     const r=effects[id]!
     if(!passive&&at==='use'&&r.at==='end')u.state.end.push({id,target:v.key})
     if(r.at!==at||r.coin&&r.coin!==coin||!u.hp&&at!=='ownDeath')continue
+    if(r.coinState==='intact'&&ctx.cracked||r.coinState==='reused'&&!ctx.reused)continue
     if(ctx.additional&&(r.to!=='target'||r.mainOnly)&&!(at==='kill'&&r.formula==='흉통 처치'))continue
     if(!meets(b,ctx,r,coin)||!active(b,ctx,r))continue
     const name=r.randomStatus?['화상','출혈','진동','파열','침잠'][Math.floor(b.rng()*5)]!:r.key
@@ -108,6 +118,7 @@ function run(b:Battle,ctx:Context,at:string,coin:number,ids:number[],passive?:Pa
     const once=r.once==='battle'||r.once==='target'?-1:r.once==='turn'||r.once==='targetTurn'?b.turn:0
     if(once&&u.state.limit[limit]===once||r.once==='skill'&&ctx.seen.has(id))continue
     let n=r.amount*multiplierFor(b,u,r,ctx)
+    if((passive?.name==='의문'||passive?.name==='생명')&&passiveValue(u,'무책임')&&living(side(b,u)).every(x=>x===u||x.name===u.name))n*=2
     if(r.formula==='체력 우위 50당'){
       n=Math.max(0,Math.min(3,Math.floor((u.hp-v.hp)/50)))
       if(n)ctx.spent.healthClash=1
@@ -121,6 +132,7 @@ function run(b:Battle,ctx:Context,at:string,coin:number,ids:number[],passive?:Pa
     if(r.blood){
       const used=-changeBlood(b,-r.blood)
       u.state.bloodSpent+=used
+      if(used)gainThorns(b,u)
       ctx.spent['혈찬']=(ctx.spent['혈찬']??0)+used
       n=Math.floor(used/r.divisor!)
       if(used)b.logs.unshift(u.name+' · 혈찬 −'+used)
@@ -166,7 +178,7 @@ function run(b:Battle,ctx:Context,at:string,coin:number,ids:number[],passive?:Pa
     for(const dest of fromSupport&&['ally','all'].includes(r.to)?[u]:recipients(b,u,v,r)){
       if(r.when==='정신력 20 이상 적'&&dest.sp<20)continue
       if(r.unique&&dest.state.next[name])continue
-      if(!dest.hp&&name!=='최소 자원 2종'||r.burningOnKill&&!power(dest,'화상'))continue
+      if(!dest.hp&&name!=='최소 자원 2종'&&name!=='외형 사망'||r.burningOnKill&&!power(dest,'화상'))continue
       const label=(passive?passive.name+' · ':'')+dest.name+' · '
       if(r.variant){
         if(power(dest,'진동')){
@@ -183,6 +195,15 @@ function run(b:Battle,ctx:Context,at:string,coin:number,ids:number[],passive?:Pa
         continue
       }
       if(name==='침잠쇄도'){deluge(b,u,dest);continue}
+      if(!passive&&name==='충전'&&r.count&&dest===u&&n>0&&passiveValue(u,'초과 충전 역장')){
+        const excess=Math.max(0,count(u,name)+n-20-passiveValue(u,'충전 횟수 최대치'))
+        grant(u,'충전 역장',quota(u,'초과 충전 역장',excess,3),false,true)
+      }
+      if(!passive&&name==='경혈'&&dest===u&&ctx.skill&&u.skills.includes(ctx.skill)&&n>0&&passiveValue(u,'라만차 사망')){
+        const dead=side(b,u).filter(x=>!x.hp&&x.tags.includes('라만차랜드')).length
+        n+=dead>=3?3:dead?1:0
+      }
+      if(!passive&&ctx.spent.ruptureCombo&&name==='파열'&&r.count&&n>0&&dest!==u)continue
       let amount=r.drain?Math.floor((ctx.damage??0)*n/100):n
       if(name==='진동'&&r.to==='target'&&u!==dest&&hasForm(u,'태엽감기')&&n>0){
         spend(u,'진동',1,true)
@@ -226,7 +247,15 @@ function run(b:Battle,ctx:Context,at:string,coin:number,ids:number[],passive?:Pa
           break
         case '정신력':adjust(dest,amount);break
         case '정신력 회복':adjust(dest,Math.max(0,amount-power(dest,'정신력 회복 감소')));break
-        case '정신력 감소':adjust(dest,-amount);break
+        case '정신력 감소':{
+          const prior=dest.sp
+          adjust(dest,-amount)
+          if(passiveValue(dest,'정신력 하한')&&(fromSupport||!passive&&ctx.skill&&u===dest&&u.skills.includes(ctx.skill)))dest.sp=Math.max(dest.sp,Math.min(prior,-40))
+          else if(u.enemy!==dest.enemy&&dest.sp<=-45&&passiveValue(dest,'정신 피해 생존')&&(dest.state.round.mindSaved||!dest.state.limit.mindSaved)){
+            dest.state.round.mindSaved=dest.state.limit.mindSaved=1;dest.sp=-44
+          }
+          break
+        }
         case '체력 회복':{
           const prior=dest.hp
           heal(dest,amount)
@@ -267,11 +296,18 @@ function run(b:Battle,ctx:Context,at:string,coin:number,ids:number[],passive?:Pa
           if(amount<0&&dest===u){
             const used=pay(u,name,-amount,r.count)
             ctx.spent[name]=(ctx.spent[name]??0)+used
+            if(name==='가속탄'&&used&&passiveValue(u,'가속탄 호흡'))grantPoise(u,2*used,2*used)
             amount=-used
           }else{
             if(dest!==u&&dest.enemy===u.enemy&&amount>0&&/증가|신속|보호|강화|호흡|충전/.test(name)&&passiveValue(u,'선물 보답')&&quota(u,'선물 보답',1,5)){
               const pool=living(u.enemy?b.allies:b.foes)
               if(pool.length)grant(pool[Math.floor(b.rng()*pool.length)]!,['화상','출혈','진동','파열','침잠'][Math.floor(b.rng()*5)]!,1,false,false,u)
+            }
+            if(name==='호흡'&&dest===u&&!passive&&ctx.skill&&amount>0&&passiveValue(u,'검계 호흡 나눔')){
+              const blade=side(b,u).filter(x=>x.tags.includes('검계'))
+              const n=blade.length>=6?2:1
+              for(const x of living(blade).filter(x=>x!==u).sort((a,z)=>power(a,'호흡')-power(z,'호흡')).slice(0,2))
+                grant(x,'호흡',n,!!r.count,r.next,u)
             }
             const prior=name==='잔향'?power(dest,name):0
             grant(dest,name,amount,r.count,r.next,u)
@@ -294,10 +330,16 @@ function run(b:Battle,ctx:Context,at:string,coin:number,ids:number[],passive?:Pa
 export function fire(b:Battle,ctx:Context,at:string,coin=0){
   if(at==='use'){
     const u=ctx.user
+    if(!u.enemy&&u.tags.includes('약지')&&quota(u,'조망 사용'))for(const x of living(b.allies))if(passiveValue(x,'조망 소모'))spend(x,'조망')
+    if(!u.enemy&&quota(u,'승기 사용'))for(const x of living(b.allies))if(passiveValue(x,'승기 연계'))grant(x,'승기',1)
+    if(ctx.skill&&ctx.skill.type>=0)u.state.round.inAttack=1
+    if(ctx.skill&&u.skills.includes(ctx.skill))u.state.round.basicAttack=1
     beforeUse(b,ctx)
     u.state.limit.skills=(u.state.limit.skills??0)+1
     if(ctx.skill===u.guard)u.state.round.defended=1
   }
+  if(at==='win'&&!ctx.user.enemy&&/쐐기 사무소|새벽 사무소/.test(ctx.user.tags)&&quota(ctx.user,'승기 승리'))
+    for(const x of living(b.allies))if(passiveValue(x,'승기 연계'))grant(x,'승기',2)
   if(at==='hit'||at==='kill'){
     ctx.user.state.round.hit=1
     ctx.user.state.lastTarget=ctx.target.key
@@ -313,6 +355,7 @@ export function fire(b:Battle,ctx:Context,at:string,coin=0){
   for(const {id,passive} of ctx.user.support??[])run(b,ctx,at,coin,[id],passive,true)
   for(const p of ctx.user.live??[])run(b,ctx,at,coin,p.effects,p)
   if(ctx.user.hp)skillTriggers(b,ctx,at,coin)
+  if(at==='after'){delete ctx.user.state.round.inAttack;delete ctx.user.state.round.basicAttack;delete ctx.user.state.round.rushSkill}
 }
 export function activateEgo(u:Fighter,id:number){
   if(u.state.ego.includes(id))return
@@ -349,6 +392,7 @@ export function enterCombat(b:Battle){
   for(const u of [...b.allies,...b.foes]){
     u.state.limit.initialMax=u.max
     u.live=u.passives.filter(p=>!p.support&&resourceReady(b,p))
+    if(passiveValue(u,'검 봉인 해제'))grant(u,'달아오르는 재미',1)
     if(u.profile===10415){
       const min=Math.min(3,Math.floor(living(b.allies).filter(a=>a.tags.includes('거미집')).length/3))
       u.state.limit.webMin=min
@@ -357,6 +401,7 @@ export function enterCombat(b:Battle){
     initializeRounds(u)
     if(u.profile)grant(u,'탄환',initialAmmo[u.profile]??0)
     for(const p of u.passives)if(!p.support)run(b,context(u,u),'entry',0,p.effects,p)
+    u.state.limit.initialAmmo=power(u,'탄환')
   }
 }
 export function openTurn(b:Battle){
@@ -366,6 +411,12 @@ export function openTurn(b:Battle){
     if(sin!==undefined&&sin>=0)res[sin]!++
   }
   b.resonance=res
+  for(const q of b.queue){
+    const m=q.ally
+    if(!m||q.guard||![10316,11017].includes(m.unit.profile??0))continue
+    const partner=m.unit.profile===10316?11017:10316
+    if(b.queue.some(t=>!t.guard&&t.ally?.unit.profile===partner&&t.ally.skill.sin===m.skill.sin))m.unit.state.round.wedge=1
+  }
   // 편성 순으로 슬롯을 정하고, 같은 인격 안에서는 행동 예약 순서를 유지한다.
   const panel=b.queue.filter(q=>q.ally&&!q.follow).sort((x,y)=>x.ally!.unit.owner-y.ally!.unit.owner)
   for(const [i,q] of panel.entries()){
@@ -380,17 +431,32 @@ export function openTurn(b:Battle){
     }
     u.state.round.focus=targets.length
     u.state.round.attackers=new Set(targets.map(q=>u.enemy?q.ally?.unit:q.foe?.unit)).size
+    const ratio=u.hp/u.max
+    u.state.round.hpLoss=Math.max(0,(u.state.limit.turnHp??ratio)-ratio)
+    u.state.limit.turnHp=ratio
+    u.state.round.startHp=u.hp
     u.support=[]
     if(u.profile===10913){delete u.state.now['가호'];delete u.state.now['절망']}
     u.live=u.passives.filter(p=>!p.support&&resourceReady(b,p))
     if(u.live.some(p=>p.name==='기계 정신'))u.sp=0
     for(const id of u.state.ego)u.live.push(...ego(id).passives)
   }
+  const dawn=b.allies.find(x=>passiveValue(x,'정오 동료'))
+  const partner=b.allies.find(x=>x.hp&&x.profile===11009)
+  if(dawn&&partner){
+    const key=dawn.hp?'정오':'고독한 정오'
+    delete partner.state.now[dawn.hp?'고독한 정오':'정오']
+    if(!power(partner,key))grant(partner,key,1)
+  }
   // 사망한 인격의 서포트만 다음 턴부터 원래 아군에게 연결한다.
   for(const u of b.allies){
     if(!u.state.dead||u.state.dead>=b.turn)continue
     for(const p of u.passives){
       if(!p.support||!resourceReady(b,p))continue
+      if(p.name==='일벌'){
+        if((u.state.limit.worker??0)>=2)continue
+        u.state.limit.worker=(u.state.limit.worker??0)+1
+      }
       for(const id of p.effects){
         const r=effects[id]!
         const group=recipients(b,u,u,{...r,to:r.to==='all'?'all':'ally'})
@@ -399,11 +465,54 @@ export function openTurn(b:Battle){
     }
   }
   for(const u of living([...b.allies,...b.foes])){
+    if(passiveValue(u,'흑운회 사망 강화')){
+      const dead=side(b,u).filter(x=>!x.hp&&x.tags.includes('흑운회')).length
+      grant(u,'참격 위력 증가',dead)
+      if(dead>=3&&!power(u,'임전'))grant(u,'임전',1)
+    }
+    if(passiveValue(u,'일벌 정신력')){
+      const slots=b.queue.filter(q=>q.ally&&!q.guard&&!q.cast&&!q.follow)
+      if(slots.length&&slots.every(q=>q.ally!.skill.type===1))u.state.round.workerMorale=1
+    }
+    if(u.skills.some(charging)&&living(side(b,u)).some(x=>passiveValue(x,'충전 진형')))u.state.round.chargedTeam=1
+    if(u.state.limit.ampWeak)grant(u,'취약',1)
+    if(u.state.limit.undying===b.turn-1&&passiveValue(u,'불사전 회복')){
+      heal(u,u.max*Math.min(49,20+power(u,'화상'))/100)
+      delete u.state.now['화상']
+    }
+    if(passiveValue(u,'밀랍날개 각성')&&u.sp>=40&&!power(u,'불안정 E.G.O')){
+      adjust(u,-20);grant(u,'불안정 E.G.O',1);grant(u,'불안정한 격정',1);u.stagger=0
+    }
     if(u.state.limit.rework){
       if(b.turn>=u.state.limit.rework)hurt(b,u,u.hp+power(u,'보호막'),u,'마지막 개조')
       else for(const k of ['공격 위력 증가','수비 위력 증가','신속'])grant(u,k,3)
     }
     if(u.state.limit.pendingSP){adjust(u,u.state.limit.pendingSP);delete u.state.limit.pendingSP}
+  }
+  if(living(b.allies).some(x=>passiveValue(x,'중지 수비')))for(const q of b.queue){
+    if(q.guard&&q.ally?.unit.tags.includes('중지'))q.ally.unit.state.round.cover=1
+  }
+  for(const u of living(b.allies)){
+    if(u.state.limit.ridden&&!u.state.limit.mounted&&power(u,'듀라한')){
+      u.state.limit.mounted=1;adjust(u,-5);u.stagger=0
+    }
+    if(passiveValue(u,'검 봉인 해제')&&(res[6]??0)>=6)u.state.round.unseal=1
+    if(passiveValue(u,'조망 소모')&&!power(u,'조망')&&!u.state.limit.closed){
+      const first=panel.find(q=>q.ally?.unit===u&&!q.guard&&!q.cast)
+      const close=Object.values(u.extra??{}).find(s=>s.name.startsWith('폐장'))
+      if(first&&close){first.ally={unit:u,skill:close};u.state.limit.closed=1}
+    }
+    const terminal=passiveValue(u,'단말기 지령')
+    if(!terminal&&!passiveValue(u,'쪽지 지령'))continue
+    if(u.stagger===b.turn||u.panicTurn===b.turn)continue
+    const pool=living(b.foes)
+    if(!pool.length)continue
+    grant(pool[Math.floor(b.rng()*pool.length)]!,'지령 대상',1,false,false,u)
+    const stage=terminal?(power(u,'해금 - III')?3:power(u,'해금 - II')?2:power(u,'해금 - I')?1:0):Math.floor(power(u,'지령의 가호')/3)
+    grant(u,(terminal?'지령[단말기] ':'지령[쪽지] ')+['I','II','III','IV'][stage],1)
+    const own=panel.filter(q=>q.ally?.unit===u&&!q.guard&&!q.cast)
+    if(stage>=2)own.sort((a,z)=>Number(z.ally!.skill===u.skills[2])-Number(a.ally!.skill===u.skills[2]))
+    for(const q of own.slice(0,2))q.marked=true
   }
   turnEvent(b,'start')
   specialFormation(b)
@@ -423,13 +532,15 @@ export function closeTurn(b:Battle){
   b.logs.length=Math.min(100,b.logs.length)
 }
 export function ruleText(r:Effect){
+  if(r.at==='coinPlan')return (r.coin?'코인 '+r.coin+' · ':'')+r.description
   const trigger:Record<string,string>={ownDeath:'사망',breakOrKill:'흐트러짐 또는 처치',breakHit:'흐트러짐 유발',constant:'상시',entry:'전투 진입',inflict:'부여 시 추가',use:'사용',start:'전투 시작',end:'턴 종료',hit:'적중',head:'앞면 적중',tail:'뒷면 적중',critical:'크리티컬',coin:'코인 시작',win:'합 승리',lose:'합 패배',attack:'공격 전',clash:'합 시작',after:'공격 종료',hurt:'피격',kill:'처치',death:'아군 사망',burst:'진동 폭발',evade:'회피',block:'방어',winHit:'합 승리 후 적중'}
   const to:Record<string,string>={pair:'본인과 아군 1명',target:'대상',self:'본인',all:'아군 전체',enemies:'적 전체',both:'양측',ally:'아군',randomEnemy:'무작위 적',mermaids:'연결된 인어',blade:'검계 아군',white:'백화 아군',kuro:'흑운회 아군',charged:'충전 아군',neighbors:'양 옆 아군',lowestBurn:'화상이 적은 적',others:'본인 외 전원',lastAttacker:'마지막 공격자'}
   const second=r.second?' + '+(r.selfSecond?'본인 ':'대상 ')+r.second:''
   const cond=r.cond?(r.selfCond?'본인 ':'대상 ')+r.cond+second+' '+(r.field??'')+' '+(r.op??'=')+' '+r.threshold+' · ':''
   const pay=r.pay?r.pay+(r.payCount?' 횟수':'')+' '+r.price+' 소모 · ':''
+  const state=r.coinState==='intact'?'파괴되지 않고 ':r.coinState==='reused'?'재사용 ':''
   const effect=r.variant?'진동 - '+r.variant+(r.mix?' 얽힘':' 변환'):r.key+(r.count?' 횟수':'')+(['진동 폭발','침잠쇄도'].includes(r.key)?'':(r.amount>0?' +':' ')+r.amount+(r.percent?'%':''))
   const scale=r.scale?(r.selfScale?'본인 ':'대상 ')+r.scale+second+' '+(r.scaleField??'')+' '+r.divisor+'당 '+(r.cap?'(최대 '+r.cap+') ':''):''
   const note=[r.battleLimit?'전투당 '+r.battleLimit+'회':'',r.turnLimit?'턴당 '+r.turnLimit+'회':'',r.when,r.formula,r.kindId!==undefined?['참격','관통','타격'][r.kindId]:'',r.sinId!==undefined?sins[r.sinId]:'',r.resScale!==undefined?sins[r.resScale]+' 공명 '+r.divisor+'당':'',r.blood?'혈찬 최대 '+r.blood+' 소모 · '+r.divisor+'당':'',r.starving?'혈찬 미소모 시':'',r.sort==='ammo'?'탄환이 가장 적은 아군의 탄환 소모 스킬':'',r.spotter?'마침표 사무소 또는 호흡 횟수 5 미만이면 턴당 1회 +4':'',r.burningOnKill?'주 대상 처치 시 화상 보유 적':'',r.maxRes?'최대 공명 수에 비례':'',r.addRes!==undefined?sins[r.addRes]+' 공명 수 추가':'',r.faster?'속도 차이 ≥ '+r.faster:'',r.spent?r.spent+' 소모 시':'',r.plain?'일반 진동':'',r.absent?r.absent+' 없음':'',r.resonance!==undefined?sins[r.resonance]+' 공명':'',r.once?({turn:'턴당 1회',skill:'스킬당 1회',target:'대상당 1회',targetTurn:'대상당 턴당 1회',battle:'전투당 1회'} as Record<string,string>)[r.once]:''].filter(Boolean).join(' · ')
-  return (note?note+' · ':'')+(r.coin?'코인 '+r.coin+' · ':'')+(trigger[r.at]??r.at)+' · '+cond+pay+scale+(r.next?'다음 턴 ':'')+to[r.to]+(r.n?' '+r.n+'명':'')+' '+(r.drain?'피해량의 '+r.amount+'% '+r.key:effect)+(r.chance?' ('+r.chance+'%)':'')+(tracking.has(r.key)?' · 수치만 적용':'')
+  return (note?note+' · ':'')+(r.coin?'코인 '+r.coin+' · ':'')+state+(trigger[r.at]??r.at)+' · '+cond+pay+scale+(r.next?'다음 턴 ':'')+to[r.to]+(r.n?' '+r.n+'명':'')+' '+(r.drain?'피해량의 '+r.amount+'% '+r.key:effect)+(r.chance?' ('+r.chance+'%)':'')+(tracking.has(r.key)?' · 수치만 적용':'')
 }

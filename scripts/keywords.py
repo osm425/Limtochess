@@ -2,6 +2,7 @@
 from collections import Counter
 import re
 from passive_rules import PASSIVE_LINES
+from compound_passives import COMPOUND
 from traits import extra_skill,extra_passive,UNIQUE,AMMO
 
 rules=[]
@@ -59,6 +60,7 @@ def compile_line(line,coin,passive):
     s=re.sub(r'\s+',' ',s).replace('다음턴','다음 턴')
     if not s or s.startswith(('파괴 불가 코인','도감에 별도','합 불가','코인 색상','피아식별불가')):return []
     if passive:
+        if s in COMPOUND:return COMPOUND[s]
         if s in PASSIVE_LINES:return PASSIVE_LINES[s]
         extra=extra_passive(s)
         if extra:return extra
@@ -331,6 +333,16 @@ def compile_line(line,coin,passive):
         result.append(effect)
     return result
 
+from coin_rules import COIN_RULES, marker
+
+def register(items):
+    for rule in items:
+        k=tuple(sorted(rule.items()))
+        if k not in index:
+            index[k]=len(rules)
+            rules.append(rule)
+        yield index[k]
+
 def compile_text(text,coin=0,passive=False,source=''):
     out=[]
     parent=''
@@ -338,6 +350,16 @@ def compile_text(text,coin=0,passive=False,source=''):
     for raw in str(text).splitlines():
         line=raw.strip()
         if not line or line in ('-','—','사용 →','적중 →'):continue
+        if not passive and coin and line.startswith('파괴 불가 코인'):
+            if 'red' not in [rules[i]['key'] for i in out]:
+                out.extend(register([marker('red',coin,'파괴 불가 코인')]))
+            if line=='파괴 불가 코인':continue
+        if not passive and line in COIN_RULES:
+            out.extend(register([marker(COIN_RULES[line],coin,line)]))
+            compiled_count[line]+=1
+            if line.startswith('적중 → 체력 회복 +15.'):line='적중 → 체력 회복 +15'
+            elif line.startswith('적중 → 진동 폭발진동'):line='적중 → 진동 폭발'
+            else:continue
         if source=='10917 1' and '두 가위 부여' in line:continue  # 아군 지원 분기
         if source=='재회[再会]' and line=='- 얽힘 획득 +1':continue  # 거미집 아군 사망 시 처리
         if source.startswith('11016 ') and ('상한 10 소모하고 가중치' in line or '끊임없는 허기 모두 소모' in line):continue
@@ -352,6 +374,9 @@ def compile_text(text,coin=0,passive=False,source=''):
         elif not raw.strip().startswith('- '):parent=''
         if passive and line=='전투 중 누적으로 본인 보존 횟수를' and '우스티드 원단' in text:
             compiled=[dict(at='constant',key='누적 원단 소모',amount=5,to='self'),dict(at='constant',key='누적 보존 소모',amount=10,to='self')]
+        elif not passive and line.startswith(('재사용 적중 → ','파괴되지 않고 적중 → ')):
+            guard='reused' if line.startswith('재사용') else 'intact'
+            compiled=[{**r,'coinState':guard} for r in compile_line('적중 → '+line.split('→ ',1)[1],coin,False)]
         else:compiled=compile_line(line,coin,passive)
         if not compiled:
             if '대상이 마침표 사무소 인격이거나, 대상 호흡 횟수가 < 5' in line and any(rules[i].get('spotter') for i in out):continue
@@ -364,11 +389,7 @@ def compile_text(text,coin=0,passive=False,source=''):
             if rule.get('starving'):
                 cost=next((rules[i] for i in reversed(out) if rules[i].get('blood')),None)
                 if cost and cost['at']=='start':rule['at']='start'
-            k=tuple(sorted(rule.items()))
-            if k not in index:
-                index[k]=len(rules)
-                rules.append(rule)
-            out.append(index[k])
+            out.extend(register([rule]))
     return out
 
 def passive(name,text,cond='',sync='Ⅰ–Ⅳ',support=False):
@@ -379,9 +400,12 @@ def passive(name,text,cond='',sync='Ⅰ–Ⅳ',support=False):
 def tracking_only():
     # A named stack may be checked or spent by a skill without having its own trigger.
     direct=set(CORE+list(NUMBERS)+('진동 폭발|혈찬|무작위 상태|침잠쇄도|침잠 취약|파열 보호|보존|마비|속박|신속|취약|보호|보호막|광신|도발치|주시|저주|못|구더기|홍매화|부적|나비|흑염|저택의 메아리|차원 균열|충전 역장|장미 쐐기|K사 앰플|뱀 독|주살【독】|경청 형벌|체력 회복|체력 감소|정신력 회복|정신력 감소|흐트러짐 손상|흐트러짐 회복|받는 피해량').split('|'))
-    direct.update(UNIQUE+['꽃가위','햇살'])
+    direct.update(UNIQUE+['꽃가위','햇살','정신력','승기'])
+    direct.update(r['key'] for group in COMPOUND.values() for r in group)
     direct.update(r['key'] for group in PASSIVE_LINES.values() for r in group if r['key'] not in ('약자','지끈거리는 기억','햇살'))
     direct.update(['출혈 부여 강화','르누아르 우스티드 원단','고독','검흔[잔상]','공진','뇌진탕','무두질된 죄수','집중 사격','인력 충원'])
+    # passiveEvents.specialEffect에서 바로 실행하는 스킬 명령
+    direct.update(['블뢰 추가','색채 무작위','포박 개시','포박 추가','호령 전파'])
     direct.update(['패닉 회복','최후의 소음','응급 회복','저주 부적 소멸','강화 가위날','죄악 자원'])
-    keys={rule['key'] for rule in rules if rule['at']!='constant'}
+    keys={rule['key'] for rule in rules if rule['at'] not in ('constant','coinPlan')}
     return sorted(k for k in keys-direct if not k.endswith((' 증가',' 감소',' 약화',' 강화',' 취약',' 보호')))

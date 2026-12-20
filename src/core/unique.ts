@@ -4,6 +4,7 @@ import {adjust,living,type Fighter,type Battle} from './fighter'
 import {passiveValue,power as p,grant as add,count,spend,hurt,side,elemental} from './status'
 
 export const caps:Record<string,number>={
+  '작열 추진탄':15,'검은 신의 가호':100,'눈물 벼리기':3,'부당 수익':4,'12구산 연료':100,'과열 연료':100,'적진 주파':5,'사랑/증오':5,'월하청도':20,'도깨비팔':1,'앙갚음 대상':1,'새벽 사무소':3,'쐐기 사무소':3,
   산나비:20,죽은나비:20,'포자탄[기본]':10,'포자탄[산탄]':6,포자:15,'충성 페로몬':3,'붕괴 표식':1,
   '검흔[잔상]':100,'무두질된 죄수':6,공진:10,뇌진탕:2,'얽혀온 저주 부적':10,'다시 붙여진 저주 부적':15,시술:5,'경화 혈액':5,'황금 비법 소스':1,고양:5,끈질김:4,노쇠:1,연기:10,
   '작은 카르밀라':3,라브젝트:5,'깊은 상처':3,'한 모금':12,'진동 동화':1,'맞물리는 시간':3,
@@ -272,6 +273,14 @@ export function onRupture(b:Battle,u:Fighter,v:Fighter,raw:number){
 export function onDeath(b:Battle,u:Fighter){
   if(p(u,'포자'))for(const a of living([...b.allies,...b.foes]))if(passiveValue(a,'포자 사망 페로몬'))add(a,'충성 페로몬',1)
   const mates=living(side(b,u))
+  if(u.tags.includes('중지')&&mates.some(x=>passiveValue(x,'의리 사슬'))){
+    for(const a of mates)if(a.tags.includes('중지')&&quota(a,'의리 사슬')){
+      add(a,'공격 위력 증가',1);add(a,'공격 위력 증가',1,false,true)
+    }
+  }
+  for(const x of living(u.enemy?b.allies:b.foes))if(passiveValue(x,'처단의 기쁨')&&quota(x,'처단의 기쁨')){
+    add(x,'피해량 증가',1,false,true);add(x,'신속',1,false,true)
+  }
   if(p(u,'시선')&&mates.length){
     const other=mates.sort((a,z)=>p(a,'시선')-p(z,'시선'))[0]!
     add(other,'시선',p(u,'시선'))

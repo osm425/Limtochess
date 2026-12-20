@@ -18,28 +18,73 @@ export function motionKey(move?:Move,guard=false){
 
 export function activeMotion(beat:Beat){
   if(beat.phase!=='windup'&&beat.phase!=='strike')return
+  if(beat.phase==='strike'&&beat.waiting)return
   if(beat.ego&&beat.winner===beat.ally)return
   return motionKey(beat.winner)
 }
 
 export function counterMotion(beat:Beat){
-  if(beat.guard&&beat.left.hp>0&&beat.phase==='strike')return motionKey(beat.ally,true)
+  if(beat.guard&&beat.left.hp>0&&beat.phase==='strike'&&beat.coin.final&&!beat.waiting)return motionKey(beat.ally,true)
 }
 
 export function motionDuration(beat:Beat){
   const key=activeMotion(beat)
   if(!key)return
+  if(beat.phase!=='strike'&&beat.phase!=='windup')return
+  const total=beat.phase==='windup'?beat.total:beat.coin.total
   const parts=enemies.attacks[key]
-  if(parts){
-    const ms=parts.reduce((total,f)=>total+(f.ms||420),0)
-    const duration=Math.max(780,Math.min(2000,ms+280))
-    return beat.phase==='windup'?duration*.4:Math.max(duration*.6,counterMotion(beat)?1120:520)
-  }
   const slot=Number(key.at(-1))
-  return beat.phase==='windup'?330+slot*135:620+slot*125
+  const ms=parts?.reduce((sum,f)=>sum+(f.ms||420),0)??0
+  const duration=Math.max(780,Math.min(2000,ms+280))
+  const start=parts?duration*.4:330+slot*135
+  const finish=parts?Math.max(duration*.6,520):620+slot*125
+  if(beat.phase==='windup')return total<=1?start:Math.max(180,start*1.35/total)
+  if(!beat.coin.final)return Math.max(195,Math.min(480,(start+finish)/(total+.6)))
+  const recovery=total<=1?finish:Math.max(375,finish*1.35/total)
+  return counterMotion(beat)?Math.max(recovery,1120):recovery
 }
 
-type Pending={controller:AbortController;clip?:Clip|Awaited<ReturnType<typeof decodeEnemyTrack>>;ready:Promise<void>}
+type Track=Clip|Awaited<ReturnType<typeof decodeEnemyTrack>>
+const contacts=new WeakMap<Track,Map<number,number[]>>()
+// 원본 클립은 한 번만 해독하고, 각 구간의 중심 부근에서 가장 멀리 뻗은 자세를 고른다.
+export function contactTimes(track:Track,count:number){
+  if(count<=1)return [track.contact]
+  let cache=contacts.get(track)
+  if(!cache){cache=new Map();contacts.set(track,cache)}
+  const prior=cache.get(count)
+  if(prior)return prior
+  const points=Array.from({length:count},(_,i)=>(i+.5)/count)
+  const scores=points.map(()=>-Infinity)
+  for(const f of track.frames){
+    const t=f.start/track.time
+    const i=Math.floor(t*count),offset=Math.abs(t*count-i-.5)
+    if(i>=count||offset>.31)continue
+    const score=('reach' in f?f.reach:f.area.right)-.55*offset
+    if(score>scores[i]!){points[i]=t;scores[i]=score}
+  }
+  cache.set(count,points)
+  return points
+}
+
+export function motionProgress(track:Track,beat:Beat,t:number){
+  if(beat.phase==='windup')return t*contactTimes(track,beat.total)[0]!
+  if(beat.phase!=='strike')return 0
+  const {slot,total,repeat,final}=beat.coin
+  const times=contactTimes(track,total)
+  const start=times[slot]!
+  if(repeat){
+    // 현재 타격의 뒷동작과 준비 동작만 잇고 다음 코인의 타격 자세는 남겨 둔다.
+    const before=times[slot-1]??0,after=times[slot+1]??1
+    return t<.42?start+(after-start)*t:start-(start-before)*.66*(1-t)/.58
+  }
+  const next=times[slot+1]
+  // 조기 처치로 끝나면 뒤 코인의 타격 자세에 들어가기 전 기본 자세로 복귀한다.
+  if(final&&t>=.76)return 1
+  const end=next===undefined?1:final?start+(next-start)*.48:next
+  return start+(end-start)*(final?t/.76:t)
+}
+
+type Pending={controller:AbortController;clip?:Track;ready:Promise<void>}
 const clips=new Map<string,Pending>()
 
 async function loadMotion(key:string,signal:AbortSignal,pixelBudget:number){
@@ -112,7 +157,7 @@ function paint(el:HTMLElement,key:string,beat:Beat,t:number,counter:boolean){
     return
   }
   const {frames,time,contact}=entry.clip
-  const progress=counter?t/.8:beat.phase==='windup'?t*contact:contact+(1-contact)*t/.76
+  const progress=counter?t/.8:motionProgress(entry.clip,beat,t)
   if(progress>=1){
     canvas.classList.remove('playing')
     return

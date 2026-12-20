@@ -32,7 +32,7 @@ def ident(row, price, owner):
     key=int(row[5]['M'])
     stages=[{} for _ in range(4)]
     extra=[{} for _ in range(4)]
-    follow={'옆선 바깥에 박음선 두 줄 보이면 더블니들. 탈락!','황홀한 종말','라 보라시테(la voracité)','라 카스트라시옹(la castration)','패턴 따기','오려내기','필연쇄[必然殺]','빛바랜 믿음','눈물로 벼려낸 검으로','아르카나 티어 앤 피어스','퍼니싱 버니싱 피니싱','멈추지 않는 이야기','로직 아틀리에제 고속분쇄탄'}
+    follow={'심판!','포장을 뜯어볼까',"폐장 - 설치미술 제 1호 '여러분이 흩뿌린 살과 뼈가 객석이 되어'",'쐐기 대형 전개','발길질','전원, 처형이다!!',"흑풍마각월참 [黑風馬脚月斬]","연계","사출-정오","아류 산초 경혈 6식 - 채찍","아류 산초 경혈 8식 - 갈라지도록","산초류 경혈 오의 - 라 샹그레","악당은... 어디있어....?","내 머릿속에서 나가줘...","리버스드 비트 / 리버스드 아르카나 슬레이브","원 킥 - 쿠튀르 뮐티플","타오르는 일격","메르체","새벽녘",'옆선 바깥에 박음선 두 줄 보이면 더블니들. 탈락!','황홀한 종말','라 보라시테(la voracité)','라 카스트라시옹(la castration)','패턴 따기','오려내기','필연쇄[必然殺]','빛바랜 믿음','눈물로 벼려낸 검으로','아르카나 티어 앤 피어스','퍼니싱 버니싱 피니싱','멈추지 않는 이야기','로직 아틀리에제 고속분쇄탄'}
     sanity=[]
     passives=[]
     lines=defaultdict(list)
@@ -55,7 +55,7 @@ def ident(row, price, owner):
             sanity.append(dict(event=v['C'],value=numeric(v['E']),extra=20 if '20%' in note else 10 if '10%' in note else 0))
         if label=='추가' and v.get('C') in follow and 'M'in v:
             name=v['C']
-            sk=skill(name,v['D'],v['E'],v['F'],[v['G']]*v['H'],v['K']-65,v['L'],name in ('황홀한 종말','패턴 따기','오려내기','필연쇄[必然殺]','퍼니싱 버니싱 피니싱','멈추지 않는 이야기'))
+            sk=skill(name,v['D'],v['E'],v['F'],[v['G']]*v['H'],v['K']-65,v['L'],name in ('심판!','포장을 뜯어볼까','쐐기 대형 전개','발길질','연계','메르체','황홀한 종말','패턴 따기','오려내기','필연쇄[必然殺]','퍼니싱 버니싱 피니싱','멈추지 않는 이야기'))
             for step in kw.tiers(v['M']):
                 extra[step-1][name]={**sk,'effects':lines[step-1,name]}
         if 'M' not in v or not (label.startswith('스킬 ') or label=='수비'):

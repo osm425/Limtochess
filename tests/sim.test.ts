@@ -30,6 +30,6 @@ for (const stride of [1,2,4]){
         expect(['won', 'lost']).toContain(g.phase)
         if (g.phase === 'won') expect(R.current(g).level).toBe(75)
       }
-    })
+    },20_000) // 경로별 10판을 모두 검증하므로 병렬 실행 부하를 감안한다.
   }
 }

@@ -22,7 +22,7 @@ export interface Cast {
   user:Fighter; id:number; mode:'각성'|'침식'|'안정 오버클록'|'불안정 오버클록'
   targets:Fighter[]; payment:number[]; spent:number; enemyOnly:boolean; priority:string
 }
-export interface Action { firstSlot?:boolean;lastSlot?:boolean;personalFirst?:boolean;follow?:boolean; ally?:Move; foe?:Move; target:Fighter; guard:boolean; cast?:Cast }
+export interface Action { marked?:boolean;firstSlot?:boolean;lastSlot?:boolean;personalFirst?:boolean;follow?:boolean; ally?:Move; foe?:Move; target:Fighter; guard:boolean; cast?:Cast }
 export interface Battle {
   allies:Fighter[]; foes:Fighter[]; turn:number; step:'start'|'action'|'end'; queue:Action[]
   blood?:number;resonance?:number[]; shared?:boolean; predicting?:boolean

@@ -31,7 +31,7 @@ export async function decodeEnemyTrack(parts:EnemyPart[],signal:AbortSignal,pixe
     }
     time+=duration
   }
-  // 여러 구간도 한 번의 피해 판정만 갖는다.
+  // 단일 코인의 타격점이다. 다중 코인은 전체 트랙에서 구간별로 타격점을 찾는다.
   const score=(f:Frame)=>f.reach-.75*Math.abs(f.start/time-.52)
   const middle=frames.filter(f=>f.start>=time*.22&&f.start<=time*.78)
   const contact=middle.length?middle.reduce((a,b)=>score(a)>=score(b)?a:b).start/time:.5

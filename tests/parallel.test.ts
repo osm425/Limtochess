@@ -113,3 +113,23 @@ test('여러 전투의 동시 합과 순차 실행은 기록, 자원, 체력, �
     expect(a.rng()).toBe(b.rng())
   }
 })
+
+test('1코인과 3코인의 동시 합은 짧은 공격이 끝난 뒤 타격과 피해를 반복하지 않는다',()=>{
+  const {g,b}=setup()
+  const pair=b.queue[1]!
+  pair.ally!.skill={...pair.ally!.skill,coins:[2,2,2],effects:[]}
+  const [one,three]=b.foes
+  const frames=playGroup(g,b)
+  let n=0,doneHp=0,prev=three!.hp
+  for(const beats of frames){
+    if(beats[0]?.phase!=='strike')continue
+    n++
+    if(n===1)doneHp=one!.hp
+    expect(beats[0].waiting).toBe(n>1)
+    expect(one!.hp).toBe(doneHp)
+    expect(b.last?.damage[one!.key]===undefined).toBe(n>1)
+    expect(beats[1]).toMatchObject({phase:'strike',coin:{index:n}})
+    expect(three!.hp).toBeLessThan(prev);prev=three!.hp
+  }
+  expect(n).toBe(3)
+})

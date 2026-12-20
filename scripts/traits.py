@@ -12,6 +12,20 @@ def rule(at,key,amount=1,to='self',**kw):
     return dict(at=at,key=key,amount=amount,to=to,**kw)
 
 def extra_skill(s,coin):
+    if s=='다음 턴 자신을 제외한 모든 아군에게 호령 부여 +1 (턴 당 1회)':
+        return [rule('use','호령 전파')]
+    if s=='대상에게 포박 [홍루]가 있으면, 최종 위력 +1':
+        return [rule('use','최종 위력',cond='포박 [홍루]',op='≥',threshold=1)]
+    if s.startswith('찢긴 색채 [블뢰] 부여 +') and s.split('+')[-1].isdigit():
+        return [rule('hit','찢긴 색채 [블뢰]',int(s.split('+')[-1]),'target',coin=coin)]
+    cases={
+        '대상에게 포박 [홍루]가 있으면, 포박 [홍루] 수치 +1':'포박 추가',
+        '대상에게 포박 [홍루]가 없으면, 포박 [홍루] 부여':'포박 개시',
+        '포박 [홍루] 부여':'포박 [홍루]',
+        '찢긴 색채 [루주]와 찢긴 색채 [블뢰] 중 무작위로 부여 +1':'색채 무작위',
+        '찢긴 색채 [블뢰] 1 부여- 대상에게 이 효과가 없으면, 1 추가 부여':'블뢰 추가',
+    }
+    if s in cases:return [rule('hit',cases[s],1,'target',coin=coin)]
     if s.startswith('본인 생체 재료 횟수가 ≥ 10 생체 재료 횟수를'):
         return [rule('use','생체 재료',-20 if '상한 20' in s else -5,count=True,cond='생체 재료',field='횟수',selfCond=True,op='≥',threshold=10)]
     if s.startswith('생체 재료 소모 후 '):

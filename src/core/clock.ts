@@ -15,14 +15,14 @@ export class BattleClock {
   get progress(){return this.duration?1-this.remaining/this.duration:0}
 
   private beatDuration(m:Beat){
-    if(m.phase==='clash'&&m.waiting)return 0
+    if((m.phase==='clash'||m.phase==='strike')&&m.waiting)return 0
     const motion=this.motionDuration?.(m)
     if(motion!==undefined)return motion
     switch(m.phase){
       case 'rush':return m.ego?590:380
       case 'clash':return Math.max(170,410-m.round*22)
       case 'windup':return 0
-      case 'strike':return m.ego?820:610
+      case 'strike':return m.coin.final?(m.ego?820:610):Math.max(170,(m.ego?760:580)/m.coin.total)
     }
   }
 

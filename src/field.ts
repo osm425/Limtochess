@@ -50,18 +50,22 @@ function skillBanner(p:Exchange,m?:Beat,place=''){
   const clash=m?.phase==='clash'?m:undefined
   const strike=m?.phase==='strike'?m:undefined
   let title:string
-  if(m?.phase==='windup')title='공격'
+  if(strike?.waiting)title='완료'
+  else if(strike?.coin.reply)title='파괴 불가'
+  else if(m?.phase==='windup')title='공격'
   else if(clash)title=clash.waiting?'결정':'합 '+clash.round
   else if(p.guard)title='수비'
   else if(!p.ally||!p.foe)title=strike?'적중':'일방'
   else if(strike)title=strike.winner.unit.enemy?'합 패배':'합 승리'
   else title='합'
   function skill(u:Fighter,s:Skill|undefined,right:boolean){
-    const power=!s?'':clash?right?clash.ev:clash.av:strike?'':range(s).join('–')
+    const hit=strike&&!strike.waiting&&strike.winner.unit===u?strike.coin:undefined
+    const detail=hit?`<span class="coinHit${hit.red?' redCoin':''}">${hit.index}코인 · ${hit.head?'앞면':'뒷면'}${hit.reuse?' ↻'+hit.reuse:''}${hit.critical?' ✦':''}</span>`:''
+    const power=hit?String(hit.power):!s?'':clash?right?clash.ev:clash.av:strike?'':range(s).join('–')
     const remaining=clash?(right?clash.rightCoins:clash.leftCoins):s?.coins.length??0
     const won=clash?(right?clash.ev>clash.av:clash.av>clash.ev):strike?.winner.unit===u
     return `<div class="skillWing ${right?'wingRight':''} ${won?'won':''}">
-      <div><small>${u.name} ${s&&!strike?coins(s,remaining):''}</small>
+      <div><small>${detail||u.name} ${s&&!strike?coins(s,remaining):''}</small>
       <b class="s${s?.sin}">${(!right&&p.ego)||s?.name||'공격 대상'}</b></div>
       <strong>${power|| (won?'✦':'')}</strong></div>`
   }
@@ -93,9 +97,9 @@ function actor(s:Spot,b:Battle,aim:boolean,p?:Exchange,m?:Beat,place=''){
   const clip=motion?`<canvas class="attackFrames" data-motion="${motion}" aria-hidden="true"></canvas>`:''
   const look=u.profile?artwork(u.profile,u.sync,'sprite',pose):enemySprite(u.label,pose)
   const focus=p&&(left||u===p.right)
-  const cls=['actor',u.enemy?'opponent':'friend',focus?'marked':'',direct?'engaged':'',m?.phase==='clash'&&m.waiting?'waiting':'',direct&&!left?'reverse':'',
+  const cls=['actor',u.enemy?'opponent':'friend',focus?'marked':'',direct?'engaged':'',(m?.phase==='clash'||m?.phase==='strike')&&m.waiting?'waiting':'',direct&&!left?'reverse':'',
     damage!==undefined?'wounded':'',direct&&failed?'recoil':'',!u.hp?'down':'',
-    aim&&u.enemy&&u.hp?'selectable':'',m?.phase==='strike'&&m.winner.unit===u?'striker':''].join(' ')
+    aim&&u.enemy&&u.hp?'selectable':'',m?.phase==='strike'&&!m.waiting&&m.winner.unit===u?'striker':''].join(' ')
   const depth=direct?(damage!==undefined?65:60):damage!==undefined?56:Math.floor(y/2)
   const style=`--x:${x}%;--y:${y}%;--side:${left?1:-1};--depth:${depth};${place||`--home:${left?45:55}%`}`
   const statuses=(['now','next'] as const).flatMap(when=>Object.entries(u.state[when]).map(([k,s])=>
@@ -110,7 +114,7 @@ function actor(s:Spot,b:Battle,aim:boolean,p?:Exchange,m?:Beat,place=''){
 }
 
 function impact(m:Beat,place:string){
-  if(m.phase==='clash'&&m.waiting)return ''
+  if((m.phase==='clash'||m.phase==='strike')&&m.waiting)return ''
   if(m.phase==='rush'||m.phase==='windup')return ''
   const attack=m.phase==='strike'?m.winner.skill:undefined
   const slash='<path d="M-97 30Q44 15 69-67Q58 10-97 30" fill="currentColor"/><path d="M-91 41Q31 13 56-28Q31 17-91 41" fill="#fffacd"/>'
@@ -164,7 +168,8 @@ export function animateField(el:HTMLElement,progress:number,beats:Beat[]){
   const animated=beats.some(activeMotion)
   for(const beat of beats)paintMotion(el,beat,progress)
   const t=progress, rush=m.phase==='rush',hit=m.phase==='strike'
-  const returnTime=hit?ease(clamp(animated?(t-.74)/.26:(t-.45)/.55)):0
+  const finished=hit&&beats.every(x=>x.phase==='strike'&&x.coin.final)
+  const returnTime=finished?ease(clamp(animated?(t-.74)/.26:(t-.45)/.55)):0
   const meet=rush?ease(clamp(t*1.12)):1-returnTime
   const pulse=rush||windup?0:Math.sin(Math.PI*clamp(t*(hit?1.45:1)))
   set('meet',meet)

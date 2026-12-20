@@ -72,3 +72,56 @@ test('행동 직전 사라진 대상을 다른 생존자로 바꾸면 접근과 
   expect(rush?.right).toBe(b.foes[1])
   expect(strike?.right.key).toBe(b.last?.to)
 })
+
+test('각 코인에 도달한 뒤에만 굴려 피해와 마비를 차례로 반영한다',()=>{
+  const {g,b}=setup()
+  const unit=b.allies[0]!,target=b.foes[0]!
+  target.hp=target.max=1000;target.breaks=[]
+  const skill={...unit.skills[0]!,coins:[2,4,6],base:15,weight:1,effects:[]}
+  b.queue=[{ally:{unit,skill},target,guard:false}]
+  unit.state.now['마비']={power:2,count:1}
+  const clock=new BattleClock(g,b,()=>100)
+  clock.advance(2100)
+  expect(clock.beat?.phase).toBe('windup')
+  let prev=target.hp
+  for(let i=1;i<=3;i++){
+    clock.advance(99)
+    expect(target.hp).toBe(prev)
+    clock.advance(1)
+    expect(clock.beat).toMatchObject({phase:'strike',coin:{index:i,final:i===3}})
+    expect(unit.state.now['마비']?.power??0).toBe(Math.max(0,2-i))
+    expect(target.hp).toBeLessThan(prev)
+    expect(b.last?.damage[target.key]).toBe(prev-target.hp)
+    expect(arena(g,b,false,1,-1,clock.beats)).toContain(i+'코인')
+    prev=target.hp
+  }
+})
+test('첫 타에 적을 처치하면 뒤 코인의 상태 소모와 모션을 생략한다',()=>{
+  const {g,b}=setup()
+  const unit=b.allies[0]!,target=b.foes[0]!
+  target.hp=1
+  const skill={...unit.skills[0]!,coins:[2,4,6],base:15,weight:1,effects:[]}
+  b.queue=[{ally:{unit,skill},target,guard:false}]
+  unit.state.now['마비']={power:3,count:1}
+  const hits=[...playAction(g,b)].filter(x=>x.phase==='strike')
+  expect(hits).toHaveLength(1)
+  expect(hits[0]).toMatchObject({coin:{index:1,final:true}})
+  expect(unit.state.now['마비']?.power).toBe(2)
+})
+
+test('앞면의 음수 위력도 누적하고 다음 타격 직전 정신력으로 앞뒷면을 판정한다',()=>{
+  const {g,b}=setup()
+  const unit=b.allies[0]!,target=b.foes[0]!
+  target.hp=target.max=1000;target.breaks=[]
+  const skill={...unit.skills[0]!,coins:[3,7,-4],base:20,weight:1,effects:[]}
+  b.queue=[{ally:{unit,skill},target,guard:false}]
+  b.rng=Object.assign(()=>.5,{clone:()=>b.rng})
+  const seq=playAction(g,b)
+  seq.next();seq.next()
+  unit.sp=30
+  expect(seq.next().value).toMatchObject({coin:{index:1,head:true,power:23}})
+  unit.sp=-30
+  expect(seq.next().value).toMatchObject({coin:{index:2,head:false,power:23}})
+  unit.sp=30
+  expect(seq.next().value).toMatchObject({coin:{index:3,head:true,power:19}})
+})

@@ -235,3 +235,158 @@ test('주살【파】 소진 시 시전자의 붕괴 표식은 탐식 피해를 
   expect(power(v,'붕괴 표식')).toBe(0)
   expect(before-extraPercent(a,v,s)).toBe(10)
 })
+
+test('염조불사전은 턴 내 후속 피해까지 막고 다음 턴 화상을 회복에 사용한다',()=>{
+  const {b,a,v}=scene(10714)
+  a.hp=a.max=100;a.breaks=[]
+  // 투계가 턴 시작에 화상 횟수 3과 기본 위력 1을 부여한다.
+  expect(power(a,'화상')).toBe(1)
+  grant(a,'화상',9)
+  hurt(b,a,200,v);hurt(b,a,200,v)
+  expect(a.hp).toBe(1)
+  b.turn++;beginStatuses(b,a);openTurn(b)
+  expect(a.hp).toBe(31);expect([power(a,'화상'),count(a,'화상')]).toEqual([1,3])
+  hurt(b,a,200,v);expect(a.hp).toBe(0)
+})
+test('불굴은 최초 치명타를 무효화하고 후속 피해를 1에서 막은 뒤 턴 종료에 회복한다',()=>{
+  const {b,a,v}=scene(11116)
+  a.max=100;a.hp=40;a.breaks=[]
+  hurt(b,a,100,v);expect(a.hp).toBe(40)
+  hurt(b,a,90,v);expect(a.hp).toBe(1)
+  closeTurn(b);expect(a.hp).toBe(51)
+})
+test('앰플 활성화는 보유 조건을 확인하고 한 번만 발동한다',()=>{
+  const {b,a,v}=scene(10605)
+  b.energy[3]=5;openTurn(b)
+  a.hp=10;a.max=100
+  fire(b,context(a,v),'hurt')
+  expect(a.hp).toBe(100)
+  expect(power(a,'K사 앰플')).toBe(1)
+  a.hp=10;fire(b,context(a,v),'hurt');expect(a.hp).toBe(10)
+})
+test('흑운검법은 사망 다음 턴 가장 느린 아군 한 명만 지원하고 세 번으로 제한한다',()=>{
+  const {b,a,v}=scene(11208)
+  b.energy[1]=5
+  const mate=b.allies[1]!,fast=b.allies[2]!
+  b.allies=[a,mate,fast];mate.speed=1;fast.speed=3
+  a.hp=0;a.state.dead=b.turn
+  grant(v,'출혈',7)
+  openTurn(b)
+  fire(b,context(mate,v),'hit',1)
+  expect(v.state.next['공격 레벨 감소']).toBeUndefined()
+  b.turn++;beginStatuses(b,mate);openTurn(b)
+  fire(b,context(fast,v),'hit',1)
+  expect(v.state.next['공격 레벨 감소']).toBeUndefined()
+  for(let i=0;i<5;i++)fire(b,context(mate,v),'hit',1)
+  expect(v.state.next['공격 레벨 감소']?.power).toBe(3)
+})
+test('외형 사망 시 마지막 공격자에게 파열을 남기고 부족한 네 종류만 채운다',()=>{
+  const {b,a,v}=scene(10111)
+  b.energy=[0,0,0,4,0,4,4];openTurn(b)
+  hurt(b,a,10000,v);closeTurn(b)
+  expect([power(v,'파열'),count(v,'파열')]).toEqual([5,3])
+  expect(b.energy).toEqual([2,2,2,4,2,4,4])
+})
+test('스테이지 진입 시 보존 가호를 얻고 보존 소모와 초과 획득을 합쳐 턴당 30을 제한한다',()=>{
+  const {a}=scene(10315)
+  expect(power(a,'검은 신의 가호')).toBe(25)
+  grant(a,'보존',23,true)
+  expect(power(a,'검은 신의 가호')).toBe(40)
+  pay(a,'보존',10,true)
+  expect(power(a,'검은 신의 가호')).toBe(55)
+})
+test('불주먹은 잔량 50부터 과열 연료로 전환하며 연료를 중복 차감하지 않는다',()=>{
+  const {b,a,v}=scene(11211)
+  expect(power(a,'12구산 연료')).toBe(100)
+  for(let i=0;i<2;i++)fire(b,context(a,v,a.skills[2]),'use')
+  expect([power(a,'12구산 연료'),power(a,'과열 연료')]).toEqual([0,50])
+  const c=context(a,v,a.skills[2]);fire(b,c,'use')
+  expect(c.spent.fuel).toBe(25)
+  expect(power(a,'과열 연료')).toBe(25)
+})
+test('검지 단말기는 첫 두 슬롯에만 지령 표식을 남긴다',()=>{
+  const {b,a,v}=scene(10115)
+  closeTurn(b);b.turn++
+  for(const x of [...b.allies,...b.foes])beginStatuses(b,x)
+  b.queue=Array.from({length:3},()=>({ally:{unit:a,skill:a.skills[0]!},target:v,guard:false}))
+  openTurn(b)
+  expect(b.queue.map(q=>!!q.marked)).toEqual([true,true,false])
+  expect(b.foes.filter(x=>power(x,'지령 대상'))).toHaveLength(1)
+})
+test('팔레르모는 교본과 결투 고조의 합에 따라 위력과 피해량을 함께 올린다',()=>{
+  const {b,a,v}=scene(10716)
+  b.energy.fill(9);openTurn(b)
+  const c=context(a,v,a.skills[0]);fire(b,c,'use')
+  grant(a,'완성되어가는 교본',2);grant(v,'결투 고조',3)
+  const d=context(a,v,a.skills[0]);fire(b,d,'use')
+  expect(d.mods['피해량']!-(c.mods['피해량']??0)).toBe(30)
+  expect(d.mods['합 위력']!-(c.mods['합 위력']??0)).toBe(1)
+})
+
+test('새벽 사무소의 정오는 파우스트 사망 다음 턴에 고독한 정오로 바뀐다',()=>{
+  const {a,b}=scene(10216)
+  const partner=b.allies[1]!
+  partner.profile=11009
+  openTurn(b)
+  expect(power(partner,'정오')).toBe(1)
+  a.hp=0;b.turn++;openTurn(b)
+  expect(power(partner,'정오')).toBe(0)
+  expect(power(partner,'고독한 정오')).toBe(1)
+})
+test('섕크 홍루는 마지막으로 기본 공격이 적중한 적에게만 점혈을 예약한다',()=>{
+  const {a,v,b}=scene(10616)
+  const last={...v,key:'last',state:freshState()}
+  b.foes=[v,last]
+  for(const x of b.foes)fire(b,context(a,x,a.skills[0]!), 'hit',1)
+  fire(b,context(a,v),'end')
+  expect(v.state.next['점혈 - 홍루']).toBeUndefined()
+  expect(last.state.next['점혈 - 홍루']?.power).toBe(1)
+})
+test('예지안을 보유한 로쟈의 공격 뒤 팔레르모 원호는 턴당 한 번만 예약한다',()=>{
+  const {b,v}=scene(10716)
+  const u=b.allies[1]!
+  u.profile=10916;grant(u,'예지안',1)
+  const skill=u.skills[0]!
+  for(let i=0;i<2;i++)afterAttack(b,{unit:u,skill},{...context(u,v,skill),landed:1},false)
+  expect(b.queue.map(q=>q.ally?.skill.name)).toEqual(['팔레르모 스파다'])
+})
+
+test('오혈은 보유 자원이 충분하면 최초 치명상부터 해당 턴까지 체력을 1로 유지한다',()=>{
+  const {a,v,b}=scene(10613)
+  a.breaks=[];b.energy.fill(8);openTurn(b)
+  hurt(b,a,a.max,v)
+  expect(a.hp).toBe(1)
+  expect(power(a,'오혈')).toBe(1)
+  hurt(b,a,30,v);expect(a.hp).toBe(1)
+  b.turn++;hurt(b,a,30,v);expect(a.hp).toBe(0)
+})
+test('고귀한 품격은 르루주 아군별로 한 번씩만 치명상을 막고 체력을 회복한다',()=>{
+  const {a,b,v}=scene(11016)
+  b.energy.fill(9);openTurn(b);grant(a,'고귀한 품격',1)
+  for(const ally of b.allies.slice(1,3)){
+    ally.tags='르루주';ally.hp=ally.max=101;ally.breaks=[]
+    hurt(b,ally,110,v);expect(ally.hp).toBe(52)
+    hurt(b,ally,110,v);expect(ally.hp).toBe(0)
+  }
+})
+test('자식 교육은 파괴된 코인 적중을 제외하며 첫 합 승리와 정상 적중을 각각 센다',()=>{
+  const {a,b,v}=scene(11115)
+  b.allies[1]!.profile=10814
+  const c=context(a,v,a.skills[0]!)
+  fire(b,c,'use');fire(b,c,'win')
+  fire(b,{...c,cracked:true},'hit',1)
+  expect(power(a,'잘 봐둬라 딸!')).toBe(2)
+  fire(b,c,'hit',1);fire(b,c,'hit',2)
+  expect(power(a,'잘 봐둬라 딸!')).toBe(3)
+})
+test('포박이 없으면 3스킬로 부여하고 1스킬은 이미 부여된 포박만 증가시킨다',()=>{
+  const {a,b,v}=scene(10615)
+  const hit=(i:number)=>{
+    const s=a.skills[i]!
+    s.coins.forEach((_,j)=>fire(b,context(a,v,s),'hit',j+1))
+  }
+  hit(0);expect(power(v,'포박 [홍루]')).toBe(0)
+  hit(2);expect(power(v,'포박 [홍루]')).toBe(1)
+  expect(power(a,'압송 채비')).toBe(1)
+  hit(0);expect(power(v,'포박 [홍루]')).toBeGreaterThan(1)
+})

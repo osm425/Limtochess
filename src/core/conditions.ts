@@ -16,6 +16,13 @@ export function meets(b:Battle,c:Context,r:Effect,coin:number){
   const {user:u,target:v,skill:s}=c
   if(r.kindId!==undefined&&s?.type!==r.kindId||r.sinId!==undefined&&s?.sin!==r.sinId)return false
   switch(r.when){
+    case '음수 코인':return !!s&&s.coins.some(n=>n<0)
+    case '기본 파열':return !!s&&u.skills.includes(s)&&uses(s,['파열'])
+    case '충전 소모 침잠':return !!s&&!c.ego&&uses(s,['침잠'])&&!!s.effects?.some(id=>effects[id]!.amount<0&&charge.includes(effects[id]!.key))
+    case '아군 처치':return u.enemy===v.enemy&&u!==v
+    case '자신을 조준':return !!u.state.round['targeted:'+v.key]
+    case '20% 미만':return u.hp*5<u.max
+    case '수비 사용':return !!s&&s===u.guard
     case undefined:return true
     case '정신력 20 이상':return u.sp>=20
     case '정신력 -10 이하':return u.sp<=-10
@@ -151,9 +158,24 @@ export function meets(b:Battle,c:Context,r:Effect,coin:number){
 export function multiplierFor(b:Battle,u:Fighter,r:Effect,c:Context){
   if(r.resScale!==undefined){
     const n=b.resonance?.[r.resScale]??0
-    return r.absolute&&n<3?0:Math.floor(n/(r.divisor??1))
+    return r.absolute&&n<3?0:Math.min(r.cap??Infinity,Math.floor(n/(r.divisor??1)))
   }
   switch(r.formula){
+    case '파열 체력 손실':return Math.min(20,Math.floor((u.max-u.hp)*50/u.max))
+    case '부정 3개당 2':return Math.min(2,Math.floor(Object.keys(c.target.state.now).filter(k=>/화상|출혈|파열|침잠|진동|속박|약화|마비|취약|감소|저주|못/.test(k)).length/3))
+    case '체력 손실 15당':return Math.min(3,Math.floor((u.max-u.hp)*100/(15*u.max)))
+    case '체력 손실 20당':return Math.min(3,Math.floor((u.max-u.hp)*5/u.max))
+    case '사랑 최대 5':return Math.min(5,power(u,'사랑/증오'))
+    case '음수 정신력':return Math.min(15,Math.max(0,Math.floor(-c.target.sp/3)))
+    case '파열 침잠':return Math.min(15,Math.floor((power(c.target,'파열')+power(c.target,'침잠'))/2))*(c.target.mind==='있음'?1:2)
+    case '호흡 초과 20':return Math.min(10,Math.max(0,power(u,'호흡')-20))
+    case '호흡 3당':return Math.min(2,Math.floor(power(u,'호흡')/3))
+    case '보존 최대 5':return Math.min(5,power(u,'보존'))
+    case '충전 최대 5':return Math.min(5,power(u,'충전'))
+    case '검계 아군':return Math.min(3,living(side(b,u)).filter(x=>x!==u&&x.tags.includes('검계')).length)
+    case '오만 호흡':return Math.min(4,1+Math.floor((b.resonance?.[5]??0)/2))
+    case '사완 최대 3':return Math.min(3,power(u,'사완'))
+    case '에고 장비':return Math.min(3,living(side(b,u)).filter(x=>x.label.includes('E.G.O')).length)
     case '약지 아군 최대 5명':return Math.min(5,living(side(b,u)).filter(x=>x.tags.includes('약지')).length)
     case '다른 아군 최대 3명':return Math.min(3,living(side(b,u)).length-1)
     case '이번 턴 사망 아군':return side(b,u).filter(x=>x.state.dead===b.turn).length

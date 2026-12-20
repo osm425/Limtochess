@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest'
 import pack from 'virtual:identity-art'
-import {motionKey,activeMotion,counterMotion,motionDuration} from '../src/art/attacks'
+import {motionKey,activeMotion,counterMotion,motionDuration,contactTimes,motionProgress} from '../src/art/attacks'
 import {gifParts} from '../src/art/gif'
 import {enter,launch,newGame} from '../src/core/game'
 import {start,playAction} from '../src/core/battle'
@@ -67,4 +67,27 @@ test('GIF 프레임 영역과 시간을 읽고 잘린 데이터는 거부한다'
   expect(gif.frames).toHaveLength(2)
   expect(gif.frames[0]).toMatchObject({x:0,y:0,w:1,h:1,delay:80,disposal:2})
   expect(()=>gifParts(data.slice(0,-4))).toThrow()
+})
+
+test('세 코인은 같은 트랙에서 구간별 타격점으로 이어지고 재사용은 해당 구간만 반복한다',()=>{
+  const {g,b,ally,target}=setup(10101)
+  target.hp=target.max=1000
+  ally.skill={...ally.skill,coins:[2,2,2],effects:[]}
+  const [,windup,...hits]=[...playAction(g,b)]
+  const track={time:900,contact:.5,size:1,anchor:.5,pan:0,feet:1,
+    frames:Array.from({length:9},(_,i)=>({canvas:{} as HTMLCanvasElement,start:100*i,
+      area:{x:.5,right:i%3===2?1:.5}}))}
+  const points=contactTimes(track,3)
+  expect(points).toEqual([2/9,5/9,8/9])
+  expect(motionProgress(track,windup!,1)).toBeCloseTo(points[0]!)
+  expect(hits).toHaveLength(3)
+  for(const [i,beat] of hits.entries()){
+    expect(motionProgress(track,beat,0)).toBeCloseTo(points[i]!)
+    if(i<2)expect(motionProgress(track,beat,1)).toBeCloseTo(points[i+1]!)
+  }
+  const middle=hits[1]!
+  if(middle.phase!=='strike')throw Error('타격 누락')
+  const again={...middle,coin:{...middle.coin,repeat:true}}
+  expect(motionProgress(track,again,1)).toBeCloseTo(points[1]!)
+  expect(motionProgress(track,again,.5)).toBeLessThan(points[1]!)
 })

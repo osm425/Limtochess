@@ -5,6 +5,7 @@ export const emptyStock=()=>sins.map(()=>0)
 export const tiers=['ZAYIN','TETH','HE','WAW']
 export const egoPrice=(e:Ego)=>[2,3,4,5][tiers.indexOf(e.tier)]!
 export interface Effect {
+  coinState?:string;description?:string
   at:string;key:string;to:string;amount:number;coin?:number;count?:boolean;next?:boolean
   when?:string;formula?:string;resScale?:number;absolute?:boolean;kindId?:number;sinId?:number
   mainOnly?:boolean;perTarget?:boolean;battleLimit?:number;unique?:boolean;turnLimit?:number;blood?:number;starving?:boolean;spotter?:boolean;randomStatus?:boolean;addRes?:number;maxRes?:boolean;burningOnKill?:boolean

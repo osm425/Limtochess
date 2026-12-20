@@ -93,7 +93,7 @@ export function specialRounds(b:Battle,c:Context,at:string,coin:number){
   if(at==='hit'&&r.spores){
     add(v,'포자',r.spores*(u.state.limit.doubleSpore===b.turn?2:1),false,false,u)
     if(r.full&&quota(u,'포자 관통 취약'))add(v,'관통 취약',1)
-    if(i===2&&coin===4&&p(v,'포자')===15){
+    if(i===2&&coin===4&&!c.cracked&&p(v,'포자')===15){
       elemental(b,v,Math.floor(p(v,'화상')*1.5),0,u,'포자')
       spend(v,'화상',1,true);spend(v,'포자',15)
     }

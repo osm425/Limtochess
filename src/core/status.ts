@@ -22,8 +22,17 @@ export function passiveValue(u:Fighter,key:string){
 }
 export function pay(u:Fighter,k:string,n:number,asCount=false){
   const used=spend(u,k,n,asCount)
+  if(k==='사랑/증오'&&asCount&&used&&passiveValue(u,'사랑 축적')){
+    const l=u.state.limit
+    const total=(l.love??0)+used
+    l.love=total%10
+    grant(u,k,Math.floor(total/10))
+  }
+  if(asCount&&used&&['충전','맥동','보존','생체 재료','표류 관성'].includes(k)&&u.state.round.inAttack)
+    u.state.round.attackCharge=(u.state.round.attackCharge??0)+used
   if(k==='맥동'&&asCount&&used&&passiveValue(u,'맥동 허기'))grant(u,'끊임없는 허기',used)
   if(k==='보존'&&asCount&&used){
+    if(passiveValue(u,'보존 가호'))grant(u,'검은 신의 가호',quota(u,'보존 가호',5*used,30))
     const step=passiveValue(u,'누적 원단 소모')
     if(step){
       const total=(u.state.limit.fabric??0)+used
@@ -73,12 +82,18 @@ export function spend(u:Fighter,k:string,n=1,asCount=false){
   const floor=k==='얽힘'?(u.state.limit.webMin??0):!asCount&&(k==='경혈'||k==='핏빛 가위날')?1:0
   const used=Math.max(0,Math.min(n,s[field]-floor))
   s[field]-=used
+  if(!s[field]&&k==='사랑/증오'&&asCount)return used
   if(!s[field]&&!(['충전','맥동','보존','생체 재료','표류 관성'].includes(k)&&asCount&&s.power>1))delete u.state.now[k]
   return used
 }
 export function grant(u:Fighter,k:string,n:number,asCount=false,next=false,source?:Fighter){
   if(!u.hp||!n||!Number.isFinite(n))return
   if(n<0){spend(u,k,-n,asCount);return}
+  if(k==='사랑/증오'&&asCount){
+    const bag=next?u.state.next:u.state.now
+    const stack=bag[k]??={power:next?0:1,count:0}
+    stack.count=Math.min(20,stack.count+n);return
+  }
   if(k==='충전'&&asCount&&passiveValue(u,'적안 참회 전환')){
     const red=power(u,'적안')<=power(u,'참회')
     grant(u,'적안',red?Math.ceil(n/2):Math.floor(n/2),false,next,source)
@@ -102,6 +117,8 @@ export function grant(u:Fighter,k:string,n:number,asCount=false,next=false,sourc
   if(['고독','다가오는 파탄','방어 태세','파쇄흔','푸른 모래','저택의 메아리'].includes(k))s.power=0
   if(k==='주살【독】')n=5
   const capped=k==='맥동'&&power(u,'붉은 요람')&&u.profile===11217?25:k==='연기'?5:k==='광【光】'?3:['맥동','표류 관성','생체 재료'].includes(k)?20:k==='장미 쐐기'?4:k==='나비'?15:k==='충전'?20+passiveValue(u,'충전 횟수 최대치'):k==='보존'?20:99
+  if(k==='보존'&&!next&&asCount&&s.count+n>capped&&passiveValue(u,'보존 가호'))
+    grant(u,'검은 신의 가호',quota(u,'보존 가호',5*(s.count+n-capped),30))
   if(asCount)s.count=Math.min(capped,s.count+n)
   else s.power=Math.min(k==='보호막'?u.max:k==='장미 쐐기'?10:k==='뱀 독'||k==='경청 형벌'?2:k==='흑염'?7:k==='홍매화'?10:k==='나비'?15:k==='피어나는 가시'&&u.profile!==10911?10:caps[k]??99,s.power+n)
   if(k==='얽힘')s.power=Math.min(4+(u.state.limit.webMin??0),prior+n)
@@ -173,7 +190,7 @@ export function coinPower(u:Fighter,c:number){
   return c+power(u,k+' 강화')-power(u,k+' 약화')
 }
 export function multiplier(u:Fighter,v:Fighter,s:Skill){
-  let bonus=delta(u,'피해량')+power(v,'취약')-power(v,'보호')
+  let bonus=(u.state.limit.friendly??0)+delta(u,'피해량')+power(v,'취약')-power(v,'보호')
   for(const type of [kinds[s.type],sins[s.sin]])if(type){
     bonus+=delta(u,type+' 피해량')+power(v,type+' 취약')-power(v,type+' 보호')
   }
@@ -200,13 +217,23 @@ export function hurt(b:Battle,v:Fighter,n:number,attacker?:Fighter,reason?:strin
   if(absorbed&&attacker&&power(v,'르누아르 개버딘 원단 코트'))grant(v,'르누아르 개버딘 원단 코트',quota(v,'코트 피격',5,10))
   const shieldLeft=Math.ceil(power(v,'보호막')/barrierSize(v))
   if(absorbed&&power(v,'충전 역장')>shieldLeft)spend(v,'충전 역장',power(v,'충전 역장')-shieldLeft)
-  const amount=preventDeath(b,v,Math.min(safe?before-1:before,Math.max(0,Math.round(n)-absorbed)))
+  let incoming=Math.min(safe?before-1:before,Math.max(0,Math.round(n)-absorbed))
+  if(reason==='출혈'&&incoming>=before){
+    const l=v.state.limit
+    if(!l.bleedSaved&&side(b,v).some(x=>x.hp&&passiveValue(x,'출혈 구조')))l.bleedSaved=b.turn
+    if(l.bleedSaved===b.turn)incoming=before-1
+  }
+  const amount=preventDeath(b,v,incoming)
   if(amount===before&&power(v,'끈질김')&&!power(v,'체력 회복 감소')&&(reason||n<=v.max)&&b.rng()<.8){
     spend(v,'끈질김',4);v.stagger=0;heal(v,60)
     b.logs.unshift(v.name+' · 끈질김 발동')
     return 0
   }
   v.hp-=amount
+  if(v.state.round.rougeRecovery){
+    heal(v,v.state.round.rougeRecovery)
+    delete v.state.round.rougeRecovery
+  }
   v.state.damage+=amount
   if(amount||absorbed)observeDamage(b,v,amount,absorbed,attacker,reason)
   if(attacker&&attacker.enemy!==v.enemy)attacker.state.dealt+=amount
@@ -220,6 +247,7 @@ export function hurt(b:Battle,v:Fighter,n:number,attacker?:Fighter,reason?:strin
     if(attacker===v)v.state.round.selfDeath=1
     v.state.dead=b.turn
     onDeath(b,v)
+    if(attacker?.hp&&attacker.enemy!==v.enemy&&passiveValue(attacker,'처단의 기쁨')&&quota(attacker,'처치 광신'))grant(attacker,'광신',1)
     if(reason==='화상'||reason==='출혈'||reason==='파열'){
       for(const a of living([...b.allies,...b.foes])){
         if(reason==='화상'){
@@ -333,16 +361,28 @@ export function burst(b:Battle,u:Fighter,v:Fighter){
   const p=power(v,'진동'),c=count(v,'진동')
   if(!p)return
   u.state.limit.lastBurst=b.turn
-  const times=hasForm(v,'영속')?1+Number(b.rng()<Math.min(.5,p/100))+Number(b.rng()<Math.min(.5,c/100)):1
+  const extra=passiveValue(u,'추가 폭발')&&b.rng()<.25?1:0
+  const times=extra+(hasForm(v,'영속')?1+Number(b.rng()<Math.min(.5,p/100))+Number(b.rng()<Math.min(.5,c/100)):1)
   for(let i=0;i<times&&v.hp&&power(v,'진동');i++){
     if(passiveValue(u,'진동 폭발 약화')&&quota(u,'진동 폭발 약화',1,3)){
       grant(v,'공격 레벨 감소',1,false,true);grant(v,'방어 레벨 감소',2,false,true)
     }
+    if(passiveValue(u,'폭발 신속')&&quota(u,'폭발 신속')){
+      grant(u,'공격 레벨 증가',2,false,true)
+      if(u.tags.includes('엄지'))grant(u,'신속',1,false,true)
+    }
+    if(passiveValue(u,'적진 주파 발동')&&!u.state.round.rushSkill){
+      const r=u.state.round
+      r.rushBurst=(r.rushBurst??0)+1
+      if(!(r.rushBurst%2))grant(u,'적진 주파',quota(u,'주파 획득',1,3))
+    }
+    for(const a of living(side(b,u)))if(passiveValue(a,'폭발 후회'))
+      grant(v,'방어 레벨 감소',2*quota(a,'후회'+v.key,1,passiveValue(a,'폭발 후회')))
     for(const a of living(side(b,u)))if(passiveValue(a,'폭발 취약')&&quota(a,'폭발 취약'+v.key))grant(v,'취약',1)
     for(const x of living(b.allies))if(passiveValue(x,'폭발 꽃잎'))grant(x,'꽃잎',2)
     onEcho(b,u,v)
     if(power(v,'깊은 상처')&&quota(v,'깊은 상처',1,2))grant(v,'출혈',1,true)
-    const amount=Math.floor(p*(power(v,'뇌진탕')?1.2:1)*(100+3*power(u,'공진')+(power(v,'신역 약화')?10:0)+passiveValue(v,'진동 폭발 피해 보정')+passiveValue(u,'진동 폭발 강화'))/100)
+    const amount=Math.floor(p*(power(v,'뇌진탕')?1.2:1)*(100+(u.state.round.basicAttack&&passiveValue(u,'원단 폭발')?12.5:0)+3*power(u,'공진')+(power(v,'신역 약화')?10:0)+passiveValue(v,'진동 폭발 피해 보정')+passiveValue(u,'진동 폭발 강화'))/100)
     u.state.round.bursts=(u.state.round.bursts??0)+1
     for(const [key,next] of [['폭발 방어 감소',false],['폭발 예약 방어 감소',true]] as const){
       const cap=passiveValue(u,key)
@@ -372,7 +412,7 @@ export function beginStatuses(b:Battle,u:Fighter){
   if(u.speed)u.state.limit.prevSpeed=u.speed
   u.state.previousDamage=u.state.damage
   const art=passiveValue(u,'처치 피해 증폭')?u.state.round.kills??0:0
-  u.state.round={art}
+  u.state.round={art,commandBoost:Number(u.state.limit.commandBoost===b.turn)}
   if((u.state.limit.bloom??-1)>=b.turn)u.state.round.bloom=1
   if(u.state.limit.awaitRecovery&&u.stagger<b.turn)recover(u)
   u.state.damage=0;u.state.dealt=0;u.state.roseHits=0;u.state.venomHits=0
@@ -406,7 +446,23 @@ export function endStatuses(b:Battle){
     grant(u,'공격 레벨 증가',Math.min(5,Math.floor(allies.reduce((n,x)=>n+count(x,'진동'),0)/allies.length)),false,true)
   }
   for(const u of units){
+    if(u.state.limit.undying===b.turn&&u.state.limit.steel)heal(u,u.max*.5)
+    if(u.state.round.workerMorale)adjust(u,10)
+    if(u.state.round.unseal&&quota(u,'검 봉인 감소'))spend(u,'달아오르는 재미')
+    if(u.state.round.heat&&!u.state.limit.heatReload&&u.sync===4){
+      u.state.limit.heatReload=1;grant(u,'가속탄',10)
+    }
+    for(const key of Object.keys(u.state.now))if(key==='지령 대상'||/^지령\[(단말기|쪽지)\] /.test(key))delete u.state.now[key]
+    if(u.state.now['광【光】']?.power===0)spend(u,'광【光】',1,true)
+    if(u.state.round.tears&&u.sp<0){u.sp=0;adjust(u,30);u.panicTurn=0}
+    if(u.state.round.forge&&power(u,'눈물 벼리기')<3){
+      const before=u.sp
+      adjust(u,-15*(1+power(u,'눈물 벼리기')))
+      u.sp=Math.max(Math.min(before,-40),u.sp)
+      grant(u,'눈물 벼리기',1)
+    }
     endUnique(b,u)
+    for(const k of ['앙갚음 대상','집중 공격 - 뫼르소','혈염 [血炎]','흉탄'])delete u.state.now[k]
     if(power(u,'탈의실')){
       spend(u,'탈의실')
       if(power(u,'탈의실'))grant(u,'보호막',Math.min(power(u,'보호막'),u.state.limit.dressingShield??0),false,true)

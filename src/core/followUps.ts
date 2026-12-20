@@ -1,7 +1,7 @@
 import {adjust,blocked,living,type Battle,type Fighter,type Move} from './fighter'
 import type {Context} from './effects'
 import {power as p,grant as add,count,passiveValue as value,spend} from './status'
-import {observeDamage} from './passiveEvents'
+import {observeDamage,grantPoise} from './passiveEvents'
 import {heal,quota,uses} from './unique'
 
 const rouge=(u:Fighter)=>u.tags.includes('르루주')
@@ -15,13 +15,14 @@ function supportCost(b:Battle,u:Fighter,x:Fighter,n:number){
 
 // 자동 전투에서는 아군 지원 스킬의 대상을 편성 순서와 체력 비율로 결정한다.
 function mistPoise(x:Fighter,n:number){
-  const initial=!count(x,'호흡')
-  add(x,'호흡',n)
-  if(initial&&x.state.now['호흡'])x.state.now['호흡'].count--
-  add(x,'호흡',n,true)
+  grantPoise(x,n,n)
 }
 export function formationSupport(b:Battle){
   const actors=living(b.allies)
+  for(const x of actors)if(value(x,'사랑 축적')){
+    delete x.state.now['마법소녀 등장!'];delete x.state.now['역변-리버스드']
+    add(x,x.sp<0?'역변-리버스드':'마법소녀 등장!',1)
+  }
   for(const u of actors){
     if(p(u,'네뷸라이저 α')){
       for(const x of actors)mistPoise(x,1)
@@ -42,6 +43,20 @@ export function formationSupport(b:Battle){
     const {unit:u,skill:s}=q.ally
     const idx=u.skills.indexOf(s)
     const group=actors.filter(x=>x!==u)
+    if(u.tags.includes('르누아르')&&idx>=0){
+      const judge=group.find(a=>value(a,'르누아르 심판')&&a.extra?.['심판!']&&!blocked(a,b.turn))
+      const victim=q.foe?.unit??q.target
+      if(judge&&victim.enemy&&quota(judge,'르누아르 심판')){
+        b.queue.splice(b.queue.indexOf(q),0,{ally:{unit:judge,skill:judge.extra!['심판!']!},guard:false,follow:true,target:victim})
+      }
+    }
+    if(q.personalFirst&&value(u,'히스클리프 장부')&&p(u,'원한 문신')>=15&&u.extra?.['전원, 처형이다!!'])
+      q.ally={unit:u,skill:u.extra['전원, 처형이다!!']}
+    if(q.personalFirst&&value(u,'산초 강화')&&p(u,'경혈')>=15){
+      const ready=idx===2||idx===0&&b.allies.some(x=>x.label.includes('라만차랜드 신부'))||idx===1&&b.allies.some(x=>x.label.includes('라만차랜드 이발사'))
+      const skill=u.extra?.[['아류 산초 경혈 6식 - 채찍','아류 산초 경혈 8식 - 갈라지도록','산초류 경혈 오의 - 라 샹그레'][idx]!]
+      if(ready&&skill)q.ally={unit:u,skill}
+    }
     if(u.profile===10917&&(idx===1||idx===2)&&quota(u,'가위 배분'+idx)){
       const first=group.find(chargeUser)??group[0]
       const low=group.slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0]
@@ -121,12 +136,46 @@ export function afterAttack(b:Battle,m:Move,c:Context,follow:boolean){
       if(rouge(a)){supportCost(b,u,a,a.max*.1);add(a,'공격 레벨 증가',2)}
     }
   }
+  if(u.state.limit.initialAmmo&&p(u,'탄환')<Math.ceil(u.state.limit.initialAmmo/2)){
+    for(const a of living(b.allies)){
+      const cap=value(a,'탄환 상납')
+      if(!cap||a.state.limit.donated||b.allies.find(x=>x.hp&&x.state.limit.initialAmmo)!==u)continue
+      const used=spend(a,'작열 추진탄',Math.min(cap,c.spent['탄환']??0))
+      if(used){
+        a.state.limit.donated=1;add(u,'탄환',used)
+        add(a,'피해량 증가',quota(a,'추진탄 소모',used,3),false,true)
+      }
+    }
+  }
   const foes=living(b.foes)
   if(!foes.length)return
   for(const a of living(b.allies)){
     if(blocked(a,b.turn))continue
     let target=v,extra
-    if(a===u&&p(a,'꽃잎')>=30&&value(a,'황홀한 종말 발동')&&s.name!=='황홀한 종말'){
+    const broken=c.newBreaks?.filter(x=>x.hp&&x.enemy).sort((x,y)=>x.hp-y.hp)[0]
+    const dawn=a!==u&&u.tags.includes('새벽 사무소')&&v.enemy&&v.hp&&c.landed
+    if(!follow&&a===u&&p(u,'봉인된 검')&&u.extra?.['포장을 뜯어볼까']&&
+      (value(u,'검 첫 해제')&&u.hp<u.max*.8||value(u,'검 봉인 해제')&&!p(u,'달아오르는 재미'))){
+      extra=u.extra['포장을 뜯어볼까'];target=v.hp?v:foes[0]!
+    }else if(!follow&&a===u&&value(u,'승기 연계')&&p(u,'승기')>=25&&quota(u,'쐐기 대형 전개')){
+      extra=u.extra?.['쐐기 대형 전개'];target=v.hp?v:foes[0]!
+    }else if(!follow&&a!==u&&broken&&value(a,'동료 흐트러짐 지원')&&quota(a,'제.지')){
+      extra=a.skills[0];target=broken
+    }else if(!follow&&v.enemy&&v.hp&&a.profile===10812&&s.name.startsWith('흑풍마각월참')&&value(u,'적춘 원호')&&quota(u,'적춘 원호')){
+      extra=a.skills[2]
+    }else if(!follow&&v.enemy&&v.hp&&u.profile===10916&&idx>=0&&c.landed&&p(u,'예지안')&&value(a,'팔레르모 원호')&&quota(a,'팔레르모 원호')){
+      extra=a.skills[0]
+    }else if(!follow&&dawn&&value(a,'연계 화상')&&(broken&&idx>=0||['새벽을 가르는 검','새벽녘','낙인','타오르는 일격'].includes(s.name))&&quota(a,'새벽 지원'+u.key)){
+      extra=a.extra?.['연계'];target=broken??v
+    }else if(!follow&&dawn&&value(a,'여명의 지원')&&(broken&&idx>=0||['사출','사출-정오','정오의 해체','낙인','타오르는 일격'].includes(s.name))&&quota(a,'새벽 지원'+u.key)){
+      extra=a.skills[0];target=broken??v
+    }else if(!follow&&a!==u&&v.hp&&v.enemy&&c.landed&&value(a,'홍원 지원')&&quota(a,'홍원 지원')){
+      extra=a.skills[0]
+    }else if(!follow&&v.enemy&&v.hp&&value(a,'메르체 상한')&&a.extra?.['메르체']&&
+      (a===u&&idx>=1&&c.landed&&(v.hp<=v.max*.2||p(v,'치명적인 상처')||idx===2&&v.stagger>=b.turn)||
+      idx>=0&&v.hp<=v.max*.2&&value(a,'메르체 지원')&&quota(a,'메르체 지원'))&&quota(a,'메르체',1,2)){
+      extra=a.extra['메르체']
+    }else if(a===u&&p(a,'꽃잎')>=30&&value(a,'황홀한 종말 발동')&&s.name!=='황홀한 종말'){
       extra=a.extra?.['황홀한 종말']
       target=foes.slice().sort((x,y)=>p(y,'잔향')-p(x,'잔향'))[0]!
     }else if(a===u&&value(a,'더블니들')&&p(a,'바늘이')>=3&&!follow){
