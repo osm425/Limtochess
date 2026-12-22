@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스킬 테두리 · Limbus Company</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121315;color:#efebe4;font:15px/1.6 "Malgun Gothic",sans-serif;word-break:keep-all}
+main{width:min(1130px,95%);margin:34px auto}
+header,.controls,footer,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.controls,footer{justify-content:space-between}
+h1{font-size:clamp(23px,4vw,34px);margin:0;letter-spacing:-.05em}
+small{font:600 12px/1.5 Consolas,monospace;letter-spacing:.13em;color:#dcb57f}
+.count{font-size:14px;color:#d5ccc0}
+.controls{border-top:1px solid #494139;padding:16px 0 10px;margin-top:16px}
+.tabs{gap:4px}
+button{color:#dedbd5;background:#242429;cursor:pointer;border:1px solid #423d38;border-radius:5px;padding:8px 14px;font:600 14px "Malgun Gothic",sans-serif}
+button[aria-pressed=true]{background:#eac793;color:#251e13}
+button:hover,.tile:hover{outline:1px solid #eac793}
+.grid{display:grid;grid-template-columns:76px repeat(7,minmax(0,1fr));gap:6px;align-items:center;text-align:center;--surface:#202125}
+.light{--surface:#dedad3}
+.sin{font-weight:700;color:var(--c);padding:7px 0;border-top:2px solid var(--c)}
+.num{font-weight:700;color:#e4d5bf}
+.tile{display:block;position:relative;background:var(--surface);border-radius:5px;aspect-ratio:1.08}
+.tile img{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain}
+.frame .back,.bg [data-back] .front{display:none}
+.explain{grid-column:span 6;text-align:left;color:#c0bab3;padding:0 4%;font-size:14px;line-height:1.9}
+footer{border-top:1px solid #48413b;margin-top:18px;padding-top:12px;font-size:13px;color:#c4bdb5}
+footer a{display:inline-block;margin-left:10px;color:#e9c995;text-underline-offset:3px}
+@media(max-width:740px){main{margin:16px auto}.grid{gap:3px;grid-template-columns:43px repeat(7,minmax(0,1fr));font-size:12px}.tile{aspect-ratio:1}.tile img{inset:0;width:100%;height:100%}.explain{font-size:11px;line-height:1.5}.count{font-size:12px}button{padding:6px;font-size:12px}.controls{gap:5px}footer a{margin-left:4px}}
+</style>
+<main>
+<header><div><small>LIMBUS COMPANY</small><h1>스킬 테두리 도감</h1></div>
+<div class="count">스킬 테두리 22장　·　배경 22장　·　E.G.O 테두리 7장</div></header>
+<div class="controls">
+<div class="tabs" role="group" aria-label="스킬 이미지 표시 방식">
+<button data-mode="frame" aria-pressed="true">테두리만</button>
+<button data-mode="both" aria-pressed="false">배경 포함</button>
+<button data-mode="bg" aria-pressed="false">배경만</button>
+</div>
+<button id="light" aria-pressed="false">밝은 바탕</button>
+</div>
+<div class="grid frame"><div class="head"></div><div class="sin" style="--c:#ff6451">분노</div><div class="sin" style="--c:#ff9851">색욕</div><div class="sin" style="--c:#faca53">나태</div><div class="sin" style="--c:#91d367">탐식</div><div class="sin" style="--c:#51cfe5">우울</div><div class="sin" style="--c:#729dfd">오만</div><div class="sin" style="--c:#c88af6">질투</div><div class="num">1스킬</div><a class="tile" href="01 스킬 테두리/01 분노 1스킬 테두리.png" data-front="01 스킬 테두리/01 분노 1스킬 테두리.png" data-back="02 스킬 배경/01 분노 1스킬 배경.png" title="분노 1스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/01 분노 1스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/01 분노 1스킬 테두리.png" alt="분노 1스킬 테두리"></a><a class="tile" href="01 스킬 테두리/02 색욕 1스킬 테두리.png" data-front="01 스킬 테두리/02 색욕 1스킬 테두리.png" data-back="02 스킬 배경/02 색욕 1스킬 배경.png" title="색욕 1스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/02 색욕 1스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/02 색욕 1스킬 테두리.png" alt="색욕 1스킬 테두리"></a><a class="tile" href="01 스킬 테두리/03 나태 1스킬 테두리.png" data-front="01 스킬 테두리/03 나태 1스킬 테두리.png" data-back="02 스킬 배경/03 나태 1스킬 배경.png" title="나태 1스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/03 나태 1스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/03 나태 1스킬 테두리.png" alt="나태 1스킬 테두리"></a><a class="tile" href="01 스킬 테두리/04 탐식 1스킬 테두리.png" data-front="01 스킬 테두리/04 탐식 1스킬 테두리.png" data-back="02 스킬 배경/04 탐식 1스킬 배경.png" title="탐식 1스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/04 탐식 1스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/04 탐식 1스킬 테두리.png" alt="탐식 1스킬 테두리"></a><a class="tile" href="01 스킬 테두리/05 우울 1스킬 테두리.png" data-front="01 스킬 테두리/05 우울 1스킬 테두리.png" data-back="02 스킬 배경/05 우울 1스킬 배경.png" title="우울 1스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/05 우울 1스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/05 우울 1스킬 테두리.png" alt="우울 1스킬 테두리"></a><a class="tile" href="01 스킬 테두리/06 오만 1스킬 테두리.png" data-front="01 스킬 테두리/06 오만 1스킬 테두리.png" data-back="02 스킬 배경/06 오만 1스킬 배경.png" title="오만 1스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/06 오만 1스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/06 오만 1스킬 테두리.png" alt="오만 1스킬 테두리"></a><a class="tile" href="01 스킬 테두리/07 질투 1스킬 테두리.png" data-front="01 스킬 테두리/07 질투 1스킬 테두리.png" data-back="02 스킬 배경/07 질투 1스킬 배경.png" title="질투 1스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/07 질투 1스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/07 질투 1스킬 테두리.png" alt="질투 1스킬 테두리"></a><div class="num">2스킬</div><a class="tile" href="01 스킬 테두리/01 분노 2스킬 테두리.png" data-front="01 스킬 테두리/01 분노 2스킬 테두리.png" data-back="02 스킬 배경/01 분노 2스킬 배경.png" title="분노 2스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/01 분노 2스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/01 분노 2스킬 테두리.png" alt="분노 2스킬 테두리"></a><a class="tile" href="01 스킬 테두리/02 색욕 2스킬 테두리.png" data-front="01 스킬 테두리/02 색욕 2스킬 테두리.png" data-back="02 스킬 배경/02 색욕 2스킬 배경.png" title="색욕 2스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/02 색욕 2스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/02 색욕 2스킬 테두리.png" alt="색욕 2스킬 테두리"></a><a class="tile" href="01 스킬 테두리/03 나태 2스킬 테두리.png" data-front="01 스킬 테두리/03 나태 2스킬 테두리.png" data-back="02 스킬 배경/03 나태 2스킬 배경.png" title="나태 2스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/03 나태 2스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/03 나태 2스킬 테두리.png" alt="나태 2스킬 테두리"></a><a class="tile" href="01 스킬 테두리/04 탐식 2스킬 테두리.png" data-front="01 스킬 테두리/04 탐식 2스킬 테두리.png" data-back="02 스킬 배경/04 탐식 2스킬 배경.png" title="탐식 2스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/04 탐식 2스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/04 탐식 2스킬 테두리.png" alt="탐식 2스킬 테두리"></a><a class="tile" href="01 스킬 테두리/05 우울 2스킬 테두리.png" data-front="01 스킬 테두리/05 우울 2스킬 테두리.png" data-back="02 스킬 배경/05 우울 2스킬 배경.png" title="우울 2스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/05 우울 2스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/05 우울 2스킬 테두리.png" alt="우울 2스킬 테두리"></a><a class="tile" href="01 스킬 테두리/06 오만 2스킬 테두리.png" data-front="01 스킬 테두리/06 오만 2스킬 테두리.png" data-back="02 스킬 배경/06 오만 2스킬 배경.png" title="오만 2스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/06 오만 2스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/06 오만 2스킬 테두리.png" alt="오만 2스킬 테두리"></a><a class="tile" href="01 스킬 테두리/07 질투 2스킬 테두리.png" data-front="01 스킬 테두리/07 질투 2스킬 테두리.png" data-back="02 스킬 배경/07 질투 2스킬 배경.png" title="질투 2스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/07 질투 2스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/07 질투 2스킬 테두리.png" alt="질투 2스킬 테두리"></a><div class="num">3스킬</div><a class="tile" href="01 스킬 테두리/01 분노 3스킬 테두리.png" data-front="01 스킬 테두리/01 분노 3스킬 테두리.png" data-back="02 스킬 배경/01 분노 3스킬 배경.png" title="분노 3스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/01 분노 3스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/01 분노 3스킬 테두리.png" alt="분노 3스킬 테두리"></a><a class="tile" href="01 스킬 테두리/02 색욕 3스킬 테두리.png" data-front="01 스킬 테두리/02 색욕 3스킬 테두리.png" data-back="02 스킬 배경/02 색욕 3스킬 배경.png" title="색욕 3스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/02 색욕 3스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/02 색욕 3스킬 테두리.png" alt="색욕 3스킬 테두리"></a><a class="tile" href="01 스킬 테두리/03 나태 3스킬 테두리.png" data-front="01 스킬 테두리/03 나태 3스킬 테두리.png" data-back="02 스킬 배경/03 나태 3스킬 배경.png" title="나태 3스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/03 나태 3스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/03 나태 3스킬 테두리.png" alt="나태 3스킬 테두리"></a><a class="tile" href="01 스킬 테두리/04 탐식 3스킬 테두리.png" data-front="01 스킬 테두리/04 탐식 3스킬 테두리.png" data-back="02 스킬 배경/04 탐식 3스킬 배경.png" title="탐식 3스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/04 탐식 3스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/04 탐식 3스킬 테두리.png" alt="탐식 3스킬 테두리"></a><a class="tile" href="01 스킬 테두리/05 우울 3스킬 테두리.png" data-front="01 스킬 테두리/05 우울 3스킬 테두리.png" data-back="02 스킬 배경/05 우울 3스킬 배경.png" title="우울 3스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/05 우울 3스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/05 우울 3스킬 테두리.png" alt="우울 3스킬 테두리"></a><a class="tile" href="01 스킬 테두리/06 오만 3스킬 테두리.png" data-front="01 스킬 테두리/06 오만 3스킬 테두리.png" data-back="02 스킬 배경/06 오만 3스킬 배경.png" title="오만 3스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/06 오만 3스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/06 오만 3스킬 테두리.png" alt="오만 3스킬 테두리"></a><a class="tile" href="01 스킬 테두리/07 질투 3스킬 테두리.png" data-front="01 스킬 테두리/07 질투 3스킬 테두리.png" data-back="02 스킬 배경/07 질투 3스킬 배경.png" title="질투 3스킬 테두리" target="_blank"><img class="back" src="02 스킬 배경/07 질투 3스킬 배경.png" alt=""><img class="front" src="01 스킬 테두리/07 질투 3스킬 테두리.png" alt="질투 3스킬 테두리"></a><div class="num">E.G.O</div><a class="tile" href="03 E.G.O 테두리/01 분노 E.G.O 테두리.png" title="분노 E.G.O 테두리" target="_blank"><img class="front" src="03 E.G.O 테두리/01 분노 E.G.O 테두리.png" alt="분노 E.G.O 테두리"></a><a class="tile" href="03 E.G.O 테두리/02 색욕 E.G.O 테두리.png" title="색욕 E.G.O 테두리" target="_blank"><img class="front" src="03 E.G.O 테두리/02 색욕 E.G.O 테두리.png" alt="색욕 E.G.O 테두리"></a><a class="tile" href="03 E.G.O 테두리/03 나태 E.G.O 테두리.png" title="나태 E.G.O 테두리" target="_blank"><img class="front" src="03 E.G.O 테두리/03 나태 E.G.O 테두리.png" alt="나태 E.G.O 테두리"></a><a class="tile" href="03 E.G.O 테두리/04 탐식 E.G.O 테두리.png" title="탐식 E.G.O 테두리" target="_blank"><img class="front" src="03 E.G.O 테두리/04 탐식 E.G.O 테두리.png" alt="탐식 E.G.O 테두리"></a><a class="tile" href="03 E.G.O 테두리/05 우울 E.G.O 테두리.png" title="우울 E.G.O 테두리" target="_blank"><img class="front" src="03 E.G.O 테두리/05 우울 E.G.O 테두리.png" alt="우울 E.G.O 테두리"></a><a class="tile" href="03 E.G.O 테두리/06 오만 E.G.O 테두리.png" title="오만 E.G.O 테두리" target="_blank"><img class="front" src="03 E.G.O 테두리/06 오만 E.G.O 테두리.png" alt="오만 E.G.O 테두리"></a><a class="tile" href="03 E.G.O 테두리/07 질투 E.G.O 테두리.png" title="질투 E.G.O 테두리" target="_blank"><img class="front" src="03 E.G.O 테두리/07 질투 E.G.O 테두리.png" alt="질투 E.G.O 테두리"></a><div class="num">방어</div><a class="tile" href="01 스킬 테두리/08 방어 테두리.png" data-front="01 스킬 테두리/08 방어 테두리.png" data-back="02 스킬 배경/08 방어 배경.png" title="방어 테두리" target="_blank"><img class="back" src="02 스킬 배경/08 방어 배경.png" alt=""><img class="front" src="01 스킬 테두리/08 방어 테두리.png" alt="방어 테두리"></a><div class="explain">일반·방어 스킬은 396 × 396 px, E.G.O는 823 × 816 px입니다.<br>방어 스킬은 공통 테두리 한 종류입니다. E.G.O는 별도 배경이 없습니다.</div></div>
+<footer><span>그림을 누르면 해당 PNG가 열립니다. ‘배경 포함’에서는 테두리가 열립니다.</span>
+<div>Limbus Company Wiki
+<a href="https://limbuscompany.wiki.gg/wiki/Category:Skill_Border_Assets">테두리</a>
+<a href="https://limbuscompany.wiki.gg/wiki/Category:Skill_Border_Background_Assets">배경</a>
+<a href="https://limbuscompany.wiki.gg/wiki/Category:E.G.O_Border_Assets">E.G.O</a></div></footer>
+</main>
+<script>
+const grid=document.querySelector('.grid'), buttons=document.querySelectorAll('[data-mode]');
+for(const b of buttons)b.onclick=()=>{
+ const mode=b.dataset.mode;
+ grid.classList.remove('frame','both','bg');
+ grid.classList.add(mode);
+ for(const other of buttons)other.setAttribute('aria-pressed',String(other===b));
+ for(const a of grid.querySelectorAll('[data-back]')){
+  const path=mode==='bg'?a.dataset.back:a.dataset.front;
+  a.setAttribute('href',path);a.title=path.split('/')[1].slice(3,-4);
+  a.setAttribute('aria-label',a.title);
+ }
+};
+document.querySelector('#light').onclick=function(){this.setAttribute('aria-pressed',String(grid.classList.toggle('light')))};
+</script></html>
