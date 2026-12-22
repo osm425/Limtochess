@@ -12,12 +12,14 @@ import {motionDuration,prepareMotions} from './art/attacks'
 import {BattleClock} from './core/clock'
 import {animateField} from './field'
 import {fitSprite} from './art/spriteSize'
+import {EgoDirector} from './art/egoSequence'
 import './combat.css'
 import { paint, prepareScene } from './scene'
 import {readSlot,resumable,saveKey,titleScreen} from './title'
 import './title.css'
 
 const app=document.querySelector<HTMLElement>('#game')!
+const director=new EgoDirector(app)
 const dialog=document.querySelector('dialog')!
 const notice=document.querySelector<HTMLElement>('#notice')!
 let noticeTimer=0
@@ -90,6 +92,7 @@ document.addEventListener('error',e=>{
   }else recoverImage(img)
 },true)
 function showTitle(){
+  director.sync()
   dialog.close()
   if(timeline)prepareMotions()
   battle=undefined;timeline=undefined;stageView=null;g=undefined
@@ -111,9 +114,11 @@ function draw(){
   app.innerHTML=header(g,g.phase==='battle'?battle:undefined)+content
   stageView=app.querySelector('.combat')
   if(stageView&&timeline){
+    director.sync(timeline.beat,battle?.turn,paused,speed)
     prepareMotions(battle,timeline.beats)
     animateField(stageView,timeline.progress,timeline.beats)
   }else{
+    director.sync()
     if(timeline)prepareMotions()
     timeline=undefined
   }
@@ -202,6 +207,7 @@ function interact(action:string){
       run.advance(g);selected=g.next
       if(g.phase==='route'||g.phase==='prep')battle=undefined
       break
+    case 'skipEgo':director.skip();return
     case 'pause':paused=!paused;break
     case 'speed':
       speed=i===1||i===2||i===4?i:speed===4?1:speed*2
@@ -278,6 +284,11 @@ function frame(now:number){
   const elapsed=Math.max(0,Math.min(100,now-last))
   last=now
   if(g?.phase==='battle'&&battle&&timeline&&!pressing&&!paused&&!dialog.open&&!document.hidden){
+    // E.G.O 연출 중에는 전투 판정과 다음 행동을 진행하지 않는다.
+    if(director.advance(elapsed*speed,elapsed)){
+      requestAnimationFrame(frame)
+      return
+    }
     const changed=timeline.advance(elapsed*speed*(targeting>=0?0.25:1))
     if(changed){
       if((g as run.Game).phase!=='battle'){save();targeting=-1}

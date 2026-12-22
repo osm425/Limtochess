@@ -26,6 +26,15 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
 .players{--unit-height:min(10.5cqw,calc(var(--size)*1cqh));position:absolute;inset:0;transform:translateX(calc(var(--shake)*1px));isolation:isolate}
 .players:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 30% 46% at 50% 60%,#fecc7e28,#080a12a8 95%);opacity:var(--meet);z-index:55}
 .invocation .players:before{background:radial-gradient(ellipse at 50% 55%,#ecbb4c60,#411927da 53%,#07030bf2)}
+.egoSequence{--glint:#ffdc58;position:fixed;inset:0;z-index:5000;background:#050308;isolation:isolate;touch-action:manipulation}
+.egoSequence[data-phase="침식"]{--glint:#d68aff}
+.egoSequence canvas{display:block;width:100%;height:100%}
+.egoSequence>div{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;gap:5px}
+.egoSequence button{background:#070710b8;min-width:42px;min-height:40px;padding:6px 11px;color:#fff9ee;border:1px solid #fff3;border-radius:3px;font-weight:650;gap:5px}
+.egoSequence button:last-child{color:var(--glint)}
+.egoSequence button:hover,.egoSequence button:focus-visible{border-color:var(--glint);background:#100e1aee}
+.egoSequence.playing>div{opacity:.72}
+.egoSequence.playing>div:is(:hover,:focus-within){opacity:1}
 .paths{transform:translateY(calc(-.66*var(--unit-height)));position:absolute;inset:0;width:100%;height:100%;z-index:49;pointer-events:none;filter:drop-shadow(0 1px 1px #14100f)}
 .actor{
   --advance:0;--shift:0;--lift:0;--zoom:1;

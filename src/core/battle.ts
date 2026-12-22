@@ -10,7 +10,7 @@ import { pick } from './content'
 import { ego, sins } from './data'
 import { current, equipped, settle, type Game } from './game'
 import { createRandom } from './random'
-import { draw, adjust, blocked, chance, living, morale, opposition, party, type Action, type Battle, type Fighter, type Move } from './fighter'
+import { draw, adjust, blocked, chance, living, morale, opposition, party, type Action, type Battle, type Cast, type Fighter, type Move } from './fighter'
 import { panicCast, refund, validTargets } from './ego'
 
 import {activateEgo,enterCombat,closeTurn,context,fire,openTurn,type Context} from './effects'
@@ -140,7 +140,7 @@ export type CoinHit=Roll & {
   repeat:boolean; final:boolean; reply:boolean
 }
 export type Beat=Exchange & (
-  {phase:'rush'} |
+  {phase:'rush'; cast?:Pick<Cast,'id'|'mode'>} |
   {phase:'clash'; round:number; av:number; ev:number; leftCoins:number; rightCoins:number;
     leftFaces:readonly CoinState[]; rightFaces:readonly CoinState[]; waiting?:boolean} |
   {phase:'windup'; winner:Move; total:number; faces:readonly CoinState[]} |
@@ -483,7 +483,7 @@ function* act(b:Battle,action:Action):Generator<Beat>{
   const counter=guard&&ac.user.profile===10902&&ac.skill===ac.user.guards?.[1]?ac.skill:undefined
   for(const ctx of [ac,ec])if(ctx.skill&&!(counter&&ctx===ac))fire(b,ctx,'use')
   prepareCoins(ac);prepareCoins(ec)
-  yield {...pair,phase:'rush'}
+  yield {...pair,phase:'rush',cast:cast&&ally?{id:cast.id,mode:cast.mode}:undefined}
   if(!pair.left.hp||!pair.right.hp)return
   const result=ally&&foe&&clash?yield* duel(ally,foe,b,pair,ac,ec):
     {winner:single,count:(single===ally?ac:ec).spent.coinCount??single.skill.coins.length,label:guard?'수비':'일방'}

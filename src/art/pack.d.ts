@@ -1,3 +1,8 @@
+declare module 'virtual:ego-art' {
+  const scenes:Record<string,{still:string;clips:string[]}|undefined>
+  export default scenes
+}
+
 declare module 'virtual:battle-backgrounds' {
   const urls:Record<number,string|undefined>
   export default urls

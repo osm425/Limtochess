@@ -1,4 +1,4 @@
-import {existsSync,createReadStream,readdirSync,realpathSync,statSync} from 'node:fs'
+import {existsSync,readFileSync,createReadStream,readdirSync,realpathSync,statSync} from 'node:fs'
 import {extname,join,relative,sep} from 'node:path'
 
 const types={'.png':'image/png','.gif':'image/gif','.jpg':'image/jpeg','.jpeg':'image/jpeg',
@@ -9,6 +9,7 @@ export function artSources(){
   const files=new Map()
   const custom={}
   const backgrounds={}
+  const egoScenes={}
   function url(root,base,file){
     const path=relative(root,file).split(sep).join('/')
     if(!types[extname(file).toLowerCase()]||path.startsWith('../')||relative(realpathSync.native(file),file)!=='')
@@ -19,6 +20,23 @@ export function artSources(){
   const plugin={
     name:'art-sources',
     configResolved({root,base}){
+      const egoDir=join(root,'E.G.O 일러스트')
+      const manifest=join(egoDir,'E.G.O 공격 모션 목록.json')
+      if(existsSync(manifest)){
+        const {egos}=JSON.parse(readFileSync(manifest,'utf8'))
+        for(const {id,still,motions} of egos){
+          for(const phase of ['각성','침식']){
+            if(!still[phase])continue
+            const image=join(egoDir,still[phase])
+            // 전체 연출만 등록한다. 투명 SD와 별도 추가 공격은 발동 연출에 섞지 않는다.
+            const clips=motions.filter(m=>m.phase===phase&&!m.sprite&&!m.partial)
+              .map(m=>join(egoDir,m.path)).filter(file=>existsSync(file))
+            if(existsSync(image)&&clips.length)egoScenes[id+'_'+phase]={
+              still:url(root,base,image),clips:clips.map(file=>url(root,base,file))
+            }
+          }
+        }
+      }
       const scenes=join(root,'전투 배경')
       if(existsSync(scenes))for(const path of readdirSync(scenes,{recursive:true})){
         const match=/^BG(\d+) .+\.(?:png|jpe?g|webp)$/i.exec(path.split(sep).pop())
@@ -34,9 +52,10 @@ export function artSources(){
       }
     },
     resolveId(id){
-      if(id==='virtual:custom-art'||id==='virtual:battle-backgrounds')return '\0'+id
+      if(id==='virtual:ego-art'||id==='virtual:custom-art'||id==='virtual:battle-backgrounds')return '\0'+id
     },
     load(id){
+      if(id==='\0virtual:ego-art')return 'export default '+JSON.stringify(egoScenes)
       if(id==='\0virtual:custom-art')return 'export default '+JSON.stringify(custom)
       if(id==='\0virtual:battle-backgrounds')return 'export default '+JSON.stringify(backgrounds)
     },
