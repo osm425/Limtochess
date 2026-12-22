@@ -1,3 +1,4 @@
+import {basicKeywords} from './core/keywords'
 import {stacks,statusName} from './core/status'
 import {activeMotion,counterMotion,paintMotion} from './art/attacks'
 import {artwork} from './illustrations'
@@ -73,7 +74,7 @@ function skillBanner(p:Exchange,m?:Beat,place=''){
       <strong>${power|| (won?'✦':'')}</strong></div>`
   }
   return `<div style="${place}" class="crossing ${clash?'rolling':''}">
-    ${skill(p.left,p.guard?p.left.guard:p.ally?.skill,false)}
+    ${skill(p.left,p.ally?.skill,false)}
     <div class="crossMark">${icon('normal')}<b>${title}</b></div>
     ${skill(p.right,p.foe?.skill,true)}</div>`
 }
@@ -81,7 +82,8 @@ function forecast(b:Battle):Exchange|undefined{
   const q=b.queue[0]
   if(!q)return
   const left=q.ally?.unit??q.target,right=q.foe?.unit??q.target
-  return {left,right,ally:q.ally,foe:q.foe,guard:q.guard}
+  const ally=q.guard&&q.ally?{unit:q.ally.unit,skill:q.defense??q.ally.unit.guard??q.ally.skill}:q.ally
+  return {left,right,ally,foe:q.foe,guard:q.guard}
 }
 
 function actor(s:Spot,b:Battle,aim:boolean,p?:Exchange,m?:Beat,place=''){
@@ -91,7 +93,7 @@ function actor(s:Spot,b:Battle,aim:boolean,p?:Exchange,m?:Beat,place=''){
   const damage=b.last?.damage[u.key]
   const defending=b.last?.defending===u.key||direct&&m.guard&&left
   const failed=m?.phase==='clash'&&!m.waiting&&(left?m.av<m.ev:m.av>m.ev)
-  const pose=!u.hp?'down':u.enemy&&(u.stagger===b.turn||u.panicTurn===b.turn)&&!direct?'hit':defending?(u.guard?.kind==='회피'?'evade':'guard'):
+  const pose=!u.hp?'down':u.enemy&&(u.stagger===b.turn||u.panicTurn===b.turn)&&!direct?'hit':defending?((direct&&m.guard?m.ally?.skill:u.guard)?.kind==='회피'?'evade':'guard'):
     damage!==undefined||direct&&failed?'hit':direct&&(left?m.ally:m.foe)?'move':'idle'
   const state=!u.hp?'전투 불능':u.panicTurn===b.turn?'패닉':
     u.stagger===b.turn||u.stagger===b.turn+1?'흐트러짐':''
@@ -105,9 +107,17 @@ function actor(s:Spot,b:Battle,aim:boolean,p?:Exchange,m?:Beat,place=''){
     aim&&u.enemy&&u.hp?'selectable':'',m?.phase==='strike'&&!m.waiting&&m.winner.unit===u?'striker':''].join(' ')
   const depth=direct?(damage!==undefined?65:60):damage!==undefined?56:Math.floor(y/2)
   const style=`--x:${x}%;--y:${y}%;--side:${left?1:-1};--depth:${depth};${place||`--home:${left?45:55}%`}`
-  const statuses=(['now','next'] as const).flatMap(when=>Object.entries(u.state[when]).map(([k,s])=>
-    (when==='next'?'↪ ':'')+statusName(k,s)+' '+stacks(s)))
-  const badge=statuses.length&&u.hp?`<span class="battleStatus">${statuses[0]}${statuses.length>1?' +'+(statuses.length-1):''}</span>`:''
+  const changes=b.keywordFrame?.filter(e=>e.unit===u.key)??[]
+  const entries=(['now','next'] as const).flatMap(when=>Object.entries(u.state[when]).map(([key,s])=>{
+    const recent=changes.some(e=>e.key===key&&e.next===(when==='next')&&e.delta>0)
+    return {key,recent,core:basicKeywords.includes(key),label:(when==='next'?'↪ ':'')+statusName(key,s)+' '+stacks(s)}
+  })).sort((a,z)=>Number(z.recent)-Number(a.recent)||Number(z.core)-Number(a.core))
+  const statuses=entries.map(e=>e.label)
+  const main=entries.filter(e=>e.core)
+  const visible=main.length?main:entries.slice(0,1)
+  const more=entries.length-visible.length
+  const badge=entries.length&&u.hp?`<span class="battleStatus${main.length?' primaryStacks':''}">${visible.map(e=>
+    `<span data-keyword="${e.key}" class="${e.recent?'gained':''}">${e.label}</span>`).join('')}${more?`<small>+${more}</small>`:''}</span>`:''
   const gauges=`<span class="gauges"><i style="width:${100*u.hp/u.max}%"></i>${u.breaks.map(t=>`<b style="left:${Math.min(100,t+100*u.state.staggerDamage/u.max)}%"></b>`).join('')}
     ${u.mind==='있음'?`<em style="--mind:${(u.sp+45)*100/90}%"></em>`:''}</span>`
   return `<button class="${cls}" style="${style}" data-do="unit:${u.key}" aria-label="${u.name} ${state} ${statuses.join(', ')}" ${!u.hp&&!direct&&damage===undefined?'disabled':''}>

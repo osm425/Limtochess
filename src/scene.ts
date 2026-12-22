@@ -1,9 +1,38 @@
 import { deck } from './deck'
+import { battleBackground } from './art/backgrounds'
+import type { Stage } from './core/content'
 import { createRandom } from './core/random'
 
+// 준비 단계에서 한 장만 불러온다. 같은 전투를 다시 그릴 때는 이미지를 교체하지 않는다.
+let prepared:{stage:Stage;image?:HTMLImageElement}|undefined
+export function prepareScene(stage:Stage){
+  if(prepared?.stage===stage)return prepared.image
+  prepared={stage}
+  const url=battleBackground(stage)
+  if(!url)return
+  const image=new Image()
+  image.alt=''
+  image.src=url
+  prepared.image=image
+  return image
+}
+
 // 정적 배경. 층마다 같은 도시가 재현되도록 화면 난수와 게임 난수를 분리한다.
-export function paint(floor:number,battle=false){
+export function paint(floor:number,stage?:Stage){
   const root=document.querySelector<HTMLElement>('#landscape')!
+  if(stage){
+    const image=prepareScene(stage)
+    if(image&&(!image.complete||image.naturalWidth)){
+      image.onerror=()=>{
+        // 전투에서 이미 나갔으면 이전 요청의 오류로 새 배경을 덮지 않는다.
+        if(image.parentNode!==root)return
+        prepared={stage}
+        paint(floor,stage)
+      }
+      root.replaceChildren(image)
+      return
+    }
+  }
   const canvas=document.createElement('canvas')
   const w=canvas.width=2100,h=canvas.height=1050
   const c=canvas.getContext('2d')!, random=createRandom(551+floor)
@@ -94,7 +123,7 @@ export function paint(floor:number,battle=false){
     line([[u-r,v-5],[u,v],[u+r,v-8]],'#26333a',2)
   }
   for(let i=0;i<80000;i++)box(span(w),span(h),1.6,1.6,random()<.5?'#fff7dd13':'#07152215')
-  if(battle)deck(c,random)
+  if(stage)deck(c,random)
   canvas.style.filter=`hue-rotate(${[0,24,-16,145,200,-35][floor]}deg)`
   root.replaceChildren(canvas)
 }

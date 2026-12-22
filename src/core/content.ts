@@ -31,6 +31,7 @@ export interface Enemy {
   id:string; name:string; rank:number; max:number; hp:number; sp:number
 }
 export interface Stage {
+  scenerySeed?:number
   kind:Kind; level:number; foes:Enemy[]; reward:number; xp:number; event:number; turns:number
 }
 export function pick<T>(a:readonly T[], rng:()=>number):T { return a[Math.floor(rng()*a.length)]! }
@@ -58,7 +59,9 @@ export function buildFloor(floor:number, seed:number):Stage[] {
       const max=enemyHp(row,level)
       return {id:row.id,name:row.name,rank,max,hp:max,sp:0}
     })
-    return {kind,level,foes:units,reward,xp,event,turns:0}
+    // 배경 추첨은 편성·상점·전투 난수를 소비하지 않는다.
+    const scenerySeed=(seed^Math.imul(floor*256+i+1,0x9e3779b1))>>>0
+    return {kind,level,foes:units,reward,xp,event,turns:0,scenerySeed}
   })
 }
 export const rates = [

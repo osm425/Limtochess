@@ -1,7 +1,9 @@
-import {existsSync,readdirSync} from 'node:fs'
+import {existsSync,readdirSync,readFileSync} from 'node:fs'
 import {join,sep} from 'node:path'
 
 const artDir='Limbus Company - 인격 일러스트 199종'
+// 원본의 픽셀 좌표 [폭, 높이, 같은 배율로 서 있을 때의 SD 높이, 발 기준선, 몸 중심].
+const scales=JSON.parse(readFileSync(new URL('./identity-scales.json',import.meta.url),'utf8'))
 const slots=new Map([
   ['동기화 전후 공용','shared'],['동기화 전','before'],['동기화 후','after'],
   ['카드 공용','cardShared'],['카드 전','cardBefore'],['카드 후','cardAfter'],
@@ -31,6 +33,7 @@ function attackSlot(id,label){
 export function identityArt(url){
   const files=new Map()
   const urls={}
+  const fits={}
   return {
     name:'identity-art',
     configResolved({root,base}){
@@ -46,7 +49,7 @@ export function identityArt(url){
           const slot=attackSlot(id,label)
           if(slot){
             const key=id+'_'+slot
-            if(!candidates.has(key)||/^([123]스킬|반격)$/.test(label))candidates.set(key,path)
+            if(!candidates.has(key)||/^([123]스킬|반격)$/.test(label))candidates.set(key,{path,label})
           }
           continue
         }
@@ -59,17 +62,24 @@ export function identityArt(url){
         if(files.has(key))throw new Error('인격 이미지 중복 '+key)
         files.set(key,join(folder,path))
       }
-      for(const [key,path] of candidates)files.set(key,join(folder,path))
+      for(const [key,{path}] of candidates)files.set(key,join(folder,path))
       // 쐐기 사무소 두 인격은 전후 원화를 공유한다. 카드와 전투 SD는 별개다.
       for(const stage of ['before','after']){
         const shared=files.get('10316_'+stage)
         if(shared&&!files.has('11017_'+stage))files.set('11017_'+stage,shared)
       }
-      for(const [key,file] of files)urls[key]=url(root,base,file)
+      for(const [key,file] of files){
+        urls[key]=url(root,base,file)
+        const [id,slot]=key.split('_')
+        if(!files.has(id+'_idle'))continue
+        // 같은 슬롯의 특수 형태도 원본별로 배율이 다르다.
+        const label=slot==='move'?'이동':candidates.get(key)?.label
+        if(label&&scales[id+'_'+label])fits[key]=scales[id+'_'+label]
+      }
     },
     resolveId(id){if(id==='virtual:identity-art')return '\0'+id},
     load(id){
-      if(id==='\0virtual:identity-art')return 'export default '+JSON.stringify(urls)
+      if(id==='\0virtual:identity-art')return 'export const motionFits='+JSON.stringify(fits)+';export default '+JSON.stringify(urls)
     }
   }
 }

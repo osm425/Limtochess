@@ -1,4 +1,5 @@
-import {measurePose} from './spriteSize'
+import type {MotionFit} from 'virtual:identity-art'
+import {measurePose,standingFit} from './spriteSize'
 
 // GIF를 프레임별로 읽되 LZW 해제와 색상 처리는 브라우저에 맡긴다.
 // <img>의 독립적인 무한 반복 시계 대신 전투 진행률로 프레임을 고른다.
@@ -72,7 +73,7 @@ function bounds(ctx:CanvasRenderingContext2D,frame:HTMLCanvasElement){
 }
 
 export type Clip=Awaited<ReturnType<typeof decodeClip>>
-export async function decodeClip(bytes:Uint8Array,signal:AbortSignal,pixelBudget=3000000){
+export async function decodeClip(bytes:Uint8Array,signal:AbortSignal,pixelBudget=3000000,fit?:MotionFit){
   const gif=gifParts(bytes)
   // 긴 스킬도 보관 중인 픽셀을 클립당 약 12 MiB 이내로 제한한다.
   const scale=Math.min(1,960/gif.width,460/gif.height,Math.sqrt(pixelBudget/(gif.width*gif.height*gif.frames.length)))
@@ -104,10 +105,11 @@ export async function decodeClip(bytes:Uint8Array,signal:AbortSignal,pixelBudget
   const choices=frames.filter(f=>f.start/time>=.25&&f.start/time<=.78)
   const hit=choices.length?choices.reduce((a,b)=>score(a)>score(b)?a:b):frames[frames.length>>1]!
   const contact=choices.length?hit.start/time:.5
-  // 타격 효과나 도약으로 매 프레임 크기가 바뀌지 않도록 첫 자세의 배율을 유지한다.
-  const {size,feet}=measurePose(frames[0]!.canvas)
+  // 신규·교체 파일과 적 GIF는 기존 방식으로 측정한다.
+  const calibrated=standingFit(fit,gif.width,gif.height)
+  const {size,feet}=calibrated??measurePose(frames[0]!.canvas)
   // 긴 돌진은 원래 궤적을 유지하되 상대를 너무 멀리 지나치지 않도록 화면 중심을 이동한다.
-  const anchor=Math.max(.23,Math.min(.72,first.x))
+  const anchor=calibrated?.center??Math.max(.23,Math.min(.72,first.x))
   const span=size*w/h
   const pan=Math.max(0,hit.area.x-anchor-.6/span)-
     Math.min(.35,Math.max(0,anchor+.42/span-hit.area.right))

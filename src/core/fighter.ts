@@ -1,10 +1,15 @@
+import type {KeywordEvent} from './keywords'
 import type { Random } from './random'
 import { ego, enemy, identity, maxHp, names, starter, type Passive, type SanityRule, type Skill } from './data'
 import { current, equipped, level, type Game } from './game'
 
+export function draw(sync:number,r:number){
+  return sync<3?(r<0.6?0:1):r<4/9?0:r<7/9?1:2
+}
+
 export type Stack={power:number;count:number;source?:string;forms?:string[];mixed?:boolean}
 export function freshState(){
-  return {lastTarget:"",lastAttacker:"",previousDamage:0,round:{} as Record<string,number>,stored:0,baseMax:0,now:{} as Record<string,Stack>,next:{} as Record<string,Stack>,limit:{} as Record<string,number>,
+  return {pendingKeywords:[] as KeywordEvent[],lastTarget:"",lastAttacker:"",previousDamage:0,round:{} as Record<string,number>,stored:0,baseMax:0,now:{} as Record<string,Stack>,next:{} as Record<string,Stack>,limit:{} as Record<string,number>,
     bloodSpent:0,chargeSpent:0,damage:0,dealt:0,roseDamage:0,roseHits:0,venomHits:0,end:[] as {id:number;target:string}[],dead:0,staggerDamage:0,staggerPlus:0,ego:[] as number[]}
 }
 export type Fighter={
@@ -14,7 +19,7 @@ export type Fighter={
   key:string; profile?:number; owner:number; name:string; enemy:boolean; hp:number; max:number; sp:number
   level:number; sync:number; speed:number; slots:number; stagger:number
   speedRange:number[]; defense:number; resist:number[]; sins:number[]; breaks:number[]
-  extra?:Record<string,Skill>;skills:Skill[]; guard?:Skill; pattern:number[]; rules:SanityRule[]
+  extra?:Record<string,Skill>;skills:Skill[]; guards?:Skill[]; guard?:Skill; pattern:number[]; rules:SanityRule[]
   mind:string; panic:string; panicTurn:number; tags:string; egos:number[]; label:string
 }
 export interface Move { unit:Fighter; skill:Skill }
@@ -22,8 +27,10 @@ export interface Cast {
   user:Fighter; id:number; mode:'각성'|'침식'|'안정 오버클록'|'불안정 오버클록'
   targets:Fighter[]; payment:number[]; spent:number; enemyOnly:boolean; priority:string
 }
-export interface Action { marked?:boolean;firstSlot?:boolean;lastSlot?:boolean;personalFirst?:boolean;follow?:boolean; ally?:Move; foe?:Move; target:Fighter; guard:boolean; cast?:Cast }
+export const isGuard=(u:Fighter,s?:Skill)=>!!s&&(s===u.guard||!!u.guards?.includes(s))
+export interface Action { defense?:Skill;protectedUnit?:Fighter; marked?:boolean;firstSlot?:boolean;lastSlot?:boolean;personalFirst?:boolean;follow?:boolean; ally?:Move; foe?:Move; target:Fighter; guard:boolean; cast?:Cast }
 export interface Battle {
+  keywordLog?:KeywordEvent[];keywordFrame?:KeywordEvent[]
   allies:Fighter[]; foes:Fighter[]; turn:number; step:'start'|'action'|'end'; queue:Action[]
   blood?:number;resonance?:number[]; shared?:boolean; predicting?:boolean
   logs:string[]; energy:number[]; used:number[]; rng:Random; last?:{from:string; to:string; damage:Record<string,number>; clash:boolean; defending?:string}
@@ -83,7 +90,7 @@ export function party(g:Game):Fighter[]{
     allies.push({state:freshState(),passives:p.passives.filter(x=>id.sync>=x.low&&id.sync<=x.high),key:'a'+owner,profile:p.id,owner,name:names[owner]!,label:p.name,enemy:false,hp:max,max,sp:id.sp,
       level:level(g),sync:id.sync,speed:0,slots:1,stagger:0,panicTurn:0,pattern:[1],
       defense:p.defense,speedRange:p.speed[id.sync-1]!,resist:p.resist,sins:initial.resist,
-      breaks:p.breaks,extra:p.extra[id.sync-1],skills:skills.slice(0,3).filter((s):s is Skill=>!!s),guard:skills[3]??undefined,
+      breaks:p.breaks,extra:p.extra[id.sync-1],skills:skills.slice(0,3).filter((s):s is Skill=>!!s),guards:p.guards[id.sync-1],guard:p.guards[id.sync-1]?.[0]??skills[3]??undefined,
       rules:p.sanity,mind:'있음',panic:'패닉',tags:p.tags,egos:m.selected.slice()})
   })
   return allies

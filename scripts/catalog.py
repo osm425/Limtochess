@@ -32,7 +32,13 @@ def ident(row, price, owner):
     key=int(row[5]['M'])
     stages=[{} for _ in range(4)]
     extra=[{} for _ in range(4)]
-    follow={'심판!','포장을 뜯어볼까',"폐장 - 설치미술 제 1호 '여러분이 흩뿌린 살과 뼈가 객석이 되어'",'쐐기 대형 전개','발길질','전원, 처형이다!!',"흑풍마각월참 [黑風馬脚月斬]","연계","사출-정오","아류 산초 경혈 6식 - 채찍","아류 산초 경혈 8식 - 갈라지도록","산초류 경혈 오의 - 라 샹그레","악당은... 어디있어....?","내 머릿속에서 나가줘...","리버스드 비트 / 리버스드 아르카나 슬레이브","원 킥 - 쿠튀르 뮐티플","타오르는 일격","메르체","새벽녘",'옆선 바깥에 박음선 두 줄 보이면 더블니들. 탈락!','황홀한 종말','라 보라시테(la voracité)','라 카스트라시옹(la castration)','패턴 따기','오려내기','필연쇄[必然殺]','빛바랜 믿음','눈물로 벼려낸 검으로','아르카나 티어 앤 피어스','퍼니싱 버니싱 피니싱','멈추지 않는 이야기','로직 아틀리에제 고속분쇄탄'}
+    guards=[[] for _ in range(4)]
+    # Some identities have both an attack and a counter with the same display name.
+    variants={(v['C'],v['E']) for v in row.values() if v.get('B')=='추가' and 'M' in v}
+    def variant_name(name, kind):
+        if kind=='반격' and any(n==name and k!=kind for n,k in variants):
+            return name+' (반격)'
+        return name
     sanity=[]
     passives=[]
     lines=defaultdict(list)
@@ -42,10 +48,11 @@ def ident(row, price, owner):
         if b in ('전투 패시브','서포트 패시브') and 'G'in v and 'D'in v:
             passives.append(kw.passive(v['C'],v['G'],v['E'],v['D'],b=='서포트 패시브'))
         if v.get('E')=='구성':
-            active=int(b[3])-1 if b.startswith('스킬 ') else 3 if b=='수비' else v.get('C') if b=='추가' and v.get('C') in follow else None
+            active=int(b[3])-1 if b.startswith('스킬 ') else (
+                (b,v['C'],v['F'].split()[0]) if b in ('수비','추가') else None)
         elif active is not None and str(v.get('E','')).startswith(('코인 ','공통')) and 'F'in v:
             coin=(digits(v['E']) or [0])[0]
-            effect=kw.compile_text(v['F'],coin,source=str(key)+' '+str(active+1 if isinstance(active,int) else active))
+            effect=kw.compile_text(v['F'],coin,source=str(key)+' '+str(active+1 if isinstance(active,int) else 4 if active[0]=='수비' else active[1]))
             for stage in kw.tiers(v['D']):
                 lines[stage-1,active].extend(effect)
     for v in row.values():
@@ -53,17 +60,30 @@ def ident(row, price, owner):
         if label=='정신력':
             note=v.get('F','')
             sanity.append(dict(event=v['C'],value=numeric(v['E']),extra=20 if '20%' in note else 10 if '10%' in note else 0))
-        if label=='추가' and v.get('C') in follow and 'M'in v:
-            name=v['C']
-            sk=skill(name,v['D'],v['E'],v['F'],[v['G']]*v['H'],v['K']-65,v['L'],name in ('심판!','포장을 뜯어볼까','쐐기 대형 전개','발길질','연계','메르체','황홀한 종말','패턴 따기','오려내기','필연쇄[必然殺]','퍼니싱 버니싱 피니싱','멈추지 않는 이야기'))
+        if label in ('추가','수비') and 'M' in v:
+            name,kind=v['C'],v['E']
+            free=label=='추가' and (kind=='반격' or name in ('심판!','포장을 뜯어볼까','쐐기 대형 전개','발길질','연계','메르체','황홀한 종말','패턴 따기','오려내기','필연쇄[必然殺]','퍼니싱 버니싱 피니싱','멈추지 않는 이야기'))
+            sk=skill(name,v['D'],kind,v['F'],[v['G']]*v['H'],v['K']-65,v['L'],free)
             for step in kw.tiers(v['M']):
-                extra[step-1][name]={**sk,'effects':lines[step-1,name]}
-        if 'M' not in v or not (label.startswith('스킬 ') or label=='수비'):
+                variant={**sk,'effects':lines[step-1,(label,name,kind)]}
+                if label=='수비':
+                    guards[step-1].append(variant)
+                    stages[step-1].setdefault(3,variant)
+                else:
+                    extra[step-1][variant_name(name,kind)]=variant
             continue
-        ix=int(label[3])-1 if label!='수비' else 3
+        if 'M' not in v or not label.startswith('스킬 '):
+            continue
+        ix=int(label[3])-1
         sk=skill(v['C'],v['D'],v['E'],v['F'],[v['G']]*v['H'],v['K']-65,v['L'])
         for step in range(TIER.index(v['M'][0]),TIER.index(v['M'][-1])+1):
             stages[step].setdefault(ix,{**sk,'effects':lines[step,ix]})
+    # The workbook lists some lower-tier variants before the normal guard.
+    # Use the IV list as a stable ordering for all unlocked versions.
+    order={(s['name'],s['kind']):i for i,s in enumerate(guards[-1])}
+    for ix,choices in enumerate(guards):
+        choices.sort(key=lambda s:order.get((s['name'],s['kind']),len(order)))
+        if choices:stages[ix][3]=choices[0]
     for ix,t in enumerate(stages):
         if not all(i in t for i in ([0,1] if ix<2 else [0,1,2])):
             raise ValueError((key,ix,t.keys()))
@@ -74,7 +94,7 @@ def ident(row, price, owner):
     return dict(id=key,owner=owner,name=row[3]['B'],cost=price[key],tags=row[6]['C'],
                 hp=hp,defense=row[5]['I']-65,breaks=digits(row[7]['E']),
                 speed=[digits(v) for v in [*map(row[8].get,'EGI'),row[5]['K']]],
-                resist=vector(row[6],'IKM'),sanity=sanity,passives=passives,extra=extra,
+                resist=vector(row[6],'IKM'),sanity=sanity,passives=passives,extra=extra,guards=guards,
                 steps=[[s.get(i) for i in range(4)] for s in stages])
 
 def ego(row,owner):
@@ -132,8 +152,18 @@ def enemies(book):
                 raise ValueError(f'{code} 정신력 검증 시트와 스탯 불일치')
             enemies[code]=dict(id=code,name=r['C'],defense=r['H'],speed=digits(r['F']),
                 mind=mind,panic=panic,breaks=digits(r.get('J','')),slots=digits(r.get('N','')) or [1],
-                resist=[r.get(c,1) for c in 'OPQ'],sins=[r.get(c,1) for c in 'RSTUVWX'],skills=ss[code],guard=guards.get(code),passives=ps[code],hp=[])
+                resist=[r.get(c,1) for c in 'OPQ'],sins=[r.get(c,1) for c in 'RSTUVWX'],skills=ss[code],guard=guards.get(code),passives=ps[code],hp=[],origins=[])
         enemies[code]['hp'].append([r['B'],r['E']])
+    # 체력이 미확인인 레벨도 출현처는 확정된 경우가 있다.
+    for i,r in book['레벨별 스탯'].items():
+        code=r.get('D')
+        if i<6 or code not in enemies:continue
+        # 거울 던전·채광 번호를 본편 장 번호로 해석하지 않는다.
+        origin=r.get('Y','')
+        chapters=re.findall(r'(?:본편|스토리 던전) (\d+)장',origin)
+        if '튜토리얼' in origin:chapters.append('0')
+        for chapter in dict.fromkeys(chapters):
+            enemies[code]['origins'].append([r['B'],int(chapter)])
     return list(enemies.values())
 
 def build():

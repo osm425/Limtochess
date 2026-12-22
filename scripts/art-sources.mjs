@@ -1,4 +1,4 @@
-import {createReadStream,readdirSync,realpathSync,statSync} from 'node:fs'
+import {existsSync,createReadStream,readdirSync,realpathSync,statSync} from 'node:fs'
 import {extname,join,relative,sep} from 'node:path'
 
 const types={'.png':'image/png','.gif':'image/gif','.jpg':'image/jpeg','.jpeg':'image/jpeg',
@@ -8,6 +8,7 @@ const types={'.png':'image/png','.gif':'image/gif','.jpg':'image/jpeg','.jpeg':'
 export function artSources(){
   const files=new Map()
   const custom={}
+  const backgrounds={}
   function url(root,base,file){
     const path=relative(root,file).split(sep).join('/')
     if(!types[extname(file).toLowerCase()]||path.startsWith('../')||relative(realpathSync.native(file),file)!=='')
@@ -18,14 +19,27 @@ export function artSources(){
   const plugin={
     name:'art-sources',
     configResolved({root,base}){
+      const scenes=join(root,'전투 배경')
+      if(existsSync(scenes))for(const path of readdirSync(scenes,{recursive:true})){
+        const match=/^BG(\d+) .+\.(?:png|jpe?g|webp)$/i.exec(path.split(sep).pop())
+        if(!match)continue
+        const id=Number(match[1])
+        if(backgrounds[id])throw Error('전투 배경 번호 중복 '+id)
+        backgrounds[id]=url(root,base,join(scenes,path))
+      }
       const folder=join(root,'src','art')
       for(const path of readdirSync(folder,{recursive:true})){
         if(/(?:^|[\\/])\d{5}[_-](before|after|전|후)\.(png|jpe?g|webp|avif)$/i.test(path))
           custom[path]=url(root,base,join(folder,path))
       }
     },
-    resolveId(id){if(id==='virtual:custom-art')return '\0'+id},
-    load(id){if(id==='\0virtual:custom-art')return 'export default '+JSON.stringify(custom)},
+    resolveId(id){
+      if(id==='virtual:custom-art'||id==='virtual:battle-backgrounds')return '\0'+id
+    },
+    load(id){
+      if(id==='\0virtual:custom-art')return 'export default '+JSON.stringify(custom)
+      if(id==='\0virtual:battle-backgrounds')return 'export default '+JSON.stringify(backgrounds)
+    },
     configurePreviewServer(server){
       const base=server.config.base
       server.middlewares.use((req,res,next)=>{

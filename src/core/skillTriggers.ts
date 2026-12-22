@@ -1,3 +1,4 @@
+import {isGuard} from './fighter'
 import {specialCost,specialRounds} from './specialAmmo'
 import {effects} from './data'
 import type {Context} from './effects'
@@ -9,7 +10,7 @@ const charge=['충전','표류 관성','맥동','생체 재료','보존']
 const ammo=['탄환','LCA 균열탄','탄환 - 고독','탄환 - 죄수','탄환 - 로직 아틀리에','호표탄','가속탄']
 export function initializeRounds(u:Fighter){
   const init:Record<number,[string,number]>={
-    10916:['가속탄',10],11114:['LCA 균열탄',16]
+    10213:['화살 - 시',4],10916:['가속탄',10],11114:['LCA 균열탄',16]
   }
   const stock=init[u.profile??0]
   if(stock)add(u,...stock)
@@ -81,7 +82,7 @@ export function applyImmediate(b:Battle,u:Fighter,k:string,n:number){
     hurt(b,u,Math.floor(amount*1.5),undefined,k)
   }
 }
-function fuel(u:Fighter,n:number){
+export function fuel(u:Fighter,n:number){
   const key=p(u,'과열 연료')?'과열 연료':'12구산 연료'
   const used=spend(u,key,n)
   u.state.limit.fuelSpent=(u.state.limit.fuelSpent??0)+used
@@ -141,9 +142,14 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
   }
   if(!s)return
   specialRounds(b,c,at,coin)
-  if(at==='coin'&&s.name==='추력 집중'&&passiveValue(u,'추진탄 소모')&&spend(u,'작열 추진탄')){
-    c.spent.rocket=(c.spent.rocket??0)+1;mod('피해량',25)
-    add(u,'피해량 증가',quota(u,'추진탄 소모',1,3),false,true)
+  if(at==='coin'&&s.name==='추력 집중'&&passiveValue(u,'추진탄 소모')){
+    const used=spend(u,'작열 추진탄')
+    c.spent['rocket:'+coin]=used
+    if(used){
+      c.spent.rocket=(c.spent.rocket??0)+1
+      mod('피해량',u.sync===4?25:20)
+      add(u,'피해량 증가',quota(u,'추진탄 소모',1,3),false,true)
+    }
   }
   if(at==='coin'&&u.profile===11211&&idx===1&&coin<=2&&(p(u,'과열 연료')||p(u,'12구산 연료')))
     mod('피해량',p(u,'과열 연료')?30:15)
@@ -178,7 +184,7 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
       }
       if([0,2,4].includes(s.sin))l.card=s.sin
     }
-    if(u.profile===10913&&s===u.guard)u.state.round.forge=1
+    if(u.profile===10913&&isGuard(u,s))u.state.round.forge=1
     if(passiveValue(u,'난사 약점')&&s.weight>1&&v.key===u.state.lastTarget){
       c.spent.scatter=1;mod('피해량',20)
     }
@@ -192,7 +198,7 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
         if(total>=4)mod('최종 위력',1)
       }
     }
-    if(s.name==='추력 집중'&&p(u,'작열 추진탄')>=3){mod('기본 위력',3);mod('피해량',30)}
+    if(s.name==='추력 집중'&&p(u,'작열 추진탄')>=3){mod('기본 위력',u.sync===4?3:1);if(u.sync===4)mod('피해량',30)}
     if(u.profile===11211){
       if(passiveValue(u,'연료 피해')){
         const high=/혈귀|피주머니/.test(v.tags+v.name)||p(v,'화상')+count(v,'화상')>=30
@@ -201,20 +207,6 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
       if(idx===2){
         const hot=!!p(u,'과열 연료')
         c.spent.fuel=fuel(u,25);mod('피해량',c.spent.fuel*(hot?4:2))
-      }else if(s===u.guard){
-        delete u.state.now['과열 연료'];add(u,'12구산 연료',100)
-      }
-    }
-    if(u.profile===10312&&u.sync===4){
-      const inverted=!!p(u,'역변-리버스드')
-      const i=basic?idx:['악당은... 어디있어....?','내 머릿속에서 나가줘...','리버스드 비트 / 리버스드 아르카나 슬레이브'].indexOf(s.name)
-      if(i>=0){
-        const price=i===1?6:5
-        const n=Math.min(i===2?4:1,Math.floor(count(u,'사랑/증오')/price))
-        pay(u,'사랑/증오',price*n,true)
-        mod(inverted?i===2?'합 위력':'기본 위력':'코인값',n)
-        if(!i)mod(inverted?'기본 위력':'코인값',Math.min(2,Math.floor(p(u,'사랑/증오')/2)))
-        add(u,'사랑/증오',i===0?3:i===1?5:inverted?0:6,true)
       }
     }
     if(s.name.startsWith('흑풍마각월참'))u.state.round.rushSkill=1
@@ -315,19 +307,6 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
       burst(b,u,v);spend(v,'진동',1,true)
       if(s.sin>=0&&b.rng()<.25){if(b.predicting)b.shared=true;b.energy[s.sin]!++}
     }
-    if(u.profile===11211&&!c.additional){
-      if(idx===0&&coin===2&&fuel(u,15))add(v,'화상',2,true,false,u)
-      if(idx===1&&coin<=2&&fuel(u,10)){
-        if(b.predicting)b.shared=true
-        const measure=coin===1?p:count
-        for(const x of living(b.foes).sort((a,z)=>measure(a,'화상')-measure(z,'화상')).slice(0,2))add(x,'화상',coin===1?2:1,coin===2,false,u)
-      }
-      if(idx===2&&coin<=2&&c.spent.fuel){add(v,'화상',2,false,false,u);add(v,'화상',1,true,false,u)}
-    }
-    if(u.profile===10312&&u.sync===4&&!c.additional){
-      if((idx===0||s.name.startsWith('악당은'))&&coin===2)add(u,'사랑/증오',3,true)
-      if((idx===1||s.name.startsWith('내 머릿속'))&&coin===1)add(u,'사랑/증오',idx===1?4:3,true)
-    }
     if(basic&&p(u,'폭주'))add(u,'출혈',p(u,'폭주'))
     if(u.profile===10717&&idx===2&&coin===3&&p(v,'바늘못')>=5){
       spend(v,'바늘못',5);add(v,'출혈',5,false,false,u)
@@ -337,7 +316,6 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
     if(u.profile===11016&&s.name.startsWith('라 카스트라')&&coin===4)add(v,'색욕 취약',Math.min(3,spend(v,'라브젝트',5)),false,true)
     if(s.name==='황홀한 종말')elemental(b,v,p(v,'침잠'),4,u,'황홀한 종말')
     if(u.profile===10717&&p(u,'바늘이')&&(idx===0||idx===1)){
-      if(coin===3)add(v,'바늘못',p(u,'바늘이'),false,false,u)
       hurt(b,v,Math.max(1,Math.floor((c.damage??0)*.01*p(u,'바늘이')*(v.resist[1]??1))),u,'바늘')
     }
     if(p(u,'붉은 요람')&&u.profile===10717&&s.name.includes('라 드망드')){
@@ -360,7 +338,7 @@ export function skillTriggers(b:Battle,c:Context,at:string,coin:number){
     }
   }
   if(at==='after'){
-    if(u.profile===11211&&idx===2&&(!v.hp||c.spent.fuel))add(u,'타격 피해량 증가',2,false,true)
+    if(u.profile===11211&&idx===2&&(!v.hp||c.spent.fuel))add(u,'타격 피해량 증가',u.sync===4?2:1,false,true)
     if(passiveValue(u,'싱클레어 장부')&&(basic||s.kind==='반격'))add(u,'앙갚음 장부 [싱클레어]',spend(v,'복수 대상',99))
     if(c.spent.debuff&&passiveValue(u,'선율 회복')&&quota(u,'선율',1,u.profile===10614?3:2)){
       adjust(u,4)

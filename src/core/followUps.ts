@@ -68,6 +68,10 @@ export function formationSupport(b:Battle){
       }
     }
     if(u.profile===11016&&value(u,'아군 체력 보존')){
+      if(idx===2||s.name.startsWith('라 카스트라')){
+        const assistant=group.filter(x=>rouge(x)&&!blocked(x,b.turn)).sort((a,z)=>z.hp-a.hp)[0]
+        if(assistant&&quota(u,'보좌'))add(assistant,'보좌',1)
+      }
       if(idx===2){
         const allies=group.filter(x=>rouge(x)?x.hp>=2:x.hp>=x.max/2).sort((x,y)=>Number(rouge(y))-Number(rouge(x))||y.hp-x.hp)
         for(const x of allies.slice(0,2)){
@@ -112,10 +116,10 @@ export function afterAttack(b:Battle,m:Move,c:Context,follow:boolean){
   if(!follow&&u.profile===10917&&idx===0){
     const a=living(b.allies).filter(x=>x!==u).sort((x,y)=>Number(chargeUser(y))-Number(chargeUser(x))||x.hp/x.max-y.hp/y.max)[0]
     if(a){
-      add(a,'충전',4,true);add(a,'공격 레벨 증가',1)
-      if(quota(u,'르투슈',1,2)){
-        add(a,'보호막',Math.max(1,Math.floor(u.max/10)));add(a,'두 가위',1)
-        if(chargeUser(a))add(a,'공격 위력 증가',2)
+      add(a,'충전',u.sync===1?3:4,true);add(a,'공격 레벨 증가',1)
+      if(quota(u,'르투슈',1,u.sync===4?2:1)){
+        add(a,'보호막',Math.max(1,Math.floor(u.max*(u.sync===4?.1:.05))));add(a,'두 가위',1)
+        if(chargeUser(a))add(a,'공격 위력 증가',u.sync===4?2:1)
       }
     }
   }

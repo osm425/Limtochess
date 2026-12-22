@@ -1,9 +1,16 @@
+declare module 'virtual:battle-backgrounds' {
+  const urls:Record<number,string|undefined>
+  export default urls
+}
+
 declare module 'virtual:custom-art' {
   const urls:Record<string,string>
   export default urls
 }
 
 declare module 'virtual:identity-art' {
+  export type MotionFit=readonly [width:number,height:number,standing:number,feet:number,anchor:number]
+  export const motionFits:Record<string,MotionFit|undefined>
   const urls:Record<string,string | undefined>
   export default urls
 }

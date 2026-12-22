@@ -1,3 +1,13 @@
+import pack,{motionFits,type MotionFit} from 'virtual:identity-art'
+
+// 캔버스 해상도나 첫 자세의 높이가 아닌 원본 좌표를 기준으로 전체 동작을 맞춘다.
+export function standingFit(fit:MotionFit|undefined,width:number,height:number){
+  if(!fit||fit[0]!==width||fit[1]!==height)return
+  const [,,standing,feet,anchor]=fit
+  if(!(standing>0&&feet>0&&feet<=height&&anchor>0&&anchor<width))return
+  return {size:height/standing,feet:feet/height,center:anchor/width}
+}
+
 // 투명한 여백을 제외한 높이와 발 위치를 원본 이미지에 대한 비율로 구한다.
 export function verticalFit(rgba:Uint8ClampedArray,width:number,height:number){
   let first=3,last=rgba.length-1
@@ -42,8 +52,15 @@ export function fitSprite(img:HTMLImageElement){
   const actor=img.closest<HTMLElement>('.actor')
   if(!actor||!img.naturalHeight)return
   const key=img.currentSrc||img.src
-  const fit=poses.get(key)??measurePose(img)
-  poses.set(key,fit)
+  const frame=img.closest<HTMLElement>('.sprite[data-pose="move"]')
+  let fit=poses.get(key)
+  if(!fit){
+    const move=frame?.dataset.key?.split('_')[0]+'_move'
+    const calibrated=frame&&img.getAttribute('src')===pack[move]?
+      standingFit(motionFits[move],img.naturalWidth,img.naturalHeight):undefined
+    fit=calibrated??measurePose(img)
+    poses.set(key,fit)
+  }
   img.style.height=fit.size*100+'%'
   img.style.bottom=(fit.feet-1)*fit.size*100+'%'
   actor.style.setProperty('--anchor',String(fit.center))

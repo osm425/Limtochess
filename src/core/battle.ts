@@ -1,3 +1,5 @@
+import {publishKeywords} from './keywords'
+import {selectDefense} from './guards'
 import {coinHit,prepareCoins,queueRepeat,reuseBonus,rulesAt,sequence,shouldRepeat,type Roll} from './coins'
 import {charging} from './conditions'
 import {afterAttack} from './followUps'
@@ -8,7 +10,7 @@ import { pick } from './content'
 import { ego, sins } from './data'
 import { current, equipped, settle, type Game } from './game'
 import { createRandom } from './random'
-import { adjust, blocked, chance, living, morale, opposition, party, type Action, type Battle, type Fighter, type Move } from './fighter'
+import { draw, adjust, blocked, chance, living, morale, opposition, party, type Action, type Battle, type Fighter, type Move } from './fighter'
 import { panicCast, refund, validTargets } from './ego'
 
 import {activateEgo,enterCombat,closeTurn,context,fire,openTurn,type Context} from './effects'
@@ -22,6 +24,7 @@ export function start(g:Game):Battle {
     step:'start',queue:[],logs:[],energy:g.energy.slice(),used:[],rng:createRandom(g.seed)}
   enterCombat(b)
   plan(b)
+  publishKeywords(b)
   return b
 }
 export function distribute(units:Fighter[],target:number,turn:number,rng:()=>number){
@@ -30,9 +33,7 @@ export function distribute(units:Fighter[],target:number,turn:number,rng:()=>num
   const order=(ready.length?ready:units).map(u=>({u,tie:rng()})).sort((a,b)=>b.u.speed-a.u.speed||a.tie-b.tie)
   for(let i=0;i<Math.min(order.length*5,target-units.length);i++)order[i%order.length]!.u.slots++
 }
-export function draw(sync:number,r:number){
-  return sync<3?(r<0.6?0:1):r<4/9?0:r<7/9?1:2
-}
+export {draw}
 
 const bonus=(m:Move,other:Fighter)=>Math.floor(Math.max(0,m.unit.level+m.skill.mod+offense(m.unit)-other.level)/3)
 const expected=(m:Move,other:Fighter)=>m.skill.base+skillPower(m.unit,m.skill)+clashPower(m.unit)+m.skill.coins.reduce((sum,v)=>sum+v*chance(m.unit),0)+bonus(m,other)
@@ -110,7 +111,7 @@ function plan(b:Battle){
     const taunts=a.filter(u=>power(u,'도발치')>0).sort((x,y)=>power(y,'도발치')-power(x,'도발치'))
     const bleeding=passiveValue(foe.unit,'출혈 대상 우선')?a.filter(x=>power(x,'출혈')):[]
     const target=ally?.unit??prefer??taunts[0]??pick(bleeding.length?bleeding:a,b.rng)
-    const guard=!!(ally&&target.guard&&!power(target,'탈의실')&&expected(ally,foe.unit)+3<expected(foe,target)&&target.hp<target.max*.55)
+    const guard=!!(ally&&target.guard&&(power(target,'탈의실')||expected(ally,foe.unit)+3<expected(foe,target)&&target.hp<target.max*.55))
     return {ally,foe,target,guard}
   })
   for(const ally of friends){
@@ -168,7 +169,7 @@ function* duel(a:Move,e:Move,b:Battle,pair:Exchange,ac:Context,ec:Context){
   ac.advantage=Math.sign(expected(a,e.unit)-expected(e,a.unit))
   ec.advantage=-ac.advantage
   fire(b,ac,'clash');fire(b,ec,'clash')
-  let left=a.skill.coins.length,right=e.skill.coins.length,rounds=0,av=0,ev=0
+  let left=ac.spent.coinCount??a.skill.coins.length,right=ec.spent.coinCount??e.skill.coins.length,rounds=0,av=0,ev=0
   while(left&&right&&rounds<50){
     const allyRoll=clashRoll(a,left,b,ac)
     av=allyRoll.value+bonus(a,e.unit)
@@ -213,7 +214,7 @@ function damage(m:Move,v:Fighter,force:number,guard:boolean,b:Battle){
 // 합에서 깨진 코인도 원래 자리를 남긴다. 재사용은 같은 번호의 결과만 교체한다.
 function attackPlan(winner:Move,ctx:Context,count:number){
   const order=sequence(ctx,count)
-  const faces:CoinState[]=winner.skill.coins.map(()=>'skipped')
+  const faces:CoinState[]=winner.skill.coins.slice(0,ctx.spent.coinCount).map(()=>'skipped')
   for(const step of order)faces[step.index-1]='pending'
   return {order,faces}
 }
@@ -229,10 +230,11 @@ function* attack(b:Battle,m:Move,ctx:Context,plan:ReturnType<typeof attackPlan>,
   const rolls=plan.order.map((x,slot)=>({...x,slot,reuse:0}))
   const size=rolls.length
   if(rolls.some(r=>r.cracked))b.logs.unshift(u.name+' · 파괴 불가 코인 '+rolls.filter(r=>r.cracked).map(r=>r.index).join(', '))
-  let allHeads=size===m.skill.coins.length,bonus=0
+  let allHeads=size===faces.length,bonus=0
   let final:CoinHit|undefined
   ctx.allHeads=false
   ctx.landed=0
+  ctx.landedTargets=new Set()
   for(const [i,step] of rolls.entries()){
     if(!u.hp||!targets.some(x=>x.target.hp))break
     const coin=step.index
@@ -257,6 +259,7 @@ function* attack(b:Battle,m:Move,ctx:Context,plan:ReturnType<typeof attackPlan>,
     if(!u.hp)break
     // 이전 적중으로 변한 정신력, 마비와 이번 코인 자체의 보정을 반영한다.
     const head=b.rng()<chance(u)
+    if(coin===m.skill.coins.length&&ctx.spent.lastCoinBonus)ctx.mods['코인값']=mod(ctx,'코인값')+ctx.spent.lastCoinBonus
     const plus=coinPower(u,(step.cracked?1:m.skill.coins[coin-1]!)+mod(ctx,'코인값'))
     const roll:Roll={...step,head,coin:head?plus:0}
     bonus+=roll.coin
@@ -279,6 +282,7 @@ function* attack(b:Battle,m:Move,ctx:Context,plan:ReturnType<typeof attackPlan>,
       const v=row.target
       if(!v.hp||evaded&&v===opposing.user)continue
       if(j&&u.profile===10514&&m.skill===u.skills[2]&&coin<=3)continue
+      ctx.landedTargets.add(v)
       if(!j){ctx.landed++;primary=true}
       if(!row.defender.spent.attacked){
         row.defender.spent.attacked=1
@@ -312,7 +316,9 @@ function* attack(b:Battle,m:Move,ctx:Context,plan:ReturnType<typeof attackPlan>,
       const beforeStagger=v.stagger
       const saved=power(v,'맞물리는 시간')?Math.floor(rounded*.3):0
       v.state.stored+=saved
-      if(rounded>saved&&power(v,'보호막'))ctx.hitShield=true
+      if(guard&&row.defender===opposing)fire(b,row.defender,'beforeHurt',coin)
+      row.defender.hitShield=rounded>saved&&power(v,'보호막')>0
+      if(row.defender.hitShield)ctx.hitShield=true
       hit.damage=hurt(b,v,rounded-saved,u)
       if(!j){
         ctx.mainDamage=(ctx.mainDamage??0)+hit.damage
@@ -322,23 +328,23 @@ function* attack(b:Battle,m:Move,ctx:Context,plan:ReturnType<typeof attackPlan>,
       row.defender.damage=hit.damage
       ctx.damage=(ctx.damage??0)+hit.damage
       if(crit)b.logs.unshift(u.name+' · 크리티컬')
-      if(v.hp)onHit(b,u,v,crit)
+      if(v.hp)onHit(b,u,v,crit,!!ctx.spent.keepRupture)
       if(v.hp)teamHit(b,u,v,hit)
-      if(v.hp){
-        fire(b,hit,'hit',coin)
-        if(v.hp)coinHit(b,hit,roll,rules)
-        fire(b,hit,roll.head?'head':'tail',coin)
-        if(crit)fire(b,hit,'critical',coin)
-        if(ctx.won)fire(b,hit,'winHit',coin)
-        if(mod(hit,'추가 피해'))hurt(b,v,mod(hit,'추가 피해'),u,'추가 피해')
-        if(v.hp)fire(b,row.defender,'hurt',coin)
-      }
+      // 처치한 코인도 적중했다. 대상의 생존 여부와 공격자의 획득 조건을 분리한다.
+      fire(b,hit,'hit',coin)
+      if(v.hp)coinHit(b,hit,roll,rules)
+      fire(b,hit,roll.head?'head':'tail',coin)
+      if(crit)fire(b,hit,'critical',coin)
+      if(ctx.won)fire(b,hit,'winHit',coin)
+      if(v.hp&&mod(hit,'추가 피해'))hurt(b,v,mod(hit,'추가 피해'),u,'추가 피해')
+      if(v.hp)fire(b,row.defender,'hurt',coin)
       const broken=v.stagger===b.turn+1&&beforeStagger!==v.stagger
       if(broken)ctx.newBreaks.push(v)
       if(!j)staggered=broken
       if(broken)fire(b,hit,'breakHit',coin)
       if(broken||!v.hp)fire(b,hit,'breakOrKill',coin)
       if(!v.hp){
+        if(coin===1&&v.enemy===u.enemy)ctx.spent.allyKill=1
         u.state.round.kills=(u.state.round.kills??0)+1
         fire(b,hit,'kill',coin)
       }
@@ -364,6 +370,27 @@ function* attack(b:Battle,m:Move,ctx:Context,plan:ReturnType<typeof attackPlan>,
   fire(b,ctx,'after')
   return {damageByTarget:Object.fromEntries(targets.map(({target,before})=>[target.key,Math.max(0,before-target.hp)])),final}
 }
+function foresee(b:Battle,u:Fighter,incoming:Context,lost:boolean){
+  const skill=u.guards?.[1],attacker=incoming.user,s=incoming.skill
+  if(u.profile!==10916||!s||!skill||!passiveValue(u,'예지안 합')||!power(u,'예지안')||
+    blocked(u,b.turn)||u.stagger>=b.turn||!quota(u,'예지'))return false
+  if(b.predicting)b.shared=true
+  const c=context(u,attacker,skill)
+  c.incoming=s
+  fire(b,c,'use')
+  const roll=baseForce({unit:u,skill},c)+skill.coins.reduce((n,k)=>n+(b.rng()<chance(u)?coinPower(u,k)+mod(c,'코인값'):0),0)
+  const success=roll>=baseForce({unit:attacker,skill:s},incoming)+s.coins.reduce((n,k)=>n+k*chance(attacker),0)
+  grant(u,'예지안',lost?-5:-3)
+  if(success){
+    fire(b,c,'evade',1)
+    const counter=u.extra?.['세치오나투라 디 코닐리오']
+    if(counter)b.queue.unshift({ally:{unit:u,skill:counter},target:attacker,guard:false,follow:true})
+  }
+  fire(b,c,'after')
+  if(!power(u,'예지안'))grant(u,'예지안 과열',1)
+  b.logs.unshift(u.name+' · 예지 · 회피 '+(success?'성공':'실패'))
+  return success
+}
 function* act(b:Battle,action:Action):Generator<Beat>{
   const {cast}=action
   const targets=cast?validTargets(b,cast):[]
@@ -372,6 +399,14 @@ function* act(b:Battle,action:Action):Generator<Beat>{
     action.ally&&!blocked(action.ally.unit,b.turn)?action.ally:undefined
   const foe=action.foe&&!blocked(action.foe.unit,b.turn)?action.foe:undefined
   if(!ally&&!foe)return
+  if(ally&&action.follow&&ally.skill.name==='군주의 길을 열겠다'){
+    const mate=b.allies.find(x=>x.owner+1===ally!.unit.state.round.command)
+    if(!mate||blocked(mate,b.turn)||mate.stagger>=b.turn){
+      const alone=Object.values(ally.unit.extra??{}).find(s=>s.name.startsWith('혈혈단신'))
+      delete ally.unit.state.round.command
+      if(alone)ally={unit:ally.unit,skill:alone}
+    }
+  }
   if(ally&&!cast&&!action.guard&&ally.unit.profile===10913&&power(ally.unit,'절망')&&ally.unit.skills.includes(ally.skill)){
     const index=ally.unit.skills.indexOf(ally.skill)
     const alternate=ally.unit.extra?.[['빛바랜 믿음','눈물로 벼려낸 검으로','아르카나 티어 앤 피어스'][index]!]
@@ -397,12 +432,29 @@ function* act(b:Battle,action:Action):Generator<Beat>{
     }
   }
   const guard=!!(action.guard&&ally&&foe)
+  if(guard&&ally){
+    selectDefense(b,action)
+    const skill=action.defense??ally.unit.guard
+    if(skill)ally={unit:ally.unit,skill}
+    if(ally.unit.profile===10617&&skill===ally.unit.guards?.[2])ally.unit.state.limit.replay=1
+    if(action.protectedUnit&&passiveValue(ally.unit,'원호 첫 보호')){
+      if(b.predicting)b.shared=true
+      if(!b.allies.some(x=>x.state.round.firstCover)){
+        ally.unit.state.round.firstCover=1
+        grant(ally.unit,'보호',1,false,false,ally.unit,'담요 덮어주기')
+      }
+    }
+    if(action.protectedUnit&&[10716,10815,11116].includes(ally.unit.profile??0)){
+      adjust(action.protectedUnit,5)
+      if(ally.unit.profile===11116)adjust(ally.unit,5)
+    }
+  }
   if(ally&&!cast&&!guard&&ally.unit.profile===10711&&ally.skill===ally.unit.skills[2]&&power(ally.unit,'탄환 - 로직 아틀리에')){
     const replacement=ally.unit.extra?.['로직 아틀리에제 고속분쇄탄']
     if(replacement)ally={unit:ally.unit,skill:replacement}
   }
   const clash=!!(ally&&foe&&!guard)
-  const gain=ally&&!cast&&!action.follow?(guard?ally.unit.guard:ally.skill)?.sin:undefined
+  const gain=ally&&!cast&&!action.follow?ally.skill.sin:undefined
   if(gain!==undefined&&gain>=0)b.energy[gain]!++
   if(cast&&ally){ally.unit.sins=ego(cast.id).resist;activateEgo(ally.unit,cast.id)}
   const single=foe??ally!
@@ -414,7 +466,7 @@ function* act(b:Battle,action:Action):Generator<Beat>{
   if(!defender)return
   const pair:Exchange={left:ally?.unit??defender,right:foe?.unit??defender,ally,foe,guard,
     ego:cast&&ally?ego(cast.id).name:undefined}
-  const ac=context(pair.left,pair.right,guard?pair.left.guard:ally?.skill)
+  const ac=context(pair.left,pair.right,ally?.skill)
   const ec=context(pair.right,pair.left,foe?.skill)
   ac.marked=action.marked;ac.firstSlot=action.firstSlot;ac.lastSlot=action.lastSlot;ac.personalFirst=action.personalFirst
   if(cast&&ally){
@@ -428,13 +480,13 @@ function* act(b:Battle,action:Action):Generator<Beat>{
   if(pair.left.enemy===pair.right.enemy&&ally){
     for(const observer of living(ally.unit.enemy?b.allies:b.foes))adjust(ally.unit,-passiveValue(observer,'아군 공격 정신력 피해'))
   }
-  const counter=guard&&ac.skill?.kind==='반격'&&power(ac.user,'호흡')>=5&&passiveValue(ac.user,'쾌청 베기 반격')?ac.user.skills[2]:undefined
+  const counter=guard&&ac.user.profile===10902&&ac.skill===ac.user.guards?.[1]?ac.skill:undefined
   for(const ctx of [ac,ec])if(ctx.skill&&!(counter&&ctx===ac))fire(b,ctx,'use')
   prepareCoins(ac);prepareCoins(ec)
   yield {...pair,phase:'rush'}
   if(!pair.left.hp||!pair.right.hp)return
   const result=ally&&foe&&clash?yield* duel(ally,foe,b,pair,ac,ec):
-    {winner:single,count:single.skill.coins.length,label:guard?'수비':'일방'}
+    {winner:single,count:(single===ally?ac:ec).spent.coinCount??single.skill.coins.length,label:guard?'수비':'일방'}
   if(!result||!pair.left.hp||!pair.right.hp)return
   if(clash){
     const loser=(result.winner===ally?ec:ac).user
@@ -455,9 +507,10 @@ function* act(b:Battle,action:Action):Generator<Beat>{
   // 일반 공격의 준비 자세가 끝나기 전에는 피해와 사망 효과를 적용하지 않는다.
   const plan=attackPlan(winner,ctx,count)
   if(winner===foe||!cast)yield {...pair,phase:'windup',winner,total:plan.order.length,faces:plan.faces}
+  const vision=winner===foe&&!guard?foresee(b,ac.user,ctx,clash):undefined
   const defending=guard?ac.skill:undefined
   if(defending?.kind==='방어')fire(b,ac,'block',1)
-  let evaded=false
+  let evaded=!!vision
   if(defending?.kind==='회피'){
     const move={unit:ac.user,skill:defending}
     const roll=baseForce(move,ac)+defending.coins.reduce((n,c)=>n+(b.rng()<chance(ac.user)?coinPower(ac.user,c):0),0)
@@ -469,6 +522,13 @@ function* act(b:Battle,action:Action):Generator<Beat>{
     }
   }
   const {damageByTarget,final}=yield* attack(b,winner,ctx,plan,victims,guard,winner===ally?ec:ac,pair,false,evaded)
+  if(clash&&winner===foe&&ac.user.profile===10508&&ac.skill===ac.user.skills[2]&&ac.user.hp&&u.hp&&ctx.landed){
+    const bone=ac.user.guards?.find(s=>s.name==='골단')
+    if(bone){
+      if(b.predicting)b.shared=true
+      b.queue.unshift({ally:{unit:ac.user,skill:bone},target:u,guard:false,follow:true})
+    }
+  }
   // 기존 반격 연출에는 별도 기본 타격 피해를 추가하지 않는다.
   if(counter&&ac.user.hp&&u.hp){
     if(b.predicting)b.shared=true
@@ -481,7 +541,7 @@ function* act(b:Battle,action:Action):Generator<Beat>{
       fire(b,ac,b.rng()<chance(ac.user)?'head':'tail',i)
     }
     fire(b,ac,'after')
-  }
+  }else if(defending&&ac.user.hp)fire(b,ac,'after')
   if(u.enemy&&!action.follow&&u.hp)for(const x of living(b.allies)){
     if(x.extra?.['발길질']&&passiveValue(x,'중지 수비')&&!blocked(x,b.turn)&&x.stagger<b.turn&&victims.some(y=>y.tags.includes('중지'))&&quota(x,'발길질')){
       if(b.predicting)b.shared=true
@@ -534,7 +594,8 @@ function* act(b:Battle,action:Action):Generator<Beat>{
   const response=attackPlan(reply,rc,0)
   b.last=undefined
   yield {...pair,phase:'windup',winner:reply,total:response.order.length,faces:response.faces}
-  const {damageByTarget:returned,final:last}=yield* attack(b,reply,rc,response,chosen,false,ctx,pair,true)
+  const dodged=reply===foe&&foresee(b,u,rc,false)
+  const {damageByTarget:returned,final:last}=yield* attack(b,reply,rc,response,chosen,false,ctx,pair,true,dodged)
   b.logs.unshift(actor.name+' · 합 패배 후 파괴 불가 코인 · '+reply.skill.name+' → '+chosen.map(x=>x.name+' −'+returned[x.key]).join(', '))
   queueRepeat(b,rc,!!action.follow)
   if(!actor.enemy&&actor.hp)afterAttack(b,reply,rc,!!action.follow)
@@ -564,13 +625,17 @@ export function* playAction(g:Game,b:Battle):Generator<Beat>{
     if(living(b.foes).length&&living(b.allies).length)closeTurn(b)
     if(!living(b.foes).length||!living(b.allies).length)finish(g,b)
     else plan(b)
+    publishKeywords(b)
     return
   }
   b.step='action'
   b.last=undefined
   if(living(b.foes).length&&living(b.allies).length){
     const q=b.queue.shift()
-    if(q)yield* act(b,q)
+    if(q)for(const beat of act(b,q)){
+      publishKeywords(b)
+      yield beat
+    }
   }
   if(!living(b.foes).length||!living(b.allies).length){
     for(const q of b.queue)if(q.cast)refund(b,q.cast)
@@ -597,6 +662,7 @@ function predictClash(b:Battle,ally:Move,foe:Move,rng:Battle['rng'],slots:Pick<A
     if(trial.shared||!left.hp||!right.hp)return
     const snapshot=(x:Fighter,real:Fighter,prior:number)=>{
       const {hp,max,stagger,sp}=x,state=structuredClone(x.state)
+      x.state.pendingKeywords=[]
       return ()=>{real.hp=hp;real.max=max;real.stagger=stagger;real.state=state;adjust(real,sp-prior)}
     }
     const a=snapshot(left,pair.left,lsp),e=snapshot(right,pair.right,rsp)
@@ -647,15 +713,18 @@ export function* playGroup(g:Game,b:Battle):Generator<Beat[]>{
     const sin=pair.ally.skill.sin
     if(sin>=0)b.energy[sin]!++
   }
+  publishKeywords(b)
   yield group.map(({pair,winner})=>({...pair,phase:'rush',preload:winner}))
   const longest=Math.max(...group.map(p=>p.rounds.length))
   for(let i=0;i<longest;i++){
     for(const p of group)if(i<p.rounds.length)p.frames[i+1]!()
+    publishKeywords(b)
     yield group.map(({rounds,winner})=>({
       ...rounds[Math.min(i,rounds.length-1)]!,waiting:i>=rounds.length,preload:winner
     }))
   }
   for(const p of group)p.frames.at(-1)!()
+  publishKeywords(b)
   yield group.map(({pair,winner,strikes,initialFaces})=>({...pair,phase:'windup',winner,total:strikes[0]!.coin.total,faces:initialFaces}))
   // 각 레인의 해당 코인만 적용한다. 짧은 스킬은 제자리에서 기다리며 피해를 반복하지 않는다.
   const most=Math.max(...group.map(p=>p.strikes.length))
@@ -675,6 +744,7 @@ export function* playGroup(g:Game,b:Battle):Generator<Beat[]>{
       for(const p of group)b.logs.unshift(...p.logs)
       b.logs.length=Math.min(100,b.logs.length)
     }
+    publishKeywords(b)
     yield beats
   }
   if(!b.queue.length)b.step='end'

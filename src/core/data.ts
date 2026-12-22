@@ -5,6 +5,7 @@ export const emptyStock=()=>sins.map(()=>0)
 export const tiers=['ZAYIN','TETH','HE','WAW']
 export const egoPrice=(e:Ego)=>[2,3,4,5][tiers.indexOf(e.tier)]!
 export interface Effect {
+  absorbSinking?:boolean;repeatCost?:number;debuffBonus?:number
   coinState?:string;description?:string
   at:string;key:string;to:string;amount:number;coin?:number;count?:boolean;next?:boolean
   when?:string;formula?:string;resScale?:number;absolute?:boolean;kindId?:number;sinId?:number
@@ -27,7 +28,7 @@ export type SanityRule={event:string;value:number;extra:number}
 export type Profile={
   passives:Passive[]
   id:number;owner:number;name:string;cost:number;tags:string;hp:number[];defense:number
-  extra:Record<string,Skill>[];breaks:number[];speed:number[][];resist:number[];sanity:SanityRule[];steps:(Skill|null)[][]
+  guards:Skill[][];extra:Record<string,Skill>[];breaks:number[];speed:number[][];resist:number[];sanity:SanityRule[];steps:(Skill|null)[][]
 }
 export type EgoSkill=Skill & {target:string}
 export type Ego={
@@ -37,12 +38,15 @@ export type Ego={
   awake:EgoSkill;corrode:EgoSkill|null
 }
 export type EnemyProfile={
+  origins:number[][] // [원작 레벨, 장 번호]
   passives:Passive[]
   id:string;name:string;defense:number;speed:number[];mind:string;panic:string;breaks:number[]
   slots:number[];resist:number[];sins:number[];skills:Skill[];guard?:Skill|null;hp:number[][]
 }
 export const names=sheet.names
 export const profiles:Profile[]=sheet.identities
+// Preserve skill identity for callers using the original four-slot view.
+for(const p of profiles)for(const [i,choices] of p.guards.entries())if(choices[0])p.steps[i]![3]=choices[0]
 export const egos:Ego[]=sheet.egos
 export const enemies:EnemyProfile[]=sheet.enemies
 function lookup<K,T extends {id:K}>(rows:T[]){

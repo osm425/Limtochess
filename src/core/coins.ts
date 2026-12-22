@@ -32,7 +32,12 @@ export function prepareCoins(c:Context){
       if(fx.key==='호표탄'&&fx.amount<0&&fx.coin)mark(fx.coin)
     }
   }
-  if(s.name==='추력 집중'&&p(u,'작열 추진탄')>=3)last()
+  if(u.profile===10515&&s===u.skills[2]){
+    const color=p(v,'찢긴 색채 [루주]')+p(v,'찢긴 색채 [블뢰]')
+    if(low||color>=5){c.spent.colorCoin=1;last()}
+    else c.spent.coinCount=2
+  }
+  if(u.sync===4&&s.name==='추력 집중'&&p(u,'작열 추진탄')>=3)last()
   if(u.profile===10117&&p(u,'보존')>=3&&u.skills.includes(s))last(1)
   if(p(u,'아르뮈르 에비이예')&&u.skills.includes(s))last()
   for(const r of c.plan){
@@ -77,7 +82,7 @@ export type Roll={index:number;cracked:boolean;reuse:number;head:boolean;coin:nu
 // 합에서 탈락한 일반 코인은 제외한다. 파괴 불가 코인은 원래 번호와 순서를 보존한다.
 export function sequence(c:Context,remaining:number){
   const list:{index:number;cracked:boolean}[]=[]
-  for(let i=1;i<=c.skill!.coins.length;i++)if(i<=remaining||c.redCoins?.has(i))list.push({index:i,cracked:i>remaining})
+  for(let i=1;i<=(c.spent.coinCount??c.skill!.coins.length);i++)if(i<=remaining||c.redCoins?.has(i))list.push({index:i,cracked:i>remaining})
   return list
 }
 export function rulesAt(c:Context,i:number){

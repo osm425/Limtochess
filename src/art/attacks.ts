@@ -1,7 +1,7 @@
 import enemies from 'virtual:enemy-art'
 import {enemyMotionKey} from './enemies'
 import {decodeEnemyTrack} from './enemyClips'
-import pack from 'virtual:identity-art'
+import pack,{motionFits} from 'virtual:identity-art'
 import type {Battle,Beat} from '../core/battle'
 import type {Move} from '../core/fighter'
 import {decodeClip,type Clip} from './gif'
@@ -92,7 +92,7 @@ async function loadMotion(key:string,signal:AbortSignal,pixelBudget:number){
   if(parts)return decodeEnemyTrack(parts,signal,pixelBudget)
   const response=await fetch(pack[key]!,{signal})
   if(!response.ok)throw Error(String(response.status))
-  return decodeClip(new Uint8Array(await response.arrayBuffer()),signal,pixelBudget)
+  return decodeClip(new Uint8Array(await response.arrayBuffer()),signal,pixelBudget,motionFits[key])
 }
 
 // 진행 중인 모든 합을 우선하고 남는 자리에 다음 행동을 준비한다.

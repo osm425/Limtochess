@@ -239,13 +239,15 @@ test('주살【파】 소진 시 시전자의 붕괴 표식은 탐식 피해를 
 test('염조불사전은 턴 내 후속 피해까지 막고 다음 턴 화상을 회복에 사용한다',()=>{
   const {b,a,v}=scene(10714)
   a.hp=a.max=100;a.breaks=[]
-  // 투계가 턴 시작에 화상 횟수 3과 기본 위력 1을 부여한다.
-  expect(power(a,'화상')).toBe(1)
-  grant(a,'화상',9)
+  // 일반 턴에는 투계의 복귀 보너스가 없다.
+  expect(power(a,'화상')).toBe(0)
+  grant(a,'화상',10)
   hurt(b,a,200,v);hurt(b,a,200,v)
   expect(a.hp).toBe(1)
   b.turn++;beginStatuses(b,a);openTurn(b)
-  expect(a.hp).toBe(31);expect([power(a,'화상'),count(a,'화상')]).toEqual([1,3])
+  expect(a.hp).toBe(31);expect([power(a,'화상'),count(a,'화상')]).toEqual([0,0])
+  b.turn++;beginStatuses(b,a);a.state.limit.returnTurn=b.turn;openTurn(b)
+  expect([power(a,'화상'),count(a,'화상')]).toEqual([1,3])
   hurt(b,a,200,v);expect(a.hp).toBe(0)
 })
 test('불굴은 최초 치명타를 무효화하고 후속 피해를 1에서 막은 뒤 턴 종료에 회복한다',()=>{
@@ -290,7 +292,8 @@ test('외형 사망 시 마지막 공격자에게 파열을 남기고 부족한 
 test('스테이지 진입 시 보존 가호를 얻고 보존 소모와 초과 획득을 합쳐 턴당 30을 제한한다',()=>{
   const {a}=scene(10315)
   expect(power(a,'검은 신의 가호')).toBe(25)
-  grant(a,'보존',23,true)
+  expect(count(a,'보존')).toBe(10)
+  grant(a,'보존',13,true)
   expect(power(a,'검은 신의 가호')).toBe(40)
   pay(a,'보존',10,true)
   expect(power(a,'검은 신의 가호')).toBe(55)

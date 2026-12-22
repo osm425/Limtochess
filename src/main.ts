@@ -3,17 +3,17 @@ import { clearLocal, importArt, recoverImage, restoreArt } from './illustrations
 import { profiles } from './core/data'
 import * as run from './core/game'
 import { reserve, start, type Battle } from './core/battle'
-import { names } from './core/content'
+import { names, type Stage } from './core/content'
 import { ego, identity } from './core/data'
 import { canPay } from './core/ego'
-import { preview, sinnerPanel, stockInfo, arena, briefing, button, fighterInfo, header, inventory, odds, prep, result, route } from './views'
+import { combatLog, preview, sinnerPanel, stockInfo, arena, briefing, button, fighterInfo, header, inventory, odds, prep, result, route } from './views'
 import { icon } from './icons'
 import {motionDuration,prepareMotions} from './art/attacks'
 import {BattleClock} from './core/clock'
 import {animateField} from './field'
 import {fitSprite} from './art/spriteSize'
 import './combat.css'
-import { paint } from './scene'
+import { paint, prepareScene } from './scene'
 import {readSlot,resumable,saveKey,titleScreen} from './title'
 import './title.css'
 
@@ -33,7 +33,7 @@ function save(){
 }
 
 let tab=0
-let g:run.Game|undefined,selected=0,owner=0,painted=-1
+let g:run.Game|undefined,selected=0,owner=0,painted:number|Stage=-1
 let battle:Battle|undefined,paused=false,speed=1,targeting=-1,over=false
 let timeline:BattleClock|undefined
 let stageView:HTMLElement|null=null
@@ -101,8 +101,9 @@ function showTitle(){
 }
 function draw(){
   if(!g)return
-  const scene=g.floor+(g.phase==='battle'?10:0)
-  if(painted!==scene){paint(g.floor,g.phase==='battle');painted=scene}
+  if(g.phase==='prep')prepareScene(run.current(g))
+  const scene=g.phase==='battle'?run.current(g):g.floor
+  if(painted!==scene){paint(g.floor,typeof scene==='number'?undefined:scene);painted=scene}
   app.dataset.tab=String(tab)
   app.className=g.phase
   const content=g.phase==='route'?route(g,selected):g.phase==='prep'?prep(g):
@@ -207,7 +208,7 @@ function interact(action:string){
       break
     case 'retreat':show(`<h2>전투에서 철수할까?</h2><p>${run.fee(g)}코인을 내고 전투 직전으로 되돌아가. 적과 아군의 상태가 모두 복구돼.</p>${button('withdraw','철수 확정','primary')}`);return
     case 'withdraw':run.retreat(g);battle=undefined;targeting=-1;break
-    case 'log':if(b)show('<h2>전투 기록</h2>'+b.logs.map(t=>'<p>'+t+'</p>').join(''));return
+    case 'log':if(b)show(combatLog(b));return
     case 'cancelTarget':targeting=-1;over=false;break
     case 'sinner':{
       if(!b)return

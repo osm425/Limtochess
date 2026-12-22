@@ -1,6 +1,6 @@
 import type {Context} from './effects'
 import {adjust,living,type Fighter,type Battle} from './fighter'
-import {grant,power as p,count,spend,pay,passiveValue as value,elemental,side,changeBlood} from './status'
+import {burst,grant,power as p,count,spend,pay,passiveValue as value,elemental,side,changeBlood} from './status'
 import {quota,heal,uses} from './unique'
 import {vulnerable} from './conditions'
 
@@ -216,7 +216,75 @@ export function specialEffect(b:Battle,c:Context,d:Fighter,k:string,n:number){
       }
       break
     case '재생 앰플':heal(u,.9*u.max);grant(u,'K사 앰플',1);grant(u,'취약',1);l.ampWeak=1;break
-    case '엄지 지원':grant(v,'화상',1,true,false,u);if(u.tags.includes('엄지'))grant(v,'진동',1,true,false,u);break
+    case '엄지 지원':{
+      const bonus=1+(r.singleEnemy??0)
+      grant(v,'화상',bonus,true,false,u)
+      if(u.tags.includes('엄지'))grant(v,'진동',bonus,true,false,u)
+      break
+    }
+    case '화상 추격':grant(v,'화상',count(v,'화상')<5?1:3,count(v,'화상')<5,false,u);break
+    case '도박수 이전':
+      if(count(u,'진동')>=10){
+        c.spent.gamble=pay(u,'진동',count(u,'진동'),true)
+        grant(v,'진동',c.spent.gamble,true,false,u,'도박수')
+      }
+      break
+    case '도박수 반동':
+      if(!c.spent.gamble&&count(u,'진동')<10){
+        grant(u,'진동',n,false,false,u,'도박수')
+        burst(b,u,u)
+      }
+      break
+    case '지식 침잠 분배':{
+      const total=p(u,'탐구한 지식')
+      let potency=0
+      for(let i=0;i<total;i++)if(b.rng()<.5)potency++
+      grantPair(d,'침잠',potency,total-potency,u)
+      break
+    }
+    case '경멸 전파':
+      grant(d,'속박',2,false,true,u)
+      for(const key of ['출혈','진동'])grantPair(d,key,2,1,u)
+      break
+    case '불나방 분배':{
+      const enhanced=r.overheatedDeath
+      const size=living(u.enemy?b.allies:b.foes).length
+      const share=Math.min(enhanced?5:3,Math.floor(p(u,'화상')/size))
+      grant(d,'화상',(enhanced?3:2)+share,false,false,u,'불나방')
+      if(quota(u,k))for(const i of indexes.slice().sort((a,z)=>b.energy[a]!-b.energy[z]!).slice(0,2))b.energy[i]!+=2
+      break
+    }
+    case '선장 처치 보상':{
+      if(b.predicting)b.shared=true
+      if(n===4){
+        grantPoise(u,4,2)
+        grant(u,'과열된 가스 작살',1,false,true)
+      }
+      const mates=living(side(b,u)).filter(x=>x!==u).sort((a,z)=>a.sp-z.sp).slice(0,2)
+      for(const a of mates){
+        const crew=a.tags.includes('피쿼드')||a.label.includes('피쿼드')
+        adjust(a,crew?12:7)
+        if(n===4){
+          grant(a,'호흡',4,false,false,u,'피쿼드호의 선장')
+          if(crew&&quota(u,k+a.key))grant(a,'관통 위력 증가',1,false,true,u)
+        }
+      }
+      break
+    }
+    case '이발사 출혈':l.barber=b.turn+1;break
+    case '교류 분배':{
+      const team=living(side(b,u)).filter(x=>x.owner<u.owner).sort((a,z)=>a.owner-z.owner)
+      if(!team.length)break
+      const high=p(u,'충전')>=3
+      if(!high&&count(u,'충전')>12){
+        const other=team.slice().sort((a,z)=>count(a,'충전')-count(z,'충전'))[0]!
+        const used=pay(u,'충전',Math.min(8,count(u,'충전')-12),true)
+        grant(other,'충전',Math.max(1,n===2?Math.ceil(used/2):Math.floor(used/2)),true,false,u)
+      }
+      const res=Math.max(b.resonance?.[4]??0,b.resonance?.[6]??0)
+      if(res>=n)for(const x of team.slice(0,Math.min(3,res-1)))grant(x,'충전',high&&n===2?4:2,true,true,u)
+      break
+    }
     case '선장 호흡':case '파흡자환':{
       const pow=k==='선장 호흡'?2:Math.min(3,p(v,'파열'))
       const cnt=k==='선장 호흡'?2:pow===3?Math.min(2,count(v,'파열')):0
@@ -461,6 +529,10 @@ export function infliction(b:Battle,c:Context,v:Fighter,k:string,n:number,asCoun
     }
   }
   if(k==='파열'&&c.replaceRupture)return 0
+  if(k==='파열'&&u.profile===10613&&v.hp&&u.enemy!==v.enemy&&p(u,'흑수환염[黑獣丸染]')){
+    for(const key of ['침잠','화상'])if(u.state.limit['존명 '+key]&&quota(u,'존명 '+key,1,3))
+      grant(v,key,1,false,false,u,'흑수환염')
+  }
   if(k==='파열'&&u.profile===10812&&v.enemy&&c.skill&&!c.ego&&living(b.allies).some(a=>value(a,'가주 후보 파열'))&&quota(u,'가주 후보 파열',1,2))
     grant(u,'호흡',3)
   if(v.enemy!==u.enemy&&/화상|침잠|진동|파열|출혈|속박|마비|감소|취약|약화/.test(k)){
@@ -484,7 +556,7 @@ export function infliction(b:Battle,c:Context,v:Fighter,k:string,n:number,asCoun
     if(u.state.limit.broken)n-=value(u,'흐트러짐 '+k+' 손실')
     if(k==='파열'){
       if(u.speed>v.speed)n+=value(u,'고속 파열 추가')
-      if(!asCount&&vulnerable(c,v))n+=value(u,'취약 파열 보너스')+(u.tags.includes('세븐')?value(u,'세븐 파열 보너스'):0)
+      if(!asCount&&vulnerable(c,v))n+=(u.state.round.seven??0)+value(u,'취약 파열 보너스')+(u.tags.includes('세븐')?value(u,'세븐 파열 보너스'):0)
     }else if(asCount&&p(v,'못'))n+=value(u,'못 대상 진동 횟수')
     else if(!asCount&&value(u,'사망 아군 진동'))n+=side(b,u).filter(x=>!x.hp).length
   }
@@ -495,6 +567,15 @@ export function infliction(b:Battle,c:Context,v:Fighter,k:string,n:number,asCoun
     if(k==='화상'&&value(u,'화상 비례 부여'))n+=Math.min(2,Math.floor(p(u,'화상')/10))
     if((k==='화상'||k==='침잠')&&p(v,'깨어진 세계')&&value(u,'깨어진 세계 부여량'))n+=quota(u,'깨어진 세계',1,8)
   }
+  if(k==='침잠'&&v.enemy!==u.enemy){
+    if(c.skill&&c.skill.type>=0&&v.mind!=='있음'&&value(u,'정신력 없는 적 침잠'))n+=quota(u,'정신력 없는 적 침잠',1,2)
+    if(!asCount&&c.skill&&u.skills.includes(c.skill)){
+      n+=Math.min(value(u,'충전 침잠 강화'),Math.floor(p(u,'충전')/2))
+      if(c.spent.doubleSinking)n*=2
+      if(value(u,'지령 대상 적중')&&p(u,'지령의 가호')===9)n++
+    }
+  }
+  if(k==='파열'&&c.spent.ruptureAdvantage&&v.enemy!==u.enemy)n+=quota(u,'공격 우위 파열',1,2)
   if(k==='출혈')n+=value(u,'출혈 부여 보너스')
   if(k==='출혈'&&!asCount){
     if(c.skill&&u.skills.includes(c.skill)&&p(u,'새단장'))n++
@@ -516,6 +597,9 @@ export function recordBreak(b:Battle,v:Fighter){
   const l=v.state.limit
   if(l.broken===b.turn)return
   l.broken=b.turn;l.awaitRecovery=1
+  if(value(v,'시선 흐트러짐')&&!l.gaze){
+    l.gaze=1;grant(v,'보호',4);grant(v,'시선의 경멸',1,false,true)
+  }
   if(value(v,'흐트러짐 연기 제거'))delete v.state.now['연기']
   if(value(v,'흐트러짐 보호'))grant(v,'보호',2)
   const div=value(v,'흐트러짐 파열 제거')
@@ -651,7 +735,7 @@ export function preventDeath(b:Battle,v:Fighter,amount:number){
 }
 
 // 다른 유닛의 HP·스킬·자원에 영향을 주는 패시브는 두 유닛만 복제하는 합 예측에서 제외한다.
-const observed=['자식 교육','품격 구조','적춘 원호','가주 후보 파열','팔레르모 원호','조망 소모','르누아르 심판','새벽의 유대','무책임','보존 가호','히스클리프 장부','싱클레어 장부','탄환 상납','승기 연계','산초 강화','의리 사슬','첫 공격 지원','충전 진형','질투 원한','타격 원한','폭발 후회','동료 가시','검계 호흡 나눔','동료 흐트러짐 지원','연계 화상','여명의 지원','홍원 지원','협객','출혈 구조','메르체 지원','피해 긍지','아군 피해 허기','아군 흐트러짐 칼집','흐트러짐 아군 치유','아군 피격 저주','출혈 정신력','르루주 허기','아군 적중 나비','폭발 취약','사망 아군 진동','동료 진동 보너스','상태 사망 사냥','화상 사망 보너스','선물 보답']
+const observed=['동료 호흡 횟수','동료 호흡 나눔','검계 추모','정오 연계','충전 소모 역장','자식 교육','품격 구조','적춘 원호','가주 후보 파열','팔레르모 원호','조망 소모','르누아르 심판','새벽의 유대','무책임','보존 가호','히스클리프 장부','싱클레어 장부','탄환 상납','승기 연계','산초 강화','의리 사슬','첫 공격 지원','충전 진형','질투 원한','타격 원한','폭발 후회','동료 가시','검계 호흡 나눔','동료 흐트러짐 지원','연계 화상','여명의 지원','홍원 지원','협객','출혈 구조','메르체 지원','피해 긍지','아군 피해 허기','아군 흐트러짐 칼집','흐트러짐 아군 치유','아군 피격 저주','출혈 정신력','르루주 허기','아군 적중 나비','폭발 취약','사망 아군 진동','동료 진동 보너스','상태 사망 사냥','화상 사망 보너스','선물 보답']
 export function needsTeam(b:Battle){
   return living([...b.allies,...b.foes]).some(x=>x.profile===10414||x.profile===10917||x.profile===10415||x.profile===10717||x.profile===11016||observed.some(key=>value(x,key)))
 }

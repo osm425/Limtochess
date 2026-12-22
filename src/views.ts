@@ -1,4 +1,5 @@
 import {ruleText} from './core/effects'
+import {basicKeywords,type KeywordEvent} from './core/keywords'
 import {defense,stacks,statusName} from './core/status'
 import {effects,type Passive} from './core/data'
 import {field,lineUp} from './field'
@@ -26,9 +27,20 @@ function passiveList(list:Passive[],tier=4){
   return list.filter(p=>tier>=p.low&&tier<=p.high).map(p=>
     `<details class="passiveInfo"><summary>${p.support?'서포트':'패시브'} · ${p.name} ${p.condition||''}</summary>${detailsFor(p.effects)||'자동 판정 미연결'}</details>`).join('')
 }
+function changeText(e:KeywordEvent){
+  const action=e.delta<0?'소모':e.next?'예약':e.source?'부여':'획득'
+  return e.key+(e.asCount?' 횟수':' 위력')+' '+(e.delta>0?'+':'−')+Math.abs(e.delta)+' '+action
+}
+export function combatLog(b:Battle){
+  const history=b.keywordLog??[]
+  const rows=history.map(e=>`<li><small>${e.turn}턴</small><span>${e.source?e.source+' → ':''}${e.name}${e.cause?`<small>${e.cause}</small>`:''}</span><b data-keyword="${e.key}">${e.next?'다음 턴 ':''}${changeText(e)}</b></li>`)
+  return `<h2>전투 기록</h2><details class="keywordHistory" open><summary>기본 키워드 · 최근 ${rows.length}건</summary>
+    ${rows.length?`<ol>${rows.join('')}</ol>`:'<p>아직 기본 키워드 변동이 없어.</p>'}</details>
+    <h3>행동 기록</h3>${b.logs.map(t=>'<p>'+t+'</p>').join('')}`
+}
 function statusList(u:Fighter){
   const entries=(['now','next'] as const).flatMap(when=>Object.entries(u.state[when]).map(([key,s])=>
-    `<span>${when==='next'?'다음 턴 · ':''}${statusName(key,s)} <b>${stacks(s)}</b></span>`))
+    `<span${basicKeywords.includes(key)?' data-keyword="'+key+'"':''}>${when==='next'?'다음 턴 · ':''}${statusName(key,s)} <b>${stacks(s)}</b></span>`))
   return entries.length?`<h3>상태 효과 · 위력 × 횟수</h3><div class="stackList">${entries.join('')}</div>`:''
 }
 function extraSkills(list:Record<string,Skill>={}){
@@ -100,7 +112,7 @@ export function inventory(g:Game,owner:number){
   ${m.bag.map(id=>{
     const on=m.active===id.id,p=identity(id.id)
     return `<div class="item identityItem">${button('gallery:'+id.id,artwork(id.id,id.sync,'card'),'artInspect')}<div><b>${p.name} ${sync(id.sync)}</b><p>HP ${maxHp(level(g),id.id)} · 정신력 ${id.sp} · 속도 ${p.speed[id.sync-1]!.join('~')}</p>
-    <details><summary>스킬과 패시브, 내성</summary>${passiveList(p.passives,id.sync)}${p.steps[id.sync-1]!.map(s=>s?skillLine(s):'').join('')}${extraSkills(p.extra[id.sync-1])}<p>${attacks.map((a,i)=>a+' ×'+p.resist[i]).join('　')}</p></details></div>
+    <details><summary>스킬과 패시브, 내성</summary>${passiveList(p.passives,id.sync)}${p.steps[id.sync-1]!.map(s=>s?skillLine(s):'').join('')}${p.guards[id.sync-1]!.slice(1).map(skillLine).join('')}${extraSkills(p.extra[id.sync-1])}<p>${attacks.map((a,i)=>a+' ×'+p.resist[i]).join('　')}</p></details></div>
     <div class="identityActions">
       ${button('equip:'+(on?0:id.id),on?'해제':'장착',on?'':'accent',on&&reserves>=reserveLimit)}
       ${button('sell:'+id.id,'판매 '+gold(p.cost*id.sync),'',total===1)}
@@ -156,7 +168,7 @@ export function preview(g:Game,i:number){
     const sync=Math.min(4,before+1)
     body=`${artwork(p.id,sync,'full')}<h2>${p.name}</h2><p>${p.tags}　·　${sync}동기화 기준</p>
     <p>HP ${maxHp(level(g),p.id)}　속도 ${p.speed[sync-1]!.join('~')}　방어 Lv. ${level(g)+p.defense}</p>
-    ${passiveList(p.passives,sync)}${p.steps[sync-1]!.map(x=>x?skillLine(x):'').join('')}${extraSkills(p.extra[sync-1])}
+    ${passiveList(p.passives,sync)}${p.steps[sync-1]!.map(x=>x?skillLine(x):'').join('')}${p.guards[sync-1]!.slice(1).map(skillLine).join('')}${extraSkills(p.extra[sync-1])}
     <p>${attacks.map((a,j)=>a+' ×'+p.resist[j]).join('　')}</p>`
   }
   return `<p>${names[o.owner]}　/　${o.kind==='ego'?'E.G.O':'인격'}</p>${body}
@@ -174,7 +186,7 @@ export const fighterInfo=(u:Fighter)=>`${u.profile?artwork(u.profile,u.sync,'ful
   ${u.state.staggerDamage?`<p>흐트러짐 손상 +${u.state.staggerDamage}</p>`:''}
   ${passiveList(u.live??[],u.sync||4)}
   ${passiveList([...new Set(u.support?.map(e=>e.passive))])}
-  ${u.skills.map(skillLine).join('')}${u.guard?skillLine(u.guard):''}${extraSkills(u.extra)}
+  ${u.skills.map(skillLine).join('')}${(u.guards??(u.guard?[u.guard]:[])).map(skillLine).join('')}${extraSkills(u.extra)}
   ${u.rules.length?'<h3>정신력 변동</h3>'+u.rules.map(r=>`<div>${r.event}　${r.value>0?'+':''}${r.value} ${r.extra?' · 추가 합당 '+r.extra+'%':''}</div>`).join(''):''}`
 export function sinnerPanel(b:Battle,u:Fighter){
   function row(e:Ego){
@@ -200,9 +212,9 @@ export function sinnerPanel(b:Battle,u:Fighter){
     ${button('unit:'+u.key,'상세 정보')}
   </div>
   <div class="sinnerStats"><span>체력 <b>${u.hp} / ${u.max}</b></span><span>정신력 <b>${u.sp}</b></span><span>속도 <b>${u.speed}</b></span></div>
+  ${statusList(u)}
   <h3 class="egoHeading">E.G.O ${list.length?'<small>보유 / 필요 자원 · 각 스킬은 턴당 1회</small>':''}</h3>
-  ${list.map(row).join('')||'<p>장착한 E.G.O가 없어.</p>'}
-  ${statusList(u)}`
+  ${list.map(row).join('')||'<p>장착한 E.G.O가 없어.</p>'}`
 }
 function clashSummary(beats:Beat[]){
   const count=beats.length
@@ -238,6 +250,8 @@ export function arena(g:Game,b:Battle,paused:boolean,speed:number,targeting:numb
       ${button('pause',paused?ic('play')+' 재개':ic('pause')+' 정지')}${button('speed',speed+'×')}${button('log',ic('log')+' 기록')}
     </div>
     ${field(b,targeting,beats)}
+    ${targeting<0&&beats.length&&b.keywordFrame?.length?`<div class="keywordFeed">${b.keywordFrame.map(e=>
+      `<span data-keyword="${e.key}">${e.name} · ${e.next?'다음 턴 ':''}${changeText(e)}</span>`).join('')}</div>`:''}
     <div class="actionLog">${targeting>=0?ego(targeting).name+' · 대상을 선택하세요':log}</div>
     <div class="consoleRail">
       ${button('retreat','철수 '+gold(fee(g)),'',g.coins<fee(g))}

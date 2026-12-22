@@ -1,8 +1,9 @@
+import {isGuard} from './fighter'
 import type {Context} from './effects'
 import {effects,type Effect,type Skill} from './data'
 const charge=['충전','맥동','표류 관성','생체 재료','보존','깊은 눈물']
 import {living,type Battle,type Fighter} from './fighter'
-import {power,side,count} from './status'
+import {power,side,count,hasForm} from './status'
 import {uses} from './unique'
 
 export function charging(s:Skill){
@@ -16,13 +17,41 @@ export function meets(b:Battle,c:Context,r:Effect,coin:number){
   const {user:u,target:v,skill:s}=c
   if(r.kindId!==undefined&&s?.type!==r.kindId||r.sinId!==undefined&&s?.sin!==r.sinId)return false
   switch(r.when){
+    case '일방 공격':return c.won===undefined
+    case '합 승리 후':return !!c.won
+    case '앞면 판정':return !!c.head
+    case '치명타 처치':return !!c.criticalHit
+    case '피격 직전':return true
+    case '담탐 최대 정신력':return u.sp===45&&power(u,'호흡')>=7
+    case '사용 시 출혈':return !!c.spent.startedBleeding
+    case '패닉 타입 변경':return ['파쇄흔','고독','다가오는 파탄','저택의 메아리','푸른 모래'].some(k=>power(v,k))
+    case '왼쪽 버림':return !!c.personalFirst
+    case '흑수 사망':return v.tags.includes('흑수')
+    case '복귀한 턴':return u.state.limit.returnTurn===b.turn
+    case '공격 미예정':return !b.queue.some(q=>q.ally?.unit===u&&!q.guard&&q.ally.skill.type>=0)
+    case '공격 미사용':return !u.state.round.attackUsed
+    case '잔여 연료와 대상 화상':return !!power(v,'화상')&&!!(power(u,'12구산 연료')||power(u,'과열 연료'))
+    case '보호막 피격':return !!c.hitShield
+    case '검 봉인 해제':return !!power(u,'1단계 봉인 해제')||r.amount===2&&!!power(u,'2단계 봉인 해제')
+    case '충전 횟수 5~9':return count(u,'충전')>=5&&count(u,'충전')<10
+    case '작열 진동 10 이상':return hasForm(v,'작열')&&power(v,'진동')>=10
+    case '첫 코인 아군 처치 없음':return !c.spent.allyKill
+    case '첫 코인 아군 처치':return !!c.spent.allyKill
+    case '전장 파악 미획득':return !u.state.round.scouted
+    case '해금 II 미만':return !power(u,'해금 - II')&&!power(u,'해금 - III')
+    case '강제 해금':return !!(power(u,'해금 - I')||power(u,'해금 - II'))&&!power(u,'해금 - III')
+    case '실 없음':return !['욕망의 붉은 실','원망의 황금 실','안락의 푸른 실'].some(k=>power(u,k))
+    case '해금 없음':return !['해금 - I','해금 - II','해금 - III'].some(k=>power(u,k))
+    case '조준 유지':return !!power(u,'저격 자세')&&!u.state.round.attackedWithSkill
+    case '저격 준비':return !power(u,'저격 자세')&&power(u,'화살 - 시')>0
+    case '주살 있음':case '주살 없음':return Object.keys(v.state.now).some(k=>k==='주살'||k.startsWith('주살【'))===(r.when==='주살 있음')
     case '음수 코인':return !!s&&s.coins.some(n=>n<0)
     case '기본 파열':return !!s&&u.skills.includes(s)&&uses(s,['파열'])
     case '충전 소모 침잠':return !!s&&!c.ego&&uses(s,['침잠'])&&!!s.effects?.some(id=>effects[id]!.amount<0&&charge.includes(effects[id]!.key))
     case '아군 처치':return u.enemy===v.enemy&&u!==v
     case '자신을 조준':return !!u.state.round['targeted:'+v.key]
     case '20% 미만':return u.hp*5<u.max
-    case '수비 사용':return !!s&&s===u.guard
+    case '수비 사용':return !!s&&isGuard(u,s)
     case undefined:return true
     case '정신력 20 이상':return u.sp>=20
     case '정신력 -10 이하':return u.sp<=-10
@@ -140,7 +169,7 @@ export function meets(b:Battle,c:Context,r:Effect,coin:number){
     case '더 높은 최대 체력':return v.max>u.max
     case '약점':return !!s&&((v.resist[s.type]??1)>1||(v.sins[s.sin]??1)>1)
     case '광역':return !!s&&s.weight+(c.mods['공격 가중치']??0)>1
-    case '수비':return s===u.guard
+    case '수비':return isGuard(u,s)
     case '가드':return s?.kind==='방어'
     case '회피':case '반격':return s?.kind===r.when
     case '첫 스킬':return s===u.skills[0]
@@ -202,6 +231,7 @@ export function multiplierFor(b:Battle,u:Fighter,r:Effect,c:Context){
     case '탐식 완전 공명 더하기 3':return 3+((b.resonance?.[3]??0)>=3?b.resonance![3]!:0)
     case '흉통 처치':return c.target.enemy===u.enemy?2:1
     case '생존 적':return living(u.enemy?b.allies:b.foes).length
+    case '흑수 인원':return side(b,u).filter(x=>x.tags.includes('흑수')).length
     case '사망 아군':return side(b,u).filter(m=>!m.hp).length
     case '공격자 최대 5명':return Math.min(5,u.state.round.attackers??0)
     case '다른 아군':return living(side(b,u)).length-1
