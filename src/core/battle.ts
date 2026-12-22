@@ -139,13 +139,20 @@ export type CoinHit=Roll & {
   slot:number; total:number; power:number; critical:boolean; red:boolean
   repeat:boolean; final:boolean; reply:boolean
 }
+type EgoCast=Pick<Cast,'id'|'mode'>
 export type Beat=Exchange & (
-  {phase:'rush'; cast?:Pick<Cast,'id'|'mode'>} |
+  {phase:'rush'; cast?:EgoCast} |
   {phase:'clash'; round:number; av:number; ev:number; leftCoins:number; rightCoins:number;
     leftFaces:readonly CoinState[]; rightFaces:readonly CoinState[]; waiting?:boolean} |
-  {phase:'windup'; winner:Move; total:number; faces:readonly CoinState[]} |
+  {phase:'windup'; winner:Move; total:number; faces:readonly CoinState[]; egoWin?:EgoCast} |
   {phase:'strike'; winner:Move; coin:CoinHit; waiting?:boolean}
 )
+
+// 일방 공격은 발동 즉시, 합은 최종 승리 후에만 일러스트부터 공격까지 한 번 재생한다.
+export function egoPresentation(beat?:Beat):EgoCast|undefined{
+  if(beat?.phase==='rush'&&(!beat.foe||beat.guard))return beat.cast
+  if(beat?.phase==='windup')return beat.egoWin
+}
 
 // 서로 코인이 남아 있는 동안 합을 반복한다. 동률이 계속되는 데이터에도 상한을 둔다.
 const mod=(ctx:Context,k:string)=>ctx.mods[k]??0
@@ -483,7 +490,8 @@ function* act(b:Battle,action:Action):Generator<Beat>{
   const counter=guard&&ac.user.profile===10902&&ac.skill===ac.user.guards?.[1]?ac.skill:undefined
   for(const ctx of [ac,ec])if(ctx.skill&&!(counter&&ctx===ac))fire(b,ctx,'use')
   prepareCoins(ac);prepareCoins(ec)
-  yield {...pair,phase:'rush',cast:cast&&ally?{id:cast.id,mode:cast.mode}:undefined}
+  const activation=cast&&ally?{id:cast.id,mode:cast.mode}:undefined
+  yield {...pair,phase:'rush',cast:activation}
   if(!pair.left.hp||!pair.right.hp)return
   const result=ally&&foe&&clash?yield* duel(ally,foe,b,pair,ac,ec):
     {winner:single,count:(single===ally?ac:ec).spent.coinCount??single.skill.coins.length,label:guard?'수비':'일방'}
@@ -506,7 +514,10 @@ function* act(b:Battle,action:Action):Generator<Beat>{
   }
   // 일반 공격의 준비 자세가 끝나기 전에는 피해와 사망 효과를 적용하지 않는다.
   const plan=attackPlan(winner,ctx,count)
-  if(winner===foe||!cast)yield {...pair,phase:'windup',winner,total:plan.order.length,faces:plan.faces}
+  // 합을 이긴 E.G.O만 타격 직전에 영상을 재생한다. 패자의 파괴 불가 코인은 별도 처리한다.
+  if(activation&&clash&&winner===ally){
+    yield {...pair,phase:'windup',winner,total:plan.order.length,faces:plan.faces,egoWin:activation}
+  }else if(winner===foe||!cast)yield {...pair,phase:'windup',winner,total:plan.order.length,faces:plan.faces}
   const vision=winner===foe&&!guard?foresee(b,ac.user,ctx,clash):undefined
   const defending=guard?ac.skill:undefined
   if(defending?.kind==='방어')fire(b,ac,'block',1)

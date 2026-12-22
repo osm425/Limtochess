@@ -1,4 +1,4 @@
-import {playGroup, waitMs, type Beat, type Battle} from './battle'
+import {egoPresentation,playGroup, waitMs, type Beat, type Battle} from './battle'
 import type {Game} from './game'
 
 export class BattleClock {
@@ -33,7 +33,8 @@ export class BattleClock {
       this.grace=this.remaining
       this.remaining=0
     }
-    this.remaining-=delta
+    // 영상이 끝난 프레임의 경과 시간은 첫 타격의 표시 시간에서 빼지 않는다.
+    if(!this.beat||this.duration>0)this.remaining-=delta
     if(this.remaining>0)return false
     // 취소되거나 행동 불능인 슬롯은 빈 화면을 만들지 않고 건너뛴다.
     do{
@@ -50,6 +51,11 @@ export class BattleClock {
           this.grace=undefined
         }
       }else{
+        if(egoPresentation(this.beat)){
+          // 재생 중에는 외부에서 시계를 멈춘다. 종료 직후 접근/준비 동작 없이 타격으로 넘어간다.
+          this.duration=this.remaining=0
+          return true
+        }
         this.duration=Math.max(...this.beats.map(m=>this.beatDuration(m)))
       }
       this.remaining+=this.duration

@@ -1,5 +1,5 @@
 import scenes from 'virtual:ego-art'
-import type {Beat} from '../core/battle'
+import {egoPresentation,type Beat} from '../core/battle'
 import type {Cast} from '../core/fighter'
 import {power} from '../core/status'
 import {icon} from '../icons'
@@ -22,7 +22,7 @@ class Sequence{
   private controller=new AbortController()
   private root=document.createElement('section')
   private canvas=document.createElement('canvas')
-  private ctx=this.canvas.getContext('2d',{alpha:false})!
+  private ctx=this.canvas.getContext('2d')!
   private image=new Image()
   private film?:EgoFilm
   private intro?:ReturnType<typeof glass>
@@ -95,7 +95,8 @@ class Sequence{
     if(this.time<revealMs){
       this.time=Math.min(this.ready?revealMs:holdMs,this.time+delta)
       this.intro??=glass(this.image,width,height,this.id,this.media.phase==='침식')
-      this.intro(this.ctx,this.time,this.ready?this.film!.screen.canvas:undefined)
+      this.intro(this.ctx,this.time,this.ready?this.film?.screen.canvas:undefined)
+      this.canvas.style.visibility='visible'
       if(this.time===revealMs){
         this.intro=undefined
         this.root.classList.add('playing')
@@ -130,9 +131,10 @@ export class EgoDirector{
     if(this.last!==beat){
       this.skip()
       this.last=beat
-      if(beat?.phase==='rush'&&beat.cast){
-        const media=egoMedia(beat.cast,turn,power(beat.left,'마탄'))
-        if(media)this.sequence=new Sequence(media,beat.cast.id,this.app)
+      const cast=egoPresentation(beat)
+      if(beat&&cast){
+        const media=egoMedia(cast,turn,power(beat.left,'마탄'))
+        if(media)this.sequence=new Sequence(media,cast.id,this.app)
       }
     }
     this.sequence?.controls(paused,speed)
@@ -143,7 +145,7 @@ export class EgoDirector{
       if(this.sequence.advance(delta,elapsed))return true
     }catch(err){console.warn('E.G.O 연출 종료',err)}
     this.skip()
-    return true
+    return false
   }
   skip(){
     this.sequence?.close()

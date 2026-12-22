@@ -96,6 +96,7 @@ export function glass(image:HTMLImageElement,w:number,h:number,seed:number,corro
     const crack=clamp((t-holdMs)/crackMs)
     const burst=clamp((t-holdMs-crackMs)/burstMs)
     if(burst&&frame)drawFilm(c,frame)
+    else if(burst)c.clearRect(0,0,w,h)
     else{
       c.fillStyle='#06050b';c.fillRect(0,0,w,h)
     }
