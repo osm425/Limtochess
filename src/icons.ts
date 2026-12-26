@@ -21,12 +21,12 @@ const icons:Record<string,string>={
   play:'M6 4v16l14-8z',map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
   brand:'M12 0l2 8 8-4-5 8 5 8-8-4-2 8-2-8-8 4 5-8-5-8 8 4zM12 8l2 4-2 4-2-4z',
 }
-export function coinFace(head:boolean,broken=false){
-  return `<i class="combatCoin coinFace${head?'':' hollow'}${broken?' broken':''}" role="img" aria-label="${head?'앞면':'뒷면'}${broken?' · 합 패배로 파괴':''}"></i>`
+export function coinFace(head:boolean,broken=false,current=false){
+  return `<i class="combatCoin coinFace${head?'':' hollow'}${broken?' broken':''}" role="img" aria-label="${head?'앞면':'뒷면'}${broken?' · 합 패배로 파괴':''}"${current?' aria-current="true"':''}></i>`
 }
 
-export function coinRow(faces:readonly CoinState[],brokenIndex?:number){
-  return `<span class="coinRow">${faces.map((face,i)=>typeof face==='boolean'?coinFace(face,i===brokenIndex):
+export function coinRow(faces:readonly CoinState[],brokenIndex?:number,current?:number){
+  return `<span class="coinRow">${faces.map((face,i)=>typeof face==='boolean'?coinFace(face,i===brokenIndex,i+1===current):
     `<i class="combatCoin coinFace ${face}" role="img" aria-label="${face==='pending'?'판정 전':'판정 생략'}"></i>`).join('')}</span>`
 }
 

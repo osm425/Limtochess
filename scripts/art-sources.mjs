@@ -10,6 +10,7 @@ export function artSources(){
   const custom={}
   const backgrounds={}
   const egoScenes={}
+  const skills={frames:{},icons:{}}
   function url(root,base,file){
     const path=relative(root,file).split(sep).join('/')
     if(!types[extname(file).toLowerCase()]||path.startsWith('../')||relative(realpathSync.native(file),file)!=='')
@@ -20,6 +21,32 @@ export function artSources(){
   const plugin={
     name:'art-sources',
     configResolved({root,base}){
+      // 도감의 상대 경로만 등록한다. 원화나 아이콘을 dist로 복사하지 않는다.
+      function readArt(dir,manifest,add){
+        const source=join(root,dir,manifest)
+        if(!existsSync(source))return
+        for(const row of JSON.parse(readFileSync(source,'utf8').replace(/^\uFEFF/,''))){
+          const file=join(root,dir,row.path)
+          if(existsSync(file))add(row,url(root,base,file))
+        }
+      }
+      readArt('스킬 테두리','테두리 목록.json',(row,src)=>{
+        const {kind,defense,affinity_ko,skill}=row
+        const key=defense?'수비':affinity_ko+(skill??'EGO')
+        const layers=skills.frames[key]??={}
+        layers[kind]=src
+      })
+      // 도감에서 여러 스킬이 같은 그림을 쓰는 경우 브라우저 캐시도 공유한다.
+      const iconURLs=new Map()
+      readArt('Limbus Company - 인격 일러스트 199종','스킬 아이콘 목록.json',(row,src)=>{
+        if(row.category==='만우절')return
+        if(row.sha256){
+          if(!iconURLs.has(row.sha256))iconURLs.set(row.sha256,src)
+          src=iconURLs.get(row.sha256)
+        }
+        const choices=skills.icons[row.id+'_'+row.skill]??=[]
+        choices.push({sin:row.sin,slot:parseInt(row.slot,10)||0,alt:row.category==='변형',src})
+      })
       const egoDir=join(root,'E.G.O 일러스트')
       const manifest=join(egoDir,'E.G.O 공격 모션 목록.json')
       if(existsSync(manifest)){
@@ -52,9 +79,11 @@ export function artSources(){
       }
     },
     resolveId(id){
+      if(id==='virtual:skill-art')return '\0'+id
       if(id==='virtual:ego-art'||id==='virtual:custom-art'||id==='virtual:battle-backgrounds')return '\0'+id
     },
     load(id){
+      if(id==='\0virtual:skill-art')return 'export default '+JSON.stringify(skills)
       if(id==='\0virtual:ego-art')return 'export default '+JSON.stringify(egoScenes)
       if(id==='\0virtual:custom-art')return 'export default '+JSON.stringify(custom)
       if(id==='\0virtual:battle-backgrounds')return 'export default '+JSON.stringify(backgrounds)

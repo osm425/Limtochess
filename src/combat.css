@@ -79,32 +79,6 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
 .actor:hover .callout,.actor:focus-visible .callout,.actor.selectable .callout{display:block}
 .choosing .actor{--advance:0;--shift:0;--lift:0;--zoom:1;z-index:50}
 .choosing .players:before,.choosing .burst,.choosing .crossing,.choosing .loss{display:none}
-.crossing{position:absolute;z-index:1;top:clamp(12px,3.8cqh,42px);width:clamp(360px,52cqw,890px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;pointer-events:none;text-shadow:0 1px 3px #000}
-.skillWing{display:flex;gap:1vw;align-items:center;justify-content:flex-end;color:#f5eddf;background:linear-gradient(to right,transparent,#0d1524e6 40%,#090e19e8);padding:6px 1.2vw;border-block:1px solid;border-image:linear-gradient(90deg,transparent,#7cc6d8) 1;text-align:right}
-.wingRight{flex-direction:row-reverse;text-align:left;background:linear-gradient(to left,transparent,#271519e6 40%,#110d12e8);border-image:linear-gradient(-90deg,transparent,#e2644e) 1}
-.skillWing.won{border-image:linear-gradient(90deg,#ffe899,#be8234) 1;color:#ffe887}
-.skillWing div{min-width:0}
-.skillWing small,.skillWing b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.skillWing small{font-size:clamp(11px,1.65cqh,16px);color:#ffefcc;margin-bottom:2px}
-.skillWing b{font-size:clamp(13px,2.4cqh,24px)}
-.skillWing strong{font:700 clamp(18px,3.8cqh,36px)/1 Georgia,serif;white-space:nowrap}
-.rolling strong{font-size:clamp(26px,6.5cqh,60px);transform:scale(calc(1 + .18*var(--flash)))}
-.combatCoin{display:inline-block;width:.72em;height:.72em;background:#ffcf6b;border-radius:50%;box-shadow:inset 0 0 0 1px #a16528,0 0 2px #ff9900;margin-left:3px}
-.combatCoin.hollow{background:transparent;box-shadow:inset 0 0 0 1px #98887a}
-.coinFace{width:1.45em;height:1.45em;vertical-align:middle}
-.skillWing .coinFace{width:1.85em;height:1.85em}
-.coinRow{display:inline-flex;align-items:center;vertical-align:middle;gap:2px;min-width:0}
-.coinRow .coinFace{margin:0;height:auto;aspect-ratio:1}
-.coinFace.broken{position:relative}
-.coinFace.broken::after{content:"";position:absolute;inset:45% 0;background:#ff6f5d;box-shadow:0 0 0 1px #591f18;transform:rotate(-45deg)}
-.coinFace.pending,.coinFace.skipped{background:#141923;box-shadow:none;border:1px dashed #bfc6cf}
-.coinFace.skipped{opacity:.6;border-style:solid;background:linear-gradient(135deg,transparent 45%,#bfc6cf 46% 54%,transparent 55%)}
-.skillWing .coinHit{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin-left:auto;color:#ffe68e;font-weight:800}
-.wingRight .coinHit{margin-left:0}
-.coinHit>span:last-child{overflow:hidden;text-overflow:ellipsis}
-.skillWing .coinHit.redCoin{color:#ff9683}
-.crossMark{width:clamp(56px,11cqh,98px);aspect-ratio:1;display:grid;justify-items:center;align-content:center;gap:4px;color:var(--gold);background:linear-gradient(120deg,#493522,#1c1717 63%);clip-path:polygon(0 19%,50% 0,100% 19%,100% 81%,50% 100%,0 81%);font-size:clamp(11px,2cqh,20px)}
-.crossMark .icon{font-size:1.5em}
 .burst{position:absolute;top:59%;left:50%;z-index:64;width:min(34cqw,64cqh);transform:translate(-50%,-50%) scale(var(--burstSize));filter:drop-shadow(0 0 6px #f81);opacity:var(--flash);pointer-events:none}
 .strike .burst{transform:translate(-50%,-50%) scale(var(--burstSize)) rotate(calc(16deg - 19deg*var(--cut)))}
 .loss{position:absolute;bottom:75%;left:52%;z-index:70;pointer-events:none;font:italic 900 clamp(23px,4.6cqh,60px)/1 Georgia,serif;color:#fff1b0;text-shadow:1px 2px #ae270b,0 0 6px #581300;-webkit-text-stroke:.5px #742d10;opacity:clamp(0,calc(3 - 3*var(--drift)),1);transform:translate(-50%,calc(-10cqh*var(--drift)))}
@@ -127,11 +101,6 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
   .combatBar button .icon{display:none}
   .battleTitle small{font-size:10px}
   .roundNo{padding-right:6px}
-  .crossing{width:49cqw;top:2.6cqh}
-  .skillWing{padding:3px 6px;gap:5px}
-  .skillWing b{font-size:12px}
-  .crossMark{gap:1px;width:48px}
-  .crossMark .icon{font-size:1.2em}
   .consoleRail .primary{padding:6px 9px;min-height:35px;font-size:12px}
 }
 @media(max-width:920px),(max-height:500px){
@@ -140,7 +109,6 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
   .battleTitle small{max-width:14vw;word-break:keep-all}
   .battle .meters>span:first-child{display:none}
   .battle .brand span{display:none}
-  .field .skillWing small{font-size:10px;margin-bottom:0}
   .actionLog{font-size:11px;padding-block:1px}
   .gauges{height:4px}
   .lineUp button{flex-basis:5vw}
@@ -152,8 +120,6 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
   .combatBar button{min-height:32px}
   .roundNo{font-size:18px}
   .roundNo small{display:none}
-  .crossing{width:92%;top:12%}
-  .field .skillWing strong{font-size:17px}
   .actor{min-width:9cqw}
   body:has(main.battle){--hud:70px;--rail:86px}
   .consoleRail{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:4px}
@@ -161,7 +127,6 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
   .lineUp button{flex-basis:8vw}
   .battle .meters{padding:0}
   .battle .brand{display:none}
-  .skillWing{padding:2px 4px}
   .burst{top:68%}
 }
 /* 여러 합이 한 전장을 공유한다. 각 쌍의 표지와 충돌점은 같은 중심축을 쓴다. */
@@ -180,12 +145,6 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
 .multi:not(.choosing) .engaged.waiting{--shift:0}
 .multi .burst{left:var(--center);top:calc(var(--dest) - var(--lane)*.19);width:min(calc(72cqw / var(--cols)),calc(48cqh / var(--rows)))}
 .multi .crossing{left:var(--center);top:calc(var(--start) + var(--lane)*.09);width:calc(95cqw / var(--cols))}
-.multi .skillWing{padding:.65cqh .55cqw;gap:.55cqw}
-.multi .skillWing small{font-size:clamp(10px,calc(1.85cqh / var(--rows)),15px)}
-.multi .skillWing b{font-size:clamp(11px,calc(2.45cqh / var(--rows)),21px)}
-.multi .skillWing strong{font-size:clamp(15px,calc(4.2cqh / var(--rows)),33px)}
-.multi .crossMark{width:clamp(36px,calc(10cqh / var(--rows)),76px);gap:1px;font-size:clamp(10px,calc(2cqh / var(--rows)),16px)}
-.multi .crossMark .icon{font-size:1.2em}
 .multi .loss{font-size:clamp(20px,4.8cqh,42px);transform:translate(-50%,calc(-5cqh*var(--drift)/var(--rows)))}
 @container (aspect-ratio < 1/1){
   .multi :is(.engaged,.burst,.crossing){
@@ -195,11 +154,7 @@ main.battle>header{height:var(--hud);min-height:0;padding:0 2.3vw}
   }
 }
 @container (height < 400px){
-  .multi .crossMark .icon{display:none}
   .multi .crossing{top:calc(var(--start) + 2%)}
-  .multi .skillWing{padding:1px 4px}
-  .multi .skillWing small{font-size:9px}
-  .multi .skillWing b{font-size:10px}
 }
 
 @media(prefers-reduced-motion:reduce){

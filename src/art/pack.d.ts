@@ -1,3 +1,12 @@
+declare module 'virtual:skill-art' {
+  type Entry={sin:string;slot:number;alt:boolean;src:string}
+  const art:{
+    frames:Record<string,{border?:string;background?:string;ego?:string}|undefined>
+    icons:Record<string,Entry[]|undefined>
+  }
+  export default art
+}
+
 declare module 'virtual:ego-art' {
   const scenes:Record<string,{still:string;clips:string[]}|undefined>
   export default scenes

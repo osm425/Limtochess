@@ -3,6 +3,7 @@ import {stacks,statusName} from './core/status'
 import {activeMotion,counterMotion,paintMotion} from './art/attacks'
 import {artwork} from './illustrations'
 import {enemySprite} from './art/enemies'
+import {skillBadge,coinValue} from './art/skills'
 import {coinRow,icon} from './icons'
 import {available} from './core/ego'
 import {ego, range, type Skill} from './core/data'
@@ -60,18 +61,23 @@ function skillBanner(p:Exchange,m?:Beat,place=''){
   function skill(u:Fighter,s:Skill|undefined,right:boolean){
     const hit=strike?.winner.unit===u?strike.coin:undefined
     const faces=clash?(right?clash.rightFaces:clash.leftFaces)
-      :m?.phase==='rush'&&p.ally&&p.foe&&!p.guard?s?.coins.map(()=>'pending' as const)
+      :!m||m.phase==='rush'?s?.coins.map(()=>'pending' as const)
       :m?.phase==='windup'&&m.winner.unit===u?m.faces:hit?.faces
     // 이번 합에서 사라진 마지막 코인만 판정 결과 위에 파괴 표시를 겹친다.
     const brokenIndex=clash?(right?clash.rightCoins:clash.leftCoins):undefined
     const label=hit?`${hit.index}코인${hit.reuse?' ↻'+hit.reuse:''}${hit.critical?' ✦':''}`:u.name
-    const detail=faces?`<span class="coinHit${hit?.red?' redCoin':''}">${coinRow(faces,brokenIndex)}<span>${label}</span></span>`:''
+    const detail=faces?`<span class="coinHit${hit?.red?' redCoin':''}">${coinRow(faces,brokenIndex,hit?.index)}<span>${label}</span></span>`:''
     const power=hit?String(hit.power):!s?'':clash?right?clash.ev:clash.av:strike?'':range(s).join('–')
     const won=clash?(right?clash.ev>clash.av:clash.av>clash.ev):strike?.winner.unit===u
-    return `<div class="skillWing ${right?'wingRight':''} ${won?'won':''}">
-      <div><small>${detail||u.name} ${s&&!faces&&!strike?'<i class="combatCoin"></i>'.repeat(s.coins.length):''}</small>
-      <b class="s${s?.sin}">${(!right&&p.ego)||s?.name||'공격 대상'}</b></div>
-      <strong>${power|| (won?'✦':'')}</strong></div>`
+    const name=(!right&&p.ego)||s?.name||'공격 대상'
+    const value=s?coinValue(s):''
+    return `<div class="skillWing ${right?'wingRight':''} ${won?'won':''} ${s?'s'+s.sin:'targetOnly'} ${s&&strike&&!hit?'spent':''}">
+      <div class="skillStrip">
+        <small>${detail||u.name}</small>
+        <b title="${name}">${name}</b>
+        ${s?`<span class="skillStats">${s.kind} <em>${s.base}</em> <i>${value}</i></span>`:''}
+      </div>
+      ${s?`<span class="skillSeal">${skillBadge(s,u)}<strong class="${hit||clash?'rolled':''}">${power}</strong></span>`:''}</div>`
   }
   return `<div style="${place}" class="crossing ${clash?'rolling':''}">
     ${skill(p.left,p.ally?.skill,false)}

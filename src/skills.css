@@ -1,0 +1,114 @@
+/* 테두리의 396px 원본 안에서 칼날과 불꽃을 제외한 칠각형에만 원화를 채운다. */
+.skillBadge{display:inline-block;position:relative;width:100%;aspect-ratio:1;isolation:isolate;vertical-align:middle;filter:drop-shadow(0 2px 2px #000b)}
+.skillBadge img,.skillBadge svg{position:absolute;display:block;margin:0;max-width:none;object-fit:contain;pointer-events:none}
+.skillBadge .skillBack,.skillBadge .skillRim{inset:0;width:100%;height:100%}
+.skillBadge .skillBack{filter:blur(1px);opacity:.64}
+.skillBadge .skillFace{left:11%;top:18%;width:77.5%;height:77%;background:#09090d;object-fit:cover;clip-path:polygon(28% 0,72% 0,100% 35%,90% 79%,50% 100%,10% 79%,0 35%)}
+.skillBadge .skillMark{fill:#ffedcb;padding:15%;background:radial-gradient(ellipse at bottom,var(--ink,currentColor) -10%,#130f10 85%)}
+.egoBadge .skillFace{inset:3%;width:94%;height:94%;clip-path:circle(50%)}
+.skillBadge.egoBadge{width:79%;margin-top:13%}
+.skillCard{display:grid;grid-template-columns:clamp(48px,8vw,68px) 1fr;align-items:center;gap:8px;background:linear-gradient(110deg,#08070ac7,transparent);padding:0 4px 5px 0;margin-top:8px}
+.skillCard>div{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.skillCard>div>div{font-size:.91em;color:#dccfba}
+.skillCard b{font-weight:800;font-size:1.08em}
+.skillCard .coinRow{margin:0 4px;--coin:14px}
+.skillCard .egoBadge{margin:8% auto 0}
+
+/* 왼쪽과 오른쪽 표시를 같은 축에 맞추되 코인의 순서와 그림은 뒤집지 않는다. */
+.crossing{
+  --seal:clamp(60px,min(9.3cqw,17cqh),146px);
+  --coin:clamp(13px,calc(var(--seal)*.205),29px);
+  --name:clamp(12px,calc(var(--seal)*.19),24px);
+  --caption:clamp(10px,calc(var(--seal)*.135),17px);
+  position:absolute;z-index:1;top:1.5cqh;left:50%;width:min(54cqw,960px);transform:translateX(-50%);
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
+  pointer-events:none;text-shadow:0 1px 2px black,0 0 4px #000;line-height:1.15
+}
+.skillWing{--ink:#bd9977;display:flex;align-items:center;justify-content:flex-end;min-width:0;text-align:right;--flow:90deg}
+.skillWing.s0{--ink:#cc3225}.skillWing.s1{--ink:#de6617}.skillWing.s2{--ink:#c79526}.skillWing.s3{--ink:#549c30}
+.skillWing.s4{--ink:#1a9db7}.skillWing.s5{--ink:#4c55bd}.skillWing.s6{--ink:#9034b3}
+.wingRight{flex-direction:row-reverse;text-align:left;--flow:270deg}
+.skillStrip{position:relative;flex:1;min-width:0;margin-top:calc(var(--seal)*.10);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:3px}
+.skillStrip b{
+  padding:.27em .6em .31em;position:relative;isolation:isolate;color:#fff2d4;
+  font:900 var(--name)/1.2 "Malgun Gothic",sans-serif;letter-spacing:-.04em;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+.skillStrip b:before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(var(--flow),transparent,#100c0d99 24%,#0c090a8c 67%,#140e0d3d),
+    linear-gradient(var(--flow),transparent 1%,var(--ink) 75%);
+  border-block:1px solid;border-image:linear-gradient(var(--flow),transparent 3%,var(--ink) 46%,#fee0aa) 1;
+}
+.skillStrip small,.skillStats{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-inline:.48em;font-size:var(--caption);color:#f5dfbf;font-weight:700}
+.skillStats em,.skillStats i{font-style:normal;font-weight:900;font-family:Georgia,serif;color:#fff5df;margin-left:.2em;font-size:1.12em}
+.skillStats i{color:#ffc861}
+.skillStats i:before{content:"";display:inline-block;width:.66em;height:.66em;border:1px solid #ffcd66;background:#2d190b;border-radius:50%;box-shadow:inset 0 0 0 1px #6c4928;margin-right:.22em}
+.skillSeal{display:grid;justify-items:center;position:relative;flex:0 0 var(--seal);height:var(--seal);margin-inline:calc(var(--seal)*-.09);align-items:start}
+.skillSeal strong{
+  position:absolute;bottom:-.04em;left:50%;transform:translateX(-50%);white-space:nowrap;
+  color:#fff1cb;font:900 calc(var(--seal)*.245)/1 Georgia,serif;letter-spacing:-.035em;
+  paint-order:stroke fill;-webkit-text-stroke:.16em #130c0b;text-shadow:0 3px 2px #000,0 0 5px #000
+}
+.skillSeal strong.rolled{font-size:calc(var(--seal)*.43);color:#fff4d7;transform:translateX(-50%) scale(calc(1 + .13*var(--flash,0)))}
+.skillWing.won .skillSeal strong{color:#ffd66a;text-shadow:0 3px 1px #602007,0 0 .37em #ffb730}
+.skillWing.won .skillBadge{filter:drop-shadow(0 0 4px var(--ink)) drop-shadow(0 1px 1px #000)}
+.skillWing.spent{opacity:.58;filter:grayscale(.6)}
+.skillWing.targetOnly{opacity:.8;color:#e9dece}
+.skillWing.targetOnly .skillStrip{margin:0}
+.crossMark{
+  position:relative;display:grid;justify-items:center;align-content:center;gap:.15em;
+  width:max(46px,calc(var(--seal)*.83));color:#ffda87;
+  font-size:clamp(11px,calc(var(--seal)*.163),21px);white-space:nowrap;
+  filter:drop-shadow(0 2px 2px #100600);margin-top:.5em
+}
+.crossMark .icon{font-size:2.15em;fill:#d9a24a42;stroke:#ffe3a8;stroke-width:1.4}
+.crossMark b{font-weight:900;letter-spacing:-.045em;padding:.1em .45em;background:linear-gradient(90deg,transparent,#0e0903e3 22%,#0e0903e3 78%,transparent)}
+.coinHit{display:flex;align-items:center;gap:.42em;justify-content:flex-end;flex-direction:row-reverse;padding:2px;justify-self:end;width:max-content;max-width:100%;margin-left:auto}
+.wingRight .coinHit{flex-direction:row;margin-left:0}
+.coinHit>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.coinRow{display:inline-flex;gap:max(2px,calc(var(--coin,1em)*.125));align-items:center;vertical-align:middle;min-width:0;max-width:100%}
+.coinFace{
+  display:inline-grid;position:relative;vertical-align:middle;
+  width:var(--coin,1.32em);min-width:0;aspect-ratio:1;border-radius:50%;place-items:center;
+  background:radial-gradient(circle,#ffe18a 0%,#da8525 46%,#884414 50%,#ffed99 59%,#bc7020 67%,#3b1d08 70%);
+  box-shadow:0 0 .24em #ffb524a8,0 1px 1px #000
+}
+.coinFace:before{content:"";width:62%;height:62%;background:#fffad3;clip-path:polygon(50% 0,62% 37%,95% 50%,62% 62%,50% 100%,38% 62%,5% 50%,38% 37%)}
+.coinFace.hollow{background:radial-gradient(circle,#241d1b 45%,#74655b 53%,#c0ac92 61%,#504033 69%,#100b08 70%);box-shadow:0 1px 2px #000}
+.coinFace.hollow:before{height:16%;width:48%;background:#ad9984;clip-path:none;transform:rotate(-40deg)}
+.coinFace.pending{background:radial-gradient(circle,#211813 43%,#986122 51%,#ffe49c 58%,#b47e41 65%,#231506 69%);box-shadow:0 1px 2px #100a03}
+.coinFace.pending:before{background:#eab566;width:34%;height:34%;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.coinFace.skipped{opacity:.68;background:radial-gradient(circle,#0c0b0b 49%,#867361 54%,#544333 64%,#1c1009 68%);box-shadow:none}
+.coinFace.skipped:before{display:none}
+.coinFace.broken:after,.coinFace.skipped:after{content:"";position:absolute;inset:43% -3%;transform:rotate(-49deg);background:#9b8062;box-shadow:0 0 1px 1px #1a0e09}
+.coinFace.broken:after{background:#ff5643;box-shadow:0 0 1px 1px #4c0b05,0 0 4px #ff3a16}
+.coinFace[aria-current]{outline:1px solid #fff4c8;outline-offset:1px;filter:brightness(1.22)}
+.redCoin .coinFace[aria-current]{outline-color:#ff4f45;box-shadow:0 0 6px #ff2c17}
+.actionLog .coinRow{--coin:1.25em}
+
+@media(max-width:1200px),(max-height:580px){
+  .crossing{width:62cqw;top:max(38px,7cqh);--seal:clamp(50px,min(10cqw,17cqh),94px)}
+}
+@media(max-width:670px){
+  .crossing{width:98cqw;top:max(38px,7cqh);--seal:clamp(44px,14cqw,76px)}
+  .skillStrip{gap:1px}
+}
+.multi .crossing{--seal:clamp(31px,min(calc(16cqw / var(--cols)),calc(11.6cqh / var(--rows))),106px)}
+.multi .skillStrip{gap:1px}
+.multi .crossMark{width:max(32px,calc(var(--seal)*.77));font-size:clamp(9px,calc(var(--seal)*.16),17px)}
+.multi .skillStrip small{font-size:var(--caption)}
+.multi .coinHit{padding:1px}
+.multi .skillStats{display:none}
+.multi .crossing{--coin:clamp(9px,calc(var(--seal)*.22),21px);--name:clamp(10px,calc(var(--seal)*.22),20px)}
+@container (height < 440px){
+  .crossing{--seal:clamp(38px,16cqh,70px)}
+  .skillStats,.multi .crossMark .icon{display:none}
+  .multi .crossing{top:max(calc(var(--start) + 1%),37px);--seal:clamp(27px,calc(12cqh / var(--rows)),52px)}
+}
+@container (width < 680px){
+  .multi .coinHit>span:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .skillSeal strong.rolled{transform:translateX(-50%)}
+}
